@@ -1,0 +1,17 @@
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-rgb: 34, 34, 34;
+
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-montserrat-sans);
+  font-weight: 500;
+}
+
+img {
+  object-fit: cover;
+}

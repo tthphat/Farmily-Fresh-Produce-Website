@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { Montserrat } from "next/font/google";
+import "./globals.css";
+import 'bootstrap-icons/font/bootstrap-icons.css';
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"]
+})
+
+export const metadata: Metadata = {
+  title: "Farmily - Farm's products selling website",
+  description: "Software introduction project",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body
+        className={`${montserrat.variable} antialiased`}
+      >
+        {children}
+      </body>
+    </html>
+  );
+}
