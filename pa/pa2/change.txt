@@ -1,0 +1,28 @@
+CHANGE LOG – Group06-Farmily
+=======================
+
+File: Vision Document
+---------------------
+- Date:03/11/2025
+- Version: 2.0
+- Change: Trình bày lại phần Product Feature theo loại Actor
+- Author: Bửu Huỳnh Vĩnh Phúc
+
+- 03/11/2025
+- Version: 2.1
+- Change: Bổ sung sơ đồ bối cảnh hệ thống và sơ đồ tổng quan hệ thống cho phần Product Perspective
+- Author: Thái Thiên Phú
+
+
+2. File: Project Plan
+---------------------
+
+- 03/11/2025   
+- Version: 1.1
+- Change: Cập nhật Gantt Chart cho từng sprint trong Project Plan
+- Author: Trương Thành Phát
+
+Notes:
+------
+- Các thay đổi tập trung vào việc cải thiện tính trực quan và khả năng theo dõi tiến độ dự án.
+- Phiên bản mới giúp mô tả hệ thống rõ ràng hơn và tăng tính chi tiết cho kế hoạch triển khai. Theo như yêu cầu mà giảng viên đã hướng dẫn bổ sung.
