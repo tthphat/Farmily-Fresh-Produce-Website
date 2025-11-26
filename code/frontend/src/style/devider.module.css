@@ -1,0 +1,19 @@
+
+.dividerContainer {
+  width: 100%;       /* Chiếm hết chiều ngang */
+  margin: 30px 0;    /* Tạo khoảng cách trên dưới 30px để tách các hàng sản phẩm */
+  display: flex;     /* Giúp căn giữa nếu cần */
+  justify-content: center;
+}
+
+.bannerImg {
+  width: 100%;       /* Ép ảnh luôn rộng bằng container */
+  height: auto;      /* Chiều cao tự tính toán theo tỷ lệ ảnh gốc (không bị méo) */
+  display: block;    /* Xóa khoảng trắng thừa dưới chân ảnh mặc định của thẻ img */
+  
+  /* Tùy chọn: Bo góc nhẹ nếu web của bạn style mềm mại */
+  border-radius: 8px; 
+  
+  /* Tùy chọn: Giới hạn chiều rộng tối đa (nếu màn hình quá to, ảnh không bị vỡ) */
+  max-width: 1400px; 
+}
