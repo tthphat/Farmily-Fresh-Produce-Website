@@ -1,0 +1,49 @@
+.QS-container {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	width: fit-content;
+}
+
+.QS-increase {
+	background-color: var(--green);
+	width: 2.3rem;
+	height: 2.3rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	color: white;
+}
+
+.QS-number {
+	width: 2.3rem;
+	height: 2.3rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	border: 2px solid var(--border);
+}
+
+.QS-number p {
+	font-size: 1.2rem;
+}
+
+.QS-decrease {
+	width: 2.3rem;
+	height: 2.3rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	border: 2px solid var(--green);
+	color: var(--green);
+}
+
+.QS-increase, .QS-decrease {
+	cursor: pointer;
+}
+
+.QS-container .bi {
+	font-size: 1.5rem;
+}
