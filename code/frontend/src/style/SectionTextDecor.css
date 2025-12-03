@@ -1,0 +1,12 @@
+.STD-container {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	color: var(--green);
+}
+
+.STD-container .bi-leaf-fill, .STD-container span {
+	font-size: 1.5rem;
+	font-weight: bold;
+}

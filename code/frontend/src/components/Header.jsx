@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import '@/style/header.css'
+import '@/style/Header.css'
 
 export default function Header(){
     const [isOpen, setIsOpen] = useState(false);

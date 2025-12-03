@@ -1,7 +1,8 @@
+import React from 'react';
 import '../style/Footer.css';
-import Image from 'next/image';
-import logo from '../../public/logo/Farmily.png';
-import paint from '../../public/images/vegePaint.png';
+
+const webLogo = '../images/logo.png';
+const paint = '../images/vegetableArt.png';
 
 export default function Footer({ className = "" }) {
     return (
@@ -14,7 +15,7 @@ export default function Footer({ className = "" }) {
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
                                 <div style={{ flex: 1 }}> {/* img */}
                                     <img
-                                        src="/logo/Farmily.png"
+                                        src={webLogo}
                                         alt="Farmily logo"
                                         style={{ width: '100%', maxHeight: '4rem', objectFit: 'contain', display: 'block' }}
                                     />
@@ -24,7 +25,7 @@ export default function Footer({ className = "" }) {
                                 </p>
                             </div>
                             <div>
-                                <Image src={paint} alt="vege paint" width={200} height={120} style={{ objectFit: 'contain' }} />
+                                <img src={paint} alt="vege paint" style={{ width: 200, height: 120, objectFit: 'contain' }} />
                             </div>
                         </div>
                     </div>

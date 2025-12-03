@@ -1,14 +1,14 @@
 // components/PromoDivider.jsx
 import Image from 'next/image';
-import styles from '../style/devider.module.css';
+import styles from '../style/Devider.css';
 
 // Đường dẫn ảnh cố định
 // const DIVIDER_IMG_SRC = "../../public/images/Devider.png"; 
 import deviderImage from '../../public/images/Devider.png';
 
-const Divider = ({ className = "" }) => {
+const Divider = () => {
   return (
-    <div className={`${styles.dividerContainer} ${className}`}>
+    <div className="dividerContainer">
       <Image
         src={deviderImage}
         alt="Quảng cáo giữa trang"
@@ -19,7 +19,7 @@ const Divider = ({ className = "" }) => {
         // height={240}
         
         // Class này sẽ giúp ảnh co giãn 100% width
-        className={styles.bannerImg}
+        className="bannerImg"
         
         // Nếu banner này nằm tít bên dưới (footer), không cần priority.
         // Nếu nằm ngay màn hình đầu tiên, thêm: priority={true}
