@@ -1,0 +1,29 @@
+.PN-container {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 15px;
+}
+
+.PN-container .bi {
+	color: var(--green);
+	cursor: pointer;
+	font-size: 1.5rem;
+}
+
+.PN-pagelist {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 15px;
+}
+
+.PN-pagelist p {
+	color: var(--word-gray);
+	cursor: pointer;
+	font-size: 1.2rem;
+}
+
+.PN-pagelist h5 {
+	font-size: 1.4rem;
+}
