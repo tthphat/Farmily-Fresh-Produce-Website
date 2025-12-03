@@ -1,11 +1,10 @@
 import React from 'react';
-import ProductDisplay from '@/components/ProductDisplay';
-import Header from '@/components/Header.jsx';
+import Footer from '../components/Footer'
 
 export default function Home() {
-    return (
-        <div>
-            <Header/>
-        </div>
-    );
+  return (
+    <div>
+      <Footer/>
+    </div>
+  );
 }
