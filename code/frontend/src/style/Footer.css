@@ -1,0 +1,110 @@
+footer {
+    display: flex;
+    flex-direction: column;
+    min-height: 40vh;
+    background-color: #f5f6ea;
+    justify-content: space-between; /* Ensures spacing between elements */
+    align-items: center;
+    color: #777777;
+    padding-top: 1rem;
+}
+
+footer li {
+    text-decoration: none;
+    list-style-type: none;
+    margin-top: 1rem;
+}
+
+footer ul {
+    margin-left: 0;
+    list-style-type: none; /* Removes the bullet points */
+}
+
+footer a {
+    text-decoration: none;
+    color: #777777;
+}
+
+footer a:hover {
+    color: green;
+}
+
+.footer-copyright {
+    font-weight: bold;
+    align-self: center; /* Centers the copyright text horizontally */
+    margin-top: auto; /* Pushes it to the bottom */
+    padding: 1rem;
+    background-color: white;
+    width: 100%;
+    text-align: center; /* Ensures the text is centered */
+}
+
+.addresses {
+    display: flex;
+    flex-direction: column;
+}
+.franchise li {
+    text-decoration: dotted;
+}
+
+.footer-info {
+    display: flex; /* Ensure Flexbox is applied */
+    flex-wrap: nowrap; /* prevent columns from wrapping to next line */
+    justify-content: space-between; /* reduce huge gaps on wide screens */
+    align-items: flex-start; /* Align items at the top */
+    padding: 1rem;
+    margin: 1rem auto; /* center the row */
+    gap: 1rem; /* Add spacing between items */
+    width: 100%;
+    max-width: 1200px; /* limit how wide the columns can spread */
+    overflow-x: auto; /* allow horizontal scroll on narrow viewports */
+    box-sizing: border-box;
+}
+
+/* keep each column inline and prevent them from shrinking too small */
+.footer-info > div {
+    flex: 1 1 220px;    /* allow columns to grow/shrink evenly, base size 220px */
+    min-width: 180px;
+    max-width: 300px;   /* avoid extremely wide individual columns */
+}
+
+/* green header spans: bold, no wrap, fixed font size */
+.footer-info span {
+    color: #228B22; /* green */
+    font-weight: 700;
+    white-space: nowrap; /* don't wrap down */
+    font-size: 1rem; /* adjust as needed */
+}
+
+/* body text / links sizing */
+.footer-info p,
+.footer-info li,
+.footer-info a {
+    font-size: 0.95rem; /* adjust as needed */
+}
+
+.icon-decs {
+    max-width: 1200px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* two equal columns: first-half will take one column (half) */
+    gap: 1rem;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* make .first-half occupy the left half of the grid */
+.icon-decs .first-half {
+    grid-column: 1 / 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* optional: explicit second column for the other content */
+.icon-decs .second-half {
+    grid-column: 2 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

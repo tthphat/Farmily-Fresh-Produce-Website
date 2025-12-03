@@ -1,11 +1,10 @@
 import React from 'react';
-import ProductDisplay from '@/components/ProductDisplay';
+import Footer from '../components/Footer'
 
 export default function Home() {
   return (
     <div>
-      <h1>Farmily - Fresh Produce</h1>
-      <ProductDisplay />
+      <Footer/>
     </div>
   );
 }
