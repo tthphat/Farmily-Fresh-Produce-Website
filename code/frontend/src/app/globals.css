@@ -3,6 +3,7 @@
 :root {
   --foreground-rgb: 255, 255, 255;
   --background-rgb: 34, 34, 34;
+  --light-green: #7FB96D;
   --border: #bbbbbb;
   --light-border: #eeeeee;
   --word-gray: #777777;
