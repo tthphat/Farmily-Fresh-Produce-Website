@@ -1,0 +1,27 @@
+CHANGE LOG – Group06-Farmily
+
+File: Weekly Reports
+
+-   Date: 9/11/2025
+-   Change: Gom tất cả báo cáo weekly vào một file
+-   Author: Phúc, Như
+
+File: Use Case Diagram
+
+-   Date: 15/11/2025
+-   Change: sửa “Tìm kiếm…” và “Xem sản phẩm” là quan hệ <extend>
+-   Author: Phúc
+
+File: Prototype
+
+-   Date: 16/11/2025
+-   Version: 1.5
+-   Change: Chỉnh sửa prototype theo đúng yêu cầu – sử dụng AI sinh từ
+    UC Specs
+-   Author: Phát
+
+Notes:
+
+-   Các thay đổi tập trung làm rõ chức năng, đúng yêu cầu giảng viên.
+-   Điều chỉnh lại phần quan hệ trong sơ đồ Use Case và cập nhật
+    prototype đúng hướng dẫn.
