@@ -1,5 +1,135 @@
-.PDcontainer {
-	background-color: red;
-	width: 300px;
-	z-index: 10;
+/* food frame */
+.PD-container {
+	width: 220px;
+	height: 300px;
+	border: 1px solid var(--border);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	transition: all 0.3s ease;
+}
+
+.PD-container:hover {
+	transform: translateY(-1rem);
+	box-shadow: 0px 10px 5px -5px var(--border);
+}
+
+.PD-container img {
+	height: 150px;
+	object-fit: cover;
+}
+
+.PD-information {
+	height: 100%;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+	color: var(--word-gray);
+
+	padding: 0px 10px;
+}
+
+.PD-title {
+	display: flex;
+	flex-direction: column;
+	color: #000;
+
+	gap: 5px;
+}
+
+.PD-description {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	position: relative;
+}
+
+.PD-text {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	color: var(--word-gray);
+}
+
+.PD-rating .bi-star-fill {
+	color: var(--yellow);
+}
+
+.PD-icons {
+	display: flex;
+	flex-direction: column;
+	color: var(--border);
+	justify-content: end;
+
+	position: absolute;
+	right: 0px;
+	bottom: -10px;
+}
+
+.PD-icons .bi {
+	font-size: 1.8rem;
+}
+
+.bi-cart2, .bi-heart, .bi-cart-x {
+	cursor: pointer;
+}
+
+.bi-cart2:hover, .bi-heart:hover, .bi-cart-x:hover {
+	color: var(--green);
+}
+
+/* favorite food */
+.PD-container2 {
+	width: 400px;
+	height: 150px;
+	border: 1px solid var(--border);
+	display: flex;
+	flex-direction: row;
+
+	transition: all 0.3s ease;
+}
+
+.PD-container2 img {
+	width: 150px;
+	object-fit: cover;
+}
+
+.PD-container2 .PD-title {
+	margin-top: 5px;
+}
+
+.PD-container2 .PD-information {
+	height: 100%;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.PD-icons2 {
+	display: flex;
+	flex-direction: row;
+	gap: 10px;
+	justify-content: flex-end;
+	color: var(--word-gray);
+}
+
+.PD-icons2 .bi {
+	font-size: 1.5rem;
+}
+
+/* food-cart */
+
+.PD-user-control {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 5px;
+}
+
+.PD-user-control .bi-cart-x {
+	font-size: 1.7rem;
 }
