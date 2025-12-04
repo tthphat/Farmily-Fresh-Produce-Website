@@ -1,0 +1,160 @@
+.container {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  font-family: "Inter", sans-serif;
+}
+
+.modal {
+  width: 420px;
+  background: #fff;
+  border-radius: 12px;
+  border: 2px solid #b4e197;
+  box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.12);
+  animation: zoomIn 0.25s ease-out;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px 4px 20px;
+  border-bottom: none;
+  width: 100%;
+}
+
+.logo img {
+  width: 140px;
+  height: auto;
+}
+
+.logoCenter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0px 20px 6px 20px;
+}
+
+.logoCenter img {
+  width: 170px;
+  max-width: 80%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #444;
+  user-select: none;
+  z-index: 60;
+}
+
+.body {
+  padding: 10px 28px 32px 28px;
+}
+
+.title {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.desc {
+  text-align: center;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: #666;
+}
+
+.inputGroup {
+  margin-bottom: 18px;
+}
+
+.iconInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #cfd8dc;
+  padding: 8px 0;
+}
+
+.iconInput input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 15px;
+}
+
+.button {
+  width: 100%;
+  padding: 12px 0;
+  background-color: #43A047;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0px 3px 8px rgba(67, 160, 71, 0.25);
+}
+
+.button:hover {
+  background-color: #4caf50;
+  transform: translateY(-2px);
+  box-shadow: 0px 6px 12px rgba(67, 160, 71, 0.35);
+}
+
+.button:active {
+  transform: translateY(0px);
+  box-shadow: 0px 3px 8px rgba(67, 160, 71, 0.25);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 14px;
+}
+
+.link {
+  color: #43a047;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.forgotWrapper {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.forgot {
+  color: #9aa59b;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
