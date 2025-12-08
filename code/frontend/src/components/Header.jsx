@@ -1,11 +1,25 @@
 "use client";
-import { useState } from 'react';
-import '@/style/Header.css'
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import "@/style/Header.css";
 
 export default function Header(){
     const [isOpen, setIsOpen] = useState(false);
     const [selectedOption, setSelectedOption] = useState('Menu sản phẩm');
-    const options = ["Trái cây", "Rau củ", "Chế biến", "Thịt/Cá", "Nước uống"];
+    const options = ["Trái cây", "Rau củ", "Chế biến", "Thịt/Cá", "Nước uống"]; // TODO: gọi api load catagories, Link đến các page catagories
+
+    const dropdownRef = useRef(null);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        function handleClickOutside(e) {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                setIsOpen(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
     return(
         <header className="header">
@@ -32,8 +46,7 @@ export default function Header(){
             <div className="header-bottom">
                 <div className="container">
                     <div className="navbar">
-                        <div className="drop-down">
-
+                        <div className="drop-down" ref={dropdownRef}>
                                 <button type="button" id='drop-btn' onClick={() => setIsOpen(!isOpen)}>
                                     <i className="bi bi-list"></i>
                                     {selectedOption}
@@ -58,10 +71,18 @@ export default function Header(){
                         </div>
                         <nav className="navigation">
                             <ul className="list">
-                                <li className="nav-item"><a href="#" className="nav-link">Trang chủ</a></li>
-                                <li className="nav-item"><a href="#" className="nav-link">Sản phẩm</a></li>
-                                <li className="nav-item"><a href="#" className="nav-link">Tin tức</a></li>
-                                <li className="nav-item"><a href="#" className="nav-link">Thông tin</a></li>
+                                <li className="nav-item">
+                                    <Link href="/" className="nav-link">Trang chủ</Link>
+                                </li>
+                                <li className="nav-item">
+                                    <Link href="/product" className="nav-link">Sản phẩm</Link>
+                                </li>
+                                <li className="nav-item">
+                                    <Link href="/news" className="nav-link">Tin tức</Link>
+                                </li>
+                                <li className="nav-item">
+                                    <Link href="/info" className="nav-link">Thông tin</Link>
+                                </li>
                             </ul>
                         </nav>
                     </div>
