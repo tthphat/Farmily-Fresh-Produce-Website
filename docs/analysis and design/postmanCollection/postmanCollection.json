@@ -1,0 +1,1120 @@
+{
+  "info": {
+    "_postman_id": "0be22626-12c1-43ef-8e56-90998bbc7aaa",
+    "name": "Supabase Full CRUD API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://mkrqkwzdieyjnkdxwcsg.supabase.co/rest/v1"
+    },
+    {
+      "key": "apikey",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1rcnFrd3pkaWV5am5rZHh3Y3NnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUxODExODUsImV4cCI6MjA4MDc1NzE4NX0.ATKaYgOZr-nbdFgNHOAgBk9mSZJaf1SiYEOb7j1HJrs"
+    }
+  ],
+  "item": [
+    {
+      "name": "Product",
+      "item": [
+        {
+          "name": "Product - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["product"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "Product - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product?productid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["product"],
+              "query": [{ "key": "productid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "Product - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productname\": \"Test Product\",\n  \"priceperunit\": 10000,\n  \"storage\": 50,\n  \"ptypeid\": 21\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/product",
+              "host": ["{{baseUrl}}"],
+              "path": ["product"]
+            }
+          }
+        },
+        {
+          "name": "Product - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"priceperunit\": 12000\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/product?productid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["product"],
+              "query": [{ "key": "productid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "Product - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/product?productid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["product"],
+              "query": [{ "key": "productid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ProductType",
+      "item": [
+        {
+          "name": "ProductType - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/producttype?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["producttype"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "ProductType - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/producttype?ptypeid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["producttype"],
+              "query": [{ "key": "ptypeid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductType - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ptypename\": \"New Category\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/producttype",
+              "host": ["{{baseUrl}}"],
+              "path": ["producttype"]
+            }
+          }
+        },
+        {
+          "name": "ProductType - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ptypename\": \"Updated Category\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/producttype?ptypeid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["producttype"],
+              "query": [{ "key": "ptypeid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductType - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/producttype?ptypeid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["producttype"],
+              "query": [{ "key": "ptypeid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ProductCombo",
+      "item": [
+        {
+          "name": "ProductCombo - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productcombo?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["productcombo"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "ProductCombo - GET By ProductID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productcombo?productid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productcombo"],
+              "query": [{ "key": "productid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductCombo - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productid\": 1,\n  \"amount\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productcombo",
+              "host": ["{{baseUrl}}"],
+              "path": ["productcombo"]
+            }
+          }
+        },
+        {
+          "name": "ProductCombo - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 5\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/productcombo?productcomboid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productcombo"],
+              "query": [{ "key": "productcomboid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductCombo - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productcombo?productcomboid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productcombo"],
+              "query": [{ "key": "productcomboid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ProductDiscount",
+      "item": [
+        {
+          "name": "ProductDiscount - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productdiscount?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["productdiscount"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "ProductDiscount - GET By ProductID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productdiscount?productid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productdiscount"],
+              "query": [{ "key": "productid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductDiscount - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productid\": 1,\n  \"startdate\": \"2025-01-01\",\n  \"enddate\": \"2025-02-01\",\n  \"discountprice\": 90000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productdiscount",
+              "host": ["{{baseUrl}}"],
+              "path": ["productdiscount"]
+            }
+          }
+        },
+        {
+          "name": "ProductDiscount - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discountprice\": 80000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productdiscount?productdiscountid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productdiscount"],
+              "query": [{ "key": "productdiscountid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductDiscount - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productdiscount?productdiscountid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productdiscount"],
+              "query": [{ "key": "productdiscountid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ProductRating",
+      "item": [
+        {
+          "name": "ProductRating - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productrating?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["productrating"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "ProductRating - GET By ProductID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productrating?productid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productrating"],
+              "query": [{ "key": "productid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductRating - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productid\": 1,\n  \"userid\": 1,\n  \"rating\": 5,\n  \"comment\": \"Great product!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productrating",
+              "host": ["{{baseUrl}}"],
+              "path": ["productrating"]
+            }
+          }
+        },
+        {
+          "name": "ProductRating - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 4\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/productrating?productratingid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productrating"],
+              "query": [{ "key": "productratingid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ProductRating - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productrating?productratingid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["productrating"],
+              "query": [{ "key": "productratingid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "User - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["user"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "User - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user?userid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["user"],
+              "query": [{ "key": "userid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "User - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"testuser\",\n  \"realname\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"phonenumber\": \"0900000000\",\n  \"address\": \"HN\",\n  \"lockedpassword\": \"pw\",\n  \"state\": \"Online\",\n  \"role\": \"User\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user",
+              "host": ["{{baseUrl}}"],
+              "path": ["user"]
+            }
+          }
+        },
+        {
+          "name": "User - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"state\": \"Offline\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/user?userid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["user"],
+              "query": [{ "key": "userid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "User - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user?userid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["user"],
+              "query": [{ "key": "userid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "UserContact",
+      "item": [
+        {
+          "name": "UserContact - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usercontact?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["usercontact"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "UserContact - GET By UserID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usercontact?userid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["usercontact"],
+              "query": [{ "key": "userid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "UserContact - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userid\": 1,\n  \"phonenumber\": \"0901234567\",\n  \"address\": \"HCM\",\n  \"receiver\": \"Test\",\n  \"state\": \"Using\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/usercontact",
+              "host": ["{{baseUrl}}"],
+              "path": ["usercontact"]
+            }
+          }
+        },
+        {
+          "name": "UserContact - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"state\": \"Inactive\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/usercontact?usercontactid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["usercontact"],
+              "query": [{ "key": "usercontactid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "UserContact - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usercontact?usercontactid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["usercontact"],
+              "query": [{ "key": "usercontactid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscription",
+      "item": [
+        {
+          "name": "Subscription - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscription?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscription"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "Subscription - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscription?subscriptionid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscription"],
+              "query": [{ "key": "subscriptionid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "Subscription - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userid\": 1,\n  \"contactno\": 1,\n  \"packageid\": 1,\n  \"totalmoney\": 300000,\n  \"usernote\": \"Test subscription\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/subscription",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscription"]
+            }
+          }
+        },
+        {
+          "name": "Subscription - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"totalmoney\": 500000\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/subscription?subscriptionid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscription"],
+              "query": [{ "key": "subscriptionid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "Subscription - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subscription?subscriptionid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["subscription"],
+              "query": [{ "key": "subscriptionid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Receipt",
+      "item": [
+        {
+          "name": "Receipt - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/receipt?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["receipt"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "Receipt - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/receipt?receiptid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["receipt"],
+              "query": [{ "key": "receiptid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "Receipt - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userid\": 1,\n  \"contactno\": 1,\n  \"shipcost\": 15000,\n  \"totalmoney\": 250000,\n  \"payingmethod\": \"Cash\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["receipt"]
+            }
+          }
+        },
+        {
+          "name": "Receipt - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"shipcost\": 20000\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/receipt?receiptid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["receipt"],
+              "query": [{ "key": "receiptid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "Receipt - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/receipt?receiptid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["receipt"],
+              "query": [{ "key": "receiptid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ReceiptDetail",
+      "item": [
+        {
+          "name": "ReceiptDetail - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/receiptdetail?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["receiptdetail"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "ReceiptDetail - GET By ReceiptID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/receiptdetail?receiptid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["receiptdetail"],
+              "query": [{ "key": "receiptid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ReceiptDetail - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiptid\": 1,\n  \"productid\": 1,\n  \"buyamount\": 2,\n  \"productcost\": 150000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/receiptdetail",
+              "host": ["{{baseUrl}}"],
+              "path": ["receiptdetail"]
+            }
+          }
+        },
+        {
+          "name": "ReceiptDetail - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"buyamount\": 10\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/receiptdetail?receiptdetailid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["receiptdetail"],
+              "query": [{ "key": "receiptdetailid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ReceiptDetail - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/receiptdetail?receiptdetailid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["receiptdetail"],
+              "query": [{ "key": "receiptdetailid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ShipVoucher",
+      "item": [
+        {
+          "name": "ShipVoucher - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shipvoucher?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipvoucher"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "ShipVoucher - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shipvoucher?shipvoucherid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipvoucher"],
+              "query": [{ "key": "shipvoucherid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ShipVoucher - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vouchertitle\": \"Free Ship 10%\",\n  \"discount\": 10,\n  \"startdate\": \"2025-01-01\",\n  \"enddate\": \"2025-02-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipvoucher",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipvoucher"]
+            }
+          }
+        },
+        {
+          "name": "ShipVoucher - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"discount\": 20\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/shipvoucher?shipvoucherid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipvoucher"],
+              "query": [{ "key": "shipvoucherid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "ShipVoucher - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shipvoucher?shipvoucherid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipvoucher"],
+              "query": [{ "key": "shipvoucherid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "News",
+      "item": [
+        {
+          "name": "News - GET All",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/news?select=*",
+              "host": ["{{baseUrl}}"],
+              "path": ["news"],
+              "query": [{ "key": "select", "value": "*" }]
+            }
+          }
+        },
+        {
+          "name": "News - GET By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/news?newsid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["news"],
+              "query": [{ "key": "newsid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "News - CREATE (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newstitle\": \"New Sale Event\",\n  \"newsauthor\": \"Admin\",\n  \"newsimage\": \"https://example.com/image.jpg\",\n  \"newscontent\": \"Big sale incoming!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/news",
+              "host": ["{{baseUrl}}"],
+              "path": ["news"]
+            }
+          }
+        },
+        {
+          "name": "News - UPDATE (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newstitle\": \"Updated Sale Title\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/news?newsid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["news"],
+              "query": [{ "key": "newsid", "value": "eq.1" }]
+            }
+          }
+        },
+        {
+          "name": "News - DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{apikey}}" },
+              { "key": "Authorization", "value": "Bearer {{apikey}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/news?newsid=eq.1",
+              "host": ["{{baseUrl}}"],
+              "path": ["news"],
+              "query": [{ "key": "newsid", "value": "eq.1" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
