@@ -1,18 +1,17 @@
 import Image from 'next/image';
-import map from '../../../public/images/mapContactPage.png';
-import '../../style/contact/ContactContent.css';
+import '../../style/contact/ContactBody.css';
 import SocialMediaCard from './SocialMediaCard';
 import Members from './Members'
 
-
 // This is a body of Contact page
 export default function ContactContent() {
+
     return (
         <main className="contact-container">
             <div className="contact">
                 <div style={{ padding: '1rem' }}>
                     <Image 
-                        src={map}
+                        src="/images/mapContactPage.png" 
                         alt="Map" 
                         width={300} 
                         height={200} 
