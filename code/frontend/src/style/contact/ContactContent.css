@@ -1,0 +1,25 @@
+main {
+    display: flex; /* Sử dụng Flexbox */
+    max-width: 90vw;
+    flex-direction: column;
+    justify-content: flex-start; /* Căn giữa theo chiều dọc */
+    align-items: center; /* Căn giữa theo chiều ngang */
+    min-height: 100vh; /* Đảm bảo chiều cao của main chiếm toàn bộ màn hình */
+}
+
+.contact {
+    display: grid; /* Sử dụng CSS Grid */
+    grid-template-columns: repeat(3, 1fr); /* Tạo 3 cột đều nhau */
+    gap: 1rem; /* Khoảng cách giữa các cột */
+    width: 100%; /* Đảm bảo chiếm toàn bộ chiều rộng */
+    max-width: 1200px; /* Giới hạn chiều rộng tối đa */
+    align-items: center; /* Căn giữa nội dung theo chiều dọc */
+}
+
+.contact > :first-child {
+    grid-column: 1 / 2; /* Đặt Image vào cột đầu tiên */
+}
+
+.contact > :nth-child(2) {
+    grid-column: 2 / 4; /* Đặt SocialMediaCard vào 2 cột còn lại */
+}
