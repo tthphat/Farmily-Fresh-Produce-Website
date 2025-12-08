@@ -1,6 +1,6 @@
 # Mapping Routes to Files (Next.js App Router)
 
-| URL tạo ra                                |
+| File (đường dẫn)                          | URL tạo ra                |
 | ----------------------------------------- | ------------------------- |
 | `src/app/home/page.tsx`                   | `/home`                   |
 | `src/app/login/page.tsx`                  | `/login`                  |
