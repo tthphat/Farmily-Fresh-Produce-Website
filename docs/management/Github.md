@@ -293,16 +293,20 @@ git merge feature/header
 ```text
 nhấn phím `Esc`
 gõ :wq
+git push ->  Đẩy code lên remote sau khi merge
 ```
 
 → Merge hoàn tất.
 
 - Nếu bạn không muốn merge nữa:
+
 ```text
 nhấn phím `Esc`
 gõ :q!
 ```
+
 Khi này bạn sẽ đóng cửa sổ Vim, chưa thực sự hủy merge. Để hủy merge:
+
 ```text
 git merge --abort
 ```
@@ -342,19 +346,14 @@ Automatic merge failed; fix conflicts and then commit the result.
 >>>>>>>
 ```
 
+Trong Vim, xác nhận bằng nhấn `Esc` và gõ `:wq`.
+
 **4. Add lại file và commit hoàn tất merge:**
 
 ```powershell
 git add .
-git commit 
-```
-
-Trong Vim, xác nhận bằng nhấn `Esc` và gõ `:wq`.
-
-## Đẩy code lên remote sau khi merge
-
-```powershell
-git push
+git commit
+git push ->  Đẩy code lên remote sau khi merge
 ```
 
 ## Huỷ merge nếu làm sai
