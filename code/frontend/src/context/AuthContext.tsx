@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi, registerApi, fetchProfile } from "../lib/auth";
+import { loginApi, registerApi, fetchProfile } from "../services/auth";
 
 type User = any | null;
 
