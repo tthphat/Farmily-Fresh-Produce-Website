@@ -1,9 +1,11 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import "@/style/Header.css";
 
 export default function Header(){
+    const {user} = useAuth();
     const [isOpen, setIsOpen] = useState(false);
     const [selectedOption, setSelectedOption] = useState('Menu sản phẩm');
     const options = ["Trái cây", "Rau củ", "Chế biến", "Thịt/Cá", "Nước uống"]; // TODO: gọi api load catagories, Link đến các page catagories
