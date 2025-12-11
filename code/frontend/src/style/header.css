@@ -76,6 +76,10 @@
     color: gray;
 }
 
+.user-utilities i {
+  cursor: pointer;
+}
+
 .header .container .inner-wrap .heading .user-utilities i:first-child{
     color: #2c74a7;
 }
@@ -126,6 +130,7 @@
     right: 0;
     top: 100%;
     border: 1px solid var(--green);
+    background: white;
 }
 
 .header .header-bottom .navbar .drop-down .menu-item{

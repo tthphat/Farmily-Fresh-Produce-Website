@@ -35,8 +35,13 @@ export default function Header(){
                                 <button type="button" id="search-btn" aria-label="Search Button">Search<i className="bi bi-search"></i></button>
                             </div>
                             <div className="user-utilities">
-                                <i className="bi bi-person-circle"></i>
-                                <i className="bi bi-cart3"></i>
+                                <Link href={user ? "/account" : "/login"}>
+                                    <i className="bi bi-person-circle"></i>
+                                </Link>
+
+                                <Link href={user? "/cart" : "/login"}>
+                                    <i className="bi bi-cart3"></i>
+                                </Link>
                                 <i className="bi bi-heart"></i>
                             </div>
                         </div>
