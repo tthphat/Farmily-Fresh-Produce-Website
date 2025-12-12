@@ -1,21 +1,21 @@
 import { supabase } from "../config/supabase.js";
 
 export const AuthRepository = {
-  async findByEmail(email) {
+  async findUserByEmail(email) {
     const { data, error } = await supabase
-      .from("users")
+      .from("User")
       .select("*")
-      .eq("email", email)
+      .eq("Email", email)
       .single();
-
-    if (error) return null;
-    return data;
+    return { data, error };
   },
 
-  async create(user) {
-    const { data, error } = await supabase.from("users").insert(user).select();
-
-    if (error) throw new Error(error.message);
-    return data[0];
-  }
+  async createUser(user) {
+    const { data, error } = await supabase
+      .from("User")
+      .insert(user)
+      .select()
+      .single();
+    return { data, error };
+  },
 };

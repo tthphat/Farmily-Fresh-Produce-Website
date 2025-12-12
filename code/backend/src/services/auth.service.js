@@ -4,23 +4,40 @@ import { signToken } from "../utils/jwt.js";
 
 export const AuthService = {
   async login(email, password) {
-    const user = await AuthRepository.findByEmail(email);
-    if (!user) throw new Error("User not found");
+    const { data: user } = await AuthRepository.findUserByEmail(email);
+    if (!user) throw new Error("Email không tồn tại");
 
-    const ok = await bcrypt.compare(password, user.password);
-    if (!ok) throw new Error("Invalid credentials");
+    const compare = await bcrypt.compare(password, user.lockedpassword);
+    if (!compare) throw new Error("Sai mật khẩu");
 
-    const token = signToken({ id: user.id, email: user.email });
+    const token = signToken({
+      userId: user.userid,
+      role: user.role,
+      nickname: user.nickname,
+      email: user.email,
+    });
 
-    return { user, token };
+    return { token, user };
   },
 
-  async register(data) {
-    const hashed = await bcrypt.hash(data.password, 10);
+  async register(body) {
+    const hashed = await bcrypt.hash(body.password, 10);
 
-    return await AuthRepository.create({
-      ...data,
-      password: hashed
-    });
-  }
+    const newUser = {
+      NickName: body.nickname,
+      RealName: body.realname,
+      Email: body.email,
+      PhoneNumber: body.phone,
+      Address: body.address,
+      LockedPassword: hashed,
+      Role: "User",
+      State: "Offline",
+    };
+
+    const { data, error } = await AuthRepository.createUser(newUser);
+
+    if (error) throw new Error(error.message);
+
+    return data;
+  },
 };
