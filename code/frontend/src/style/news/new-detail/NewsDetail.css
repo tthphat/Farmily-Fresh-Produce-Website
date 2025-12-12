@@ -1,0 +1,108 @@
+.news-detail-wrapper {
+    width: 100%;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.news-detail-container {
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    /* Subtle shadow like image */
+    padding: 40px;
+    max-width: 900px;
+    /* Reasonable width for reading */
+    width: 95%;
+    /* Responsive width */
+    margin-bottom: 30px;
+}
+
+.news-title {
+    color: #5bb318;
+    /* Green from design */
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 24px;
+    margin-top: 0;
+    text-transform: capitalize;
+    /* Optional but looks good */
+}
+
+.news-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.news-image {
+    width: 100%;
+    max-width: 600px;
+    /* Restrict image width slightly so it doesn't blow out */
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.news-image img {
+    border-radius: 4px;
+}
+
+.news-meta {
+    text-align: center;
+    color: #000;
+    font-size: 14px;
+}
+
+.news-meta p {
+    margin: 4px 0;
+}
+
+.news-content {
+    color: #333;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: justify;
+    /* Text looks justified or clean left */
+}
+
+.news-content p {
+    margin-bottom: 16px;
+}
+
+/* Button Section */
+.news-actions {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.back-btn {
+    background-color: #5bb318;
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.back-btn:hover {
+    background-color: #4a9411;
+}
+
+@media (max-width: 600px) {
+    .news-detail-container {
+        padding: 20px;
+    }
+
+    .news-title {
+        font-size: 20px;
+    }
+}

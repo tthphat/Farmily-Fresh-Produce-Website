@@ -1,0 +1,19 @@
+.cardMem-text {
+    font-size: large;
+}
+span {
+    font-weight: bold;
+}
+
+.card-container {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    width: 375px;
+}
+
+.card-decs {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
