@@ -1,0 +1,91 @@
+# ===============================
+# Node / Express backend
+# ===============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+tmp/
+temp/
+.DS_Store
+
+# Environment variables (VERY IMPORTANT)
+.env
+.env.*      # .env.local, .env.development, .env.production
+.env.production.local
+.env.development.local
+.env.test.local
+
+# Logs
+logs/
+*.log
+*.log.*
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage tools
+coverage/
+.nyc_output/
+
+# PM2
+pids
+logs
+*.pid
+*.seed
+*.pid.lock
+
+# ===============================
+# Frontend (React)
+# ===============================
+# dependencies
+frontend/node_modules/
+
+# production build
+frontend/build/
+frontend/dist/
+*.cache
+.cache/
+
+# testing
+coverage/
+
+# misc
+*.pid
+*.gz
+*.zip
+
+# MacOS
+.DS_Store
+
+# ===============================
+# Supabase
+# ===============================
+# Nếu bạn dùng Supabase CLI → bỏ các file nhạy cảm
+supabase/.temp/
+supabase/.branches/
+supabase/.config/
+supabase/.env
+supabase/.local
+supabase/.secrets
+supabase/.remote
+
+# Không bỏ **supabase/migrations/** ← để lưu SQL migration
+
+# ===============================
+# IDE / Editor
+# ===============================
+.vscode/
+.vscode/*        # nếu bạn muốn commit setting thì xoá dòng này
+.idea/
+*.iml
+
+# ===============================
+# OS
+# ===============================
+Thumbs.db
+.DS_Store

@@ -1,101 +1,102 @@
 "use client";
-
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi, registerApi } from "@/services/auth";
+import { supabase } from "@/lib/supabase"; // Đảm bảo đường dẫn này trỏ đúng file tạo client ở Frontend
 
 const AuthContext = createContext({
   user: null,
+  session: null, // Thêm biến session để lấy token dễ dàng
   loading: true,
   login: async () => {},
-  register: async () => {},
-  logout: () => {},
+  signup: async () => {},
+  logout: async () => {},
 });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  // -------------------------------------------------------
-  // LẤY TOKEN TỪ LOCAL STORAGE KHI VỪA VÀO TRANG
-  // -------------------------------------------------------
   useEffect(() => {
-    const token = localStorage.getItem("token");
-
-    if (!token) {
+    // 1. Kiểm tra phiên đăng nhập khi F5
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setSession(session);
+      setUser(session?.user ?? null);
       setLoading(false);
-      return;
-    }
+    };
 
-    // Nếu có token → fetch profile
-    fetchProfile()
-      .then((data) => {
-        setUser(data.user || null);
-      })
-      .catch(() => {
-        // Token sai → logout
-        localStorage.removeItem("token");
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    checkSession();
 
-  // -------------------------------------------------------
-  // LOGIN
-  // -------------------------------------------------------
+    // 2. Lắng nghe thay đổi (Đăng nhập/Đăng xuất)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+        
+        if (_event === 'SIGNED_OUT') {
+           router.push("/login");
+        }
+      }
+    );
+
+    return () => subscription.unsubscribe();
+  }, [router]);
+
+  // --- LOGIN (Gửi thẳng lên Supabase) ---
   const login = async (email, password) => {
-    setLoading(true);
-    try {
-      const data = await loginApi(email, password);
-      localStorage.setItem("token", data.token);
-      setUser(data.user);
-      router.push("/");
-    } catch (err) {
-      console.error("LOGIN ERROR:", err);
-
-      // ném lại lỗi cho LoginForm xử lý UI
-      throw err;
-    } finally {
-      setLoading(false);
-    }
+    // Không gọi localhost:4000 ở đây! Gọi Supabase SDK.
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw new Error(error.message);
+    router.push("/");
   };
 
-  // -------------------------------------------------------
-  // REGISTER
-  // -------------------------------------------------------
-  const signup = async (input) => {
-    setLoading(true);
-    try {
-      const data = await registerApi(input);
-      localStorage.setItem("token", data.token);
-      setUser(data.user);
-      router.push("/");
-    } catch(error){
-        console.error("REGISTER ERROR:", err);
+  // --- SIGNUP (Gửi thẳng lên Supabase) ---
+  const signup = async (formData) => {
+  const { email, password, confirmPassword, ...metaData } = formData;
+    
+  if (password !== confirmPassword) {
+    alert('Mật khẩu không khớp!');
+    return;
+  }
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: metaData, // any extra fields you want to store in user metadata
+    },
+  });
+  console.log('signUp →', { data, error });
+  if (error) {
+    // Show a user‑friendly message
+    alert(`Đăng ký thất bại: ${error.message}`);
+    return;
+  }
+  // If email confirmation is disabled, Supabase returns a session
+  if (data?.session) {
+    router.push('/');
+  } else {
+    alert('Đăng ký thành công! Vui lòng kiểm tra email để xác thực.');
+    router.push('/login');
+  }
+};
 
-      // ném lại lỗi cho LoginForm xử lý UI
-      throw err;
-    }finally {
-      setLoading(false);
-    }
-  };
 
-  // -------------------------------------------------------
-  // LOGOUT
-  // -------------------------------------------------------
-  const logout = () => {
-    localStorage.removeItem("token");
-    setUser(null);
-    router.push("/login"); //TODO: chuyển về đâu là hợp lí?
+  // --- LOGOUT ---
+  const logout = async () => {
+    await supabase.auth.signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, session, loading, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Hook để sử dụng Auth ở mọi nơi
 export const useAuth = () => useContext(AuthContext);
