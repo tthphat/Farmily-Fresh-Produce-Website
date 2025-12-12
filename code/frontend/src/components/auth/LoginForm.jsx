@@ -3,33 +3,36 @@ import { useForm } from "react-hook-form";
 import styles from "@/style/login/login.module.css";
 import { LoginSchema }  from '@/lib/login.schema.js';
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useAuth } from "@/context/AuthContext";
 
 
 export default function LoginForm() {
+    const {user} = useAuth();
+
     const {
         register,
         handleSubmit,
-        formState: { errors, isSubmitting }
+        formState: { errors, isSubmitting },
+        setError
     } = useForm({
         resolver: zodResolver(LoginSchema),
     });
 
-    async function onSubmit(data) {
-        console.log("Login data:", data);
 
-        const res = await fetch("/api/auth/login", {
-            method: "POST",
-            body: JSON.stringify(data),
-            headers: { "Content-Type": "application/json" },
-        });
+    const onSubmit = async (data) => {
+        try {
+            await login(data.email, data.password);
+        } catch (error) {
+            const msg = error.message ?? "Sai email hoặc mật khẩu";
 
-        if (!res.ok) {
-            alert("Sai email hoặc mật khẩu!");
-            return;
+            // đưa lỗi vào react-hook-form
+            setError("email", {
+            type: "manual",
+            message: msg,
+            });
         }
+    };
 
-        window.location.href = "/";
-    }
 
     return (
         <div className={styles.container}>
@@ -42,7 +45,7 @@ export default function LoginForm() {
 
                 {/* LOGO CENTER */}
                 <div className={styles.logoCenter}>
-                <img src="/logo.svg" alt="Farmily Logo" />
+                    <img src="/images/logo.png" alt="Farmily Logo" />
                 </div>
 
 
@@ -83,7 +86,7 @@ export default function LoginForm() {
                     </div>
 
                     {/* Button login */}
-                    <button className={styles.button} disabled={isSubmitting}>
+                    <button type="submit" className={styles.button} disabled={isSubmitting}>
                         {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập tài khoản"}
                     </button>
                 </form>
