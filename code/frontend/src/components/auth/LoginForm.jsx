@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 
 
 export default function LoginForm() {
-    const {user} = useAuth();
+    const {login} = useAuth();
 
     const {
         register,
@@ -23,12 +23,12 @@ export default function LoginForm() {
         try {
             await login(data.email, data.password);
         } catch (error) {
-            const msg = error.message ?? "Sai email hoặc mật khẩu";
+            const msg = error.message ?? "Sai email hoặc mật khẩu"; // TODO: xác định lỗi
 
             // đưa lỗi vào react-hook-form
             setError("email", {
-            type: "manual",
-            message: msg,
+                type: "manual",
+                message: msg,
             });
         }
     };

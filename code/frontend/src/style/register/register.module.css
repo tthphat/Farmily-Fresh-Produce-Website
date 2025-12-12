@@ -1,5 +1,5 @@
 .container {
-  position: fixed;
+  /* position: fixed; */
   inset: 0;
   background: rgba(0, 0, 0, 0.25);
   display: flex;
@@ -7,6 +7,7 @@
   align-items: center;
   z-index: 999;
   font-family: "Inter", sans-serif;
+  padding: 30px 0;
 }
 
 .modal {
@@ -16,7 +17,7 @@
   border: 2px solid #9bd18f;
   box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.12);
   animation: zoomIn 0.25s ease-out;
-  padding: 0;
+  padding: 30px;
   position: relative;
 }
 
@@ -34,18 +35,13 @@
   border-bottom: none;
 }
 
-.logoCenter {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0px 20px 4px 20px;
-}
 
 .logoCenter img {
   width: 170px;
   max-width: 70%;
   height: auto;
   display: block;
+  margin-bottom: 20px;
 }
 
 .close {
@@ -58,12 +54,9 @@
   user-select: none;
 }
 
-.body {
-  padding: 8px 30px 34px 30px;
-}
 
 .title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   text-align: center;
   margin-bottom: 8px;
@@ -135,4 +128,11 @@
 
 .link:hover {
   text-decoration: underline;
+}
+
+.error {
+  color: #ff4d4f;      
+  font-size: 13px;
+  margin-top: 4px;
+  padding-left: 4px;
 }

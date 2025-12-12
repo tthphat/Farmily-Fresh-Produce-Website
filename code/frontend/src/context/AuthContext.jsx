@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi } from "@/services/auth"; 
+import { loginApi, registerApi } from "@/services/auth";
 
 const AuthContext = createContext({
   user: null,
@@ -14,7 +14,7 @@ const AuthContext = createContext({
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);  
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   // -------------------------------------------------------
@@ -44,33 +44,39 @@ export function AuthProvider({ children }) {
   // -------------------------------------------------------
   // LOGIN
   // -------------------------------------------------------
-const login = async (email, password) => {
-  setLoading(true);
-  try {
-    const data = await loginApi(email, password);
-    localStorage.setItem("token", data.token);
-    setUser(data.user);
-    router.push("/");
-  } catch (err) {
-    console.error("LOGIN ERROR:", err);
+  const login = async (email, password) => {
+    setLoading(true);
+    try {
+      const data = await loginApi(email, password);
+      localStorage.setItem("token", data.token);
+      setUser(data.user);
+      router.push("/");
+    } catch (err) {
+      console.error("LOGIN ERROR:", err);
 
-    // ném lại lỗi cho LoginForm xử lý UI
-    throw err;
-  } finally {
-    setLoading(false);
-  }
-};
-
+      // ném lại lỗi cho LoginForm xử lý UI
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // -------------------------------------------------------
   // REGISTER
   // -------------------------------------------------------
-  const register = async (payload) => {
+  const signup = async (input) => {
     setLoading(true);
     try {
-      await registerApi(payload);
-      router.push("/login");
-    } finally {
+      const data = await registerApi(input);
+      localStorage.setItem("token", data.token);
+      setUser(data.user);
+      router.push("/");
+    } catch(error){
+        console.error("REGISTER ERROR:", err);
+
+      // ném lại lỗi cho LoginForm xử lý UI
+      throw err;
+    }finally {
       setLoading(false);
     }
   };
@@ -81,11 +87,11 @@ const login = async (email, password) => {
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
-    router.push("/login");
+    router.push("/login"); //TODO: chuyển về đâu là hợp lí?
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

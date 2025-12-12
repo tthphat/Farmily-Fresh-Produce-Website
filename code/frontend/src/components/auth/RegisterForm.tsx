@@ -1,14 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { RegisterSchema }  from '@/lib/register.schema.js';
+import { zodResolver } from "@hookform/resolvers/zod";
 import styles from "@/style/register/register.module.css";
+import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterForm() {
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+    const { signup } = useAuth();
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setError
+        } = useForm({
+        resolver: zodResolver(RegisterSchema),
+    });
+
+    const onSubmit = async (data) => {
+        console.log("Register: ", data);
+        try{
+            await signup(data);
+            //TODO: alert khi thành công
+        }catch(error){
+            const msg = error.message ?? "Không thể kết nối đến server"; // TODO: xác định lỗi
+            setError("email", {
+                type: "manual",
+                message: msg,
+            });
+        }
+    }   
 
   return (
     <div className={styles.container}>
@@ -21,7 +43,7 @@ export default function RegisterForm() {
 
         {/* LOGO CENTER */}
         <div className={styles.logoCenter}>
-          <img src="/logo.svg" alt="Farmily Logo" />
+          <img src="/images/logo.png" alt="Farmily Logo" />
         </div>
 
 
@@ -30,72 +52,116 @@ export default function RegisterForm() {
           <h2 className={styles.title}>SIGN UP</h2>
           <p className={styles.desc}>Đăng ký để có tài khoản mua sắm ngay!</p>
 
-          {/* Email */}
-          <div className={styles.inputGroup}>
-            <div className={styles.iconInput}>
-              <img src="/icons/mail.svg" />
-              <input
-                placeholder="Mail"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-          </div>
+            {/* Form */}
+            <form onSubmit={handleSubmit(onSubmit)}>
 
-          {/* Name */}
-          <div className={styles.inputGroup}>
-            <div className={styles.iconInput}>
-              <img src="/icons/user.svg" />
-              <input
-                placeholder="Họ và tên"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-          </div>
+                {/* Email */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/mail.svg" />
+                    <input
+                        placeholder="Mail"
+                        type="email"
+                        {...register("email")}
+                    />
+                    </div>
+                    {errors.email && (
+                        <p className={styles.error}>{errors.email.message}</p>
+                    )}
+                </div>
 
-          {/* Address */}
-          <div className={styles.inputGroup}>
-            <div className={styles.iconInput}>
-              <img src="/icons/home.svg" />
-              <input
-                placeholder="Địa chỉ nhận hàng"
-                type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
-            </div>
-          </div>
+                {/* Name */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/user.svg" />
+                    <input
+                        placeholder="Họ và tên"
+                        type="text"
+                        {...register("name")}
+                    />
+                    </div>
+                    {errors.name &&
+                         <p className={styles.error}>{errors.name.message}</p>
+                    }
+                </div>
 
-          {/* Phone */}
-          <div className={styles.inputGroup}>
-            <div className={styles.iconInput}>
-              <img src="/icons/phone.svg" />
-              <input
-                placeholder="Số điện thoại liên lạc"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </div>
-          </div>
+                {/* Userame */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/user.svg" />
+                    <input
+                        placeholder="Username"
+                        type="text"
+                        {...register("username")}
+                    />
+                    </div>
+                    {errors.username &&
+                         <p className={styles.error}>{errors.username.message}</p>
+                    }
+                </div>
 
-          {/* Password */}
-          <div className={styles.inputGroup}>
-            <div className={styles.iconInput}>
-              <img src="/icons/lock.svg" />
-              <input
-                placeholder="Mật khẩu"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-          </div>
+                {/* Address */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/home.svg" />
+                    <input
+                        placeholder="Địa chỉ nhận hàng"
+                        type="text"
+                        {...register("address")}
+                    />
+                    </div>
+                    {errors.address &&
+                         <p className={styles.error}>{errors.address.message}</p>
+                    }
+                </div>
 
-          <button className={styles.button}>Đăng ký tài khoản</button>
+                {/* Phone */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/phone.svg" />
+                    <input
+                        placeholder="Số điện thoại liên lạc"
+                        type="tel"
+                        {...register("phone")}
+                    />
+                    </div>
+                    {errors.phone && (
+                        <p className={styles.error}>{errors.phone.message}</p>
+                    )}
+                </div>
+
+                {/* Password */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/lock.svg" />
+                    <input
+                        placeholder="Mật khẩu"
+                        type="password"
+                        {...register("password")}
+                    />
+                    </div>
+                    {errors.password && (
+                        <p className={styles.error}>{errors.password.message}</p>
+                    )}
+                </div>
+
+                {/* Confirm password */}
+                <div className={styles.inputGroup}>
+                    <div className={styles.iconInput}>
+                    <img src="/icons/lock.svg" />
+                    <input
+                        placeholder="Xác nhận mật khẩu"
+                        type="password"
+                        {...register("confirmPassword")}
+                    />
+                    </div>
+                    {errors.confirmPassword && (
+                        <p className={styles.error}>{errors.confirmPassword.message}</p>
+                    )}
+                </div>
+
+                <button className={styles.button}>Đăng ký tài khoản</button>
+            </form>
 
           <div className={styles.footer}>
             Đã có tài khoản?{" "}
