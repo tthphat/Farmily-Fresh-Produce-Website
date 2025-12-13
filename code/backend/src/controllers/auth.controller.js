@@ -1,3 +1,4 @@
+// auth.controller.js
 import { AuthService } from "../services/auth.service.js";
 
 export const AuthController = {
@@ -29,7 +30,7 @@ export const AuthController = {
       next(err);
     }
   },
-  
+
   async login(req, res, next) {
     try {
       const { email, password } = req.body;
