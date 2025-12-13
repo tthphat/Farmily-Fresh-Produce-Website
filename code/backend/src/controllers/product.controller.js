@@ -1,14 +1,29 @@
 import { ProductService } from "../services/product.service.js";
 
 export const ProductController = {
-  async getAll(req, res, next) {
-    try {
-      const products = await ProductService.getAll();
-      res.json(products);
-    } catch (err) {
-      next(err);
-    }
-  },
+    async getAll(req, res, next) {
+        try {
+        const {
+            ptypeId,
+            keyword,
+            minPrice,
+            maxPrice,
+            sort,
+        } = req.query;
+
+        const products = await ProductService.search({
+            ptypeId,
+            keyword,
+            minPrice,
+            maxPrice,
+            sort,
+        });
+
+        res.json(products);
+        } catch (err) {
+        next(err);
+        }
+    },
 
   async getById(req, res, next) {
     try {
