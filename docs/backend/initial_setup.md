@@ -1,3 +1,4 @@
+Thêm mục .env (trao đổi trên group để đặt cùng file với vị trí mục của .env.example)
 ```bash
 cd /backend/
 npm install
