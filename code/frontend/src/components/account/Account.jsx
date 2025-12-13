@@ -163,10 +163,9 @@ const Account = () => {
                             </div>
                         </div>
                     </section>
+                    <Copyright />
                 </main>
             </div>
-
-            <Copyright />
         </div>
     );
 };

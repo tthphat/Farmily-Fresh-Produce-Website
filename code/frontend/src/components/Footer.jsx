@@ -1,5 +1,5 @@
 import React from 'react';
-import Copyright from './Copyright';
+import Copyright from '@/components/Copyright';
 import '../style/Footer.css';
 
 const webLogo = '../images/logo.png';

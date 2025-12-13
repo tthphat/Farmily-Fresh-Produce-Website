@@ -7,10 +7,9 @@ import Account from '@/components/account/Account';
 export default function Home() {
   return (
     <div>
-      {/* <Header/>
-      <Devider/>
-      <Footer/> */}
-      <Account />
+        <Header/>
+        <Devider/>
+        <Footer/>
     </div>
   );
 }
