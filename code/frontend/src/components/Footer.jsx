@@ -1,4 +1,5 @@
 import React from 'react';
+import Copyright from './Copyright';
 import '../style/Footer.css';
 
 const webLogo = '../images/logo.png';
@@ -10,8 +11,8 @@ export default function Footer({ className = "" }) {
             <footer>
                 <div className='icon-decs'>
                     {/* Add content or icons here */}
-                    <div style={{display: 'inline-block'}}>
-                        <div style={{display: 'flex'}}>
+                    <div style={{ display: 'inline-block' }}>
+                        <div style={{ display: 'flex' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
                                 <div style={{ flex: 1 }}> {/* img */}
                                     <img
@@ -31,18 +32,18 @@ export default function Footer({ className = "" }) {
                     </div>
                 </div>
                 <div className='footer-info'>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem'}}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         <div>
                             <span style={{ color: 'green', fontWeight: 'bold' }}>Địa chỉ trụ sở</span>
-                            <p style={{color: '#777777'}}>Lorem ipsum dolor sit amet, consectetuer adipiscing elit</p>
+                            <p style={{ color: '#777777' }}>Lorem ipsum dolor sit amet, consectetuer adipiscing elit</p>
                         </div>
                         <div>
                             <span style={{ color: 'green', fontWeight: 'bold' }}>Số điện thoại liên lạc</span>
-                            <p style={{color: '#777777'}}>0987654321</p>
+                            <p style={{ color: '#777777' }}>0987654321</p>
                         </div>
                         <div>
                             <span style={{ color: 'green', fontWeight: 'bold' }}>Mail</span>
-                            <p style={{color: '#777777'}}>thisismail@store.farmily.com</p>
+                            <p style={{ color: '#777777' }}>thisismail@store.farmily.com</p>
                         </div>
                     </div>
                     <div>
@@ -73,9 +74,7 @@ export default function Footer({ className = "" }) {
                         </ul>
                     </div>
                 </div>
-                <div className="footer-copyright">
-                    © Designed and created by <span style={{ color: 'green', fontWeight: 'bold' }}>Farmily</span>
-                </div>
+                <Copyright />
             </footer>
         </div>
     );
