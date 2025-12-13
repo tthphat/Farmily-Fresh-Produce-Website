@@ -7,13 +7,23 @@ import { loginApi, registerApi } from "@/services/auth";
 const AuthContext = createContext({
   user: null,
   loading: true,
-  login: async () => {},
-  register: async () => {},
-  logout: () => {},
+  login: async () => { },
+  register: async () => { },
+  logout: () => { },
 });
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  // const [user, setUser] = useState(null);
+  const [user, setUser] = useState({
+    fullName: "Trương Thành Phát",
+    role: "Admin",
+    email: "ThanhPhatMail@gmail.com",
+    gender: "Nam",
+    dateOfBirth: "11/03/2005",
+    phoneNumber: "0987654321",
+    address: "123 Đường ABC, Quận XYZ, TP.HCM",
+    avatar: null
+  });
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -71,12 +81,12 @@ export function AuthProvider({ children }) {
       localStorage.setItem("token", data.token);
       setUser(data.user);
       router.push("/");
-    } catch(error){
-        console.error("REGISTER ERROR:", err);
+    } catch (error) {
+      console.error("REGISTER ERROR:", err);
 
       // ném lại lỗi cho LoginForm xử lý UI
       throw err;
-    }finally {
+    } finally {
       setLoading(false);
     }
   };
