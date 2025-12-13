@@ -53,4 +53,30 @@ export const UserController = {
       next(err);
     }
   },
+    // User xem chính họ
+  async getMe(req, res, next) {
+    try {
+      // req.user phải được set trong verifyToken middleware
+      res.json(req.user);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // User cập nhật profile của chính họ
+  async updateMe(req, res, next) {
+    try {
+      const userId = req.user.id; // hoặc userid tùy JWT payload
+      const body = req.body;
+
+      const updated = await UserService.updateUser(userId, body);
+      res.json({
+        message: "Cập nhật profile thành công",
+        user: updated,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
