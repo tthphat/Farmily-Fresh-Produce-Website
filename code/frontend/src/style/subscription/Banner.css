@@ -1,0 +1,12 @@
+.banner {
+  background: linear-gradient(#ffd89b, #fcae1e);
+  padding: 16px;
+  text-align: center;
+  border-radius: 6px;
+}
+
+.banner ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
