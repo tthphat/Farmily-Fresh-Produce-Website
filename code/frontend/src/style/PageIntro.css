@@ -1,0 +1,45 @@
+.PI-container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	margin: 1rem auto;
+
+	position: relative;
+	width: 90%;
+	height: 8rem;
+	background-color: var(--light-yellow);
+	overflow: hidden;
+}
+
+.PI-container .images {
+	position: absolute;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+
+	height: 100%;
+	width: 100%;
+}
+
+.PI-container img {
+	object-fit: cover;
+}
+
+.PI-container .texts {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.PI-container .texts .text-2 {
+	color: var(--word-gray);
+	text-decoration: underline;
+	cursor: pointer;
+	z-index: 1;
+}
+
+.PI-container .texts .text-2:hover {
+	color: var(--green);
+}
