@@ -1,19 +1,37 @@
 'use client'
 import { useState } from 'react'
 
-export default function DeliveryDatePicker({ dates, setDates }: any) {
+export default function DeliveryDatePicker({ dates, setDates, packageType }: any) {
+  const [message, setMessage] = useState<string | null>(null)
+
   const addDate = (date: string) => {
+    setMessage(null)
     const selectedDate = new Date(date)
     const today = new Date()
     today.setHours(0, 0, 0, 0)
+
     if (selectedDate < today) {
-      alert('Không thể chọn ngày trong quá khứ.')
+      setMessage('Không thể chọn ngày trong quá khứ.')
       return
     }
+
+    if (dates.length > 0) {
+      const firstDate = new Date(dates[0])
+      const maxDays = packageType === 'week' ? 7 : 30
+      const diffDays = Math.ceil(
+        (selectedDate.getTime() - firstDate.getTime()) / (1000 * 60 * 60 * 24)
+      )
+
+      if (diffDays >= maxDays) {
+        setMessage(`Chỉ có thể chọn các ngày trong vòng ${maxDays} ngày kể từ ngày đầu tiên.`)
+        return
+      }
+    }
+
     if (!dates.includes(date)) {
-      setDates([...dates, date].sort())
+      setDates([...dates, date])
     } else {
-      alert('Ngày này đã được chọn.')
+      setMessage('Ngày này đã được chọn.')
     }
   }
 
@@ -25,12 +43,16 @@ export default function DeliveryDatePicker({ dates, setDates }: any) {
     <div>
       <label>Đăng ký các ngày giao</label>
 
+      <div style={{ fontSize: '13px', color: '#555', marginBottom: '8px' }}>
+        Chọn các ngày giao tùy ý. Bạn có thể thêm hoặc xóa ngày bất kỳ.
+      </div>
+
       <input
         type="date"
         onChange={e => addDate(e.target.value)}
         style={{ 
           padding: '8px', 
-          border: '2px solid #2196F3', 
+          border: '2px solid #4CAF50', 
           borderRadius: '4px', 
           backgroundColor: '#f9f9f9', 
           fontSize: '16px', 
@@ -38,6 +60,10 @@ export default function DeliveryDatePicker({ dates, setDates }: any) {
           marginBottom: '16px' 
         }}
       />
+
+      {message && (
+        <div style={{ color: 'red', marginBottom: '8px' }}>{message}</div>
+      )}
 
       <div className="delivery-box">
         {dates.map((d: string) => (
@@ -56,20 +82,17 @@ export default function DeliveryDatePicker({ dates, setDates }: any) {
               style={{ 
                 padding: '4px 8px', 
                 cursor: 'pointer', 
+                marginLeft: '8px', 
                 backgroundColor: '#f44336', 
                 color: 'white', 
                 border: 'none', 
-                borderRadius: '4px', 
-                marginLeft: '16px' 
+                borderRadius: '4px' 
               }}
-              onMouseEnter={(e) => (e.target as HTMLElement).style.backgroundColor = '#d32f2f'}
-              onMouseLeave={(e) => (e.target as HTMLElement).style.backgroundColor = '#f44336'}
             >
               Xóa
             </button>
           </div>
         ))}
-        <b>Số ngày đăng ký giao: {dates.length}</b>
       </div>
     </div>
   )
