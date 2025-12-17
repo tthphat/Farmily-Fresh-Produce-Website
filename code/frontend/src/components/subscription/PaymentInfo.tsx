@@ -1,6 +1,12 @@
+import { useState } from 'react'
+
 export default function PaymentInfo({ products, dates, packageType }: any) {
-  const productTotal = products.reduce(
-    (s: number, p: any) => s + p.buyamount * p.productcost,
+  const [paymentMethod, setPaymentMethod] = useState('COD')
+
+  const purchasedProducts = products.filter((p: any) => p.buyamount > 0)
+
+  const productTotal = purchasedProducts.reduce(
+    (s: number, p: any) => s + p.buyamount * p.priceperunit * dates.length,
     0
   )
 
@@ -13,12 +19,12 @@ export default function PaymentInfo({ products, dates, packageType }: any) {
     <div className="box">
       <div className="box-title">Thông tin thanh toán</div>
 
-      {products.map((p: any) => (
+      {purchasedProducts.map((p: any) => (
         <div className="payment-row" key={p.productid}>
           <span>
-            {p.productname} ({p.buyamount} kg)
+            {p.productname} ({p.buyamount} kg x {dates.length} ngày)
           </span>
-          <span>{(p.buyamount * p.productcost).toLocaleString()}đ</span>
+          <span>{(p.buyamount * p.priceperunit * dates.length).toLocaleString()}đ</span>
         </div>
       ))}
 
