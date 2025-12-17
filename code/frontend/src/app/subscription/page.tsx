@@ -3,10 +3,11 @@ import '@/style/subscription/subscription.css'
 import ProductList from '@/components/subscription/ProductList'
 import ShippingInfo from '@/components/subscription/ShippingInfo'
 import RegisterInfo from '@/components/subscription/RegisterInfo'
-import PaymentInfo from '@/components/subscription/PaymentInfo'
+import PaymentMethod from '@/components/subscription/PaymentMethod'
 import Banner from '@/components/subscription/Banner'
+import PaymentInfo from '@/components/subscription/PaymentInfo'
 import { useState, useEffect } from 'react'
-import { getProducts, createSubscription } from '@/services/subscription.service'
+import { getProducts, createSubscription, cancelSubscription } from '@/services/subscription.service'
 
 export default function SubscriptionPage() {
   const [products, setProducts] = useState<any[]>([])
@@ -15,9 +16,13 @@ export default function SubscriptionPage() {
   const [shippingInfo, setShippingInfo] = useState({
     name: '',
     phone: '',
-    address: ''
+    address: '',
+    note: '' // Added note property to match usage
   })
   const [errors, setErrors] = useState<string[]>([])
+  const [isSubscribed, setIsSubscribed] = useState(false)
+  const [subscriptionId, setSubscriptionId] = useState<number | null>(null)
+  const [paymentMethod, setPaymentMethod] = useState('COD') // Default payment method
 
   useEffect(() => {
     getProducts()
@@ -44,34 +49,7 @@ export default function SubscriptionPage() {
       newErrors.push('Gói đăng ký không hợp lệ.')
     }
 
-    // Validate dates
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    const requiredDays = packageType === 'week' ? 7 : 30
-
-    if (dates.length !== requiredDays) {
-      newErrors.push(`Gói ${packageType === 'week' ? 'tuần' : 'tháng'} yêu cầu chính xác ${requiredDays} ngày giao.`)
-    }
-
-    if (dates.length > 0) {
-      const sortedDates = dates.map(d => new Date(d)).sort((a, b) => a.getTime() - b.getTime())
-      const firstDate = sortedDates[0]
-      const lastDate = sortedDates[sortedDates.length - 1]
-      const diffTime = lastDate.getTime() - firstDate.getTime()
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1
-
-      if (diffDays > requiredDays) {
-        newErrors.push(`Khoảng thời gian từ ngày đầu đến cuối không được vượt quá ${requiredDays} ngày.`)
-      }
-
-      for (const dateStr of dates) {
-        const date = new Date(dateStr)
-        if (date < today) {
-          newErrors.push('Tất cả ngày giao phải trong tương lai.')
-          break
-        }
-      }
-    }
+    // Date constraints are shown inline in the date picker component
 
     // Validate products
     const selectedProducts = products.filter(p => p.buyamount > 0)
@@ -110,8 +88,14 @@ export default function SubscriptionPage() {
     const selectedProducts = products.filter(p => p.buyamount > 0)
     const total = selectedProducts.reduce((s, p) => s + p.buyamount * p.productcost, 0) * 0.9 + (packageType === 'week' ? 50000 : 170000)
 
+    const token = localStorage.getItem('token'); // Lấy token từ localStorage
+    if (!token) {
+      alert('Bạn cần đăng nhập để thực hiện thao tác này.');
+      return;
+    }
+
     try {
-      await createSubscription({
+      const res = await createSubscription({
         packageId,
         note: 'Ghi chú nếu có',
         total,
@@ -119,12 +103,30 @@ export default function SubscriptionPage() {
           id: p.productid,
           qty: p.buyamount,
           price: p.productcost
-        }))
-      })
+        })),
+        paymentMethod // Include payment method in the request
+      }, token); // Truyền token vào hàm createSubscription
+      console.log('API Response:', res); // Thêm log để kiểm tra phản hồi từ API
+      // if backend returns subscription id, keep it
+      const id = res && res.data && (res.data.id || res.data.subscriptionId)
+      if (id) setSubscriptionId(id)
+      setIsSubscribed(true)
       alert('Đăng ký thành công!')
     } catch (err) {
       console.error(err)
       alert('Có lỗi xảy ra!')
+    }
+  }
+
+  const handleCancel = async () => {
+    try {
+      await cancelSubscription(subscriptionId || undefined)
+      setIsSubscribed(false)
+      setSubscriptionId(null)
+      alert('Hủy đăng ký thành công')
+    } catch (err) {
+      console.error(err)
+      alert('Hủy đăng ký thất bại')
     }
   }
 
@@ -144,35 +146,115 @@ export default function SubscriptionPage() {
 
       {/* CONTENT */}
       <div className="content">
-        <ProductList products={products} setProducts={setProducts} />
+        <ProductList products={products} setProducts={setProducts} errors={errors} />
 
         <div className="right-panel">
-          <ShippingInfo shippingInfo={shippingInfo} setShippingInfo={setShippingInfo} />
+          <ShippingInfo shippingInfo={shippingInfo} setShippingInfo={setShippingInfo} errors={errors} />
           <RegisterInfo dates={dates} setDates={setDates} packageType={packageType} setPackageType={setPackageType} />
-          <PaymentInfo products={products} dates={dates} packageType={packageType} />
-          {errors.length > 0 && (
-            <div style={{ color: 'red', marginTop: '16px' }}>
-              <ul>
-                {errors.map((error, index) => (
-                  <li key={index}>{error}</li>
-                ))}
-              </ul>
+          <PaymentInfo
+            products={products}
+            dates={dates}
+            packageType={packageType}
+          />
+          <div style={{
+            marginTop: '20px',
+            padding: '15px',
+            border: '1px solid #ddd',
+            borderRadius: '8px',
+            backgroundColor: '#f9f9f9',
+          }}>
+            <h3 style={{
+              fontSize: '18px',
+              fontWeight: 'bold',
+              marginBottom: '10px',
+              color: '#4CAF50',
+            }}>Phương thức thanh toán</h3>
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}>
+              <label style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="COD"
+                  checked={paymentMethod === 'COD'}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  // style={{ accentColor: '#4caf50' }}
+                />
+                <span style={{ fontSize: '16px', color: '#555' }}>Thanh toán khi nhận hàng (COD)</span>
+              </label>
+              <label style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}>
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="BankTransfer"
+                  checked={paymentMethod === 'BankTransfer'}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  // style={{ accentColor: '#4caf50' }}
+                />
+                <span style={{ fontSize: '16px', color: '#555' }}>Chuyển khoản</span>
+              </label>
             </div>
-          )}
-          <button 
-            onClick={handleSubmit}
-            disabled={errors.length > 0}
-            style={{ 
-              marginTop: '16px', 
-              padding: '8px 16px', 
-              backgroundColor: errors.length > 0 ? '#ccc' : '#4CAF50', 
-              color: 'white', 
-              border: 'none', 
-              cursor: errors.length > 0 ? 'not-allowed' : 'pointer' 
-            }}
-          >
-            Đăng ký
-          </button>
+          </div>
+          <div style={{ marginTop: '16px' }}>
+            <textarea 
+              placeholder="Ghi chú cho đơn hàng của bạn..."
+              style={{ 
+                width: '100%', 
+                padding: '8px', 
+                border: '1px solid #ccc', 
+                borderRadius: '4px', 
+                marginBottom: '12px' 
+              }}
+              onChange={(e) => setShippingInfo({ ...shippingInfo, note: e.target.value })}
+            />
+            <div>
+              <input type="checkbox" id="confirm" />
+              <label htmlFor="confirm" style={{ marginLeft: '8px' }}>
+                Tôi xác nhận thông tin trên là chính xác
+              </label>
+            </div>
+          </div>
+          <div style={{ marginTop: '16px' }}>
+            <button 
+              onClick={handleSubmit}
+              style={{ 
+                padding: '8px 16px', 
+                backgroundColor: '#4CAF50', 
+                color: 'white', 
+                border: 'none', 
+                cursor: 'pointer' 
+              }}
+            >
+              Đăng ký
+            </button>
+
+            {isSubscribed && (
+              <button
+                onClick={handleCancel}
+                style={{
+                  marginLeft: '12px',
+                  padding: '8px 16px',
+                  backgroundColor: '#f44336',
+                  color: 'white',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                Hủy đăng ký
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
