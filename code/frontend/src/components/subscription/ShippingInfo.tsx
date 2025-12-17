@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
-export default function ShippingInfo({ shippingInfo, setShippingInfo }: any) {
+export default function ShippingInfo({ shippingInfo, setShippingInfo, errors }: any) {
   const { user } = useAuth() as any;
   const [showEdit, setShowEdit] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -15,8 +18,13 @@ export default function ShippingInfo({ shippingInfo, setShippingInfo }: any) {
     }
   }, [user, setShippingInfo]);
 
+  useEffect(() => {
+    setNameError(errors.find((error: string) => error.includes('Tên người nhận')) || null);
+    setPhoneError(errors.find((error: string) => error.includes('Số điện thoại')) || null);
+    setAddressError(errors.find((error: string) => error.includes('Địa chỉ')) || null);
+  }, [errors]);
+
   const handleSave = () => {
-    // Logic to save updated info, perhaps call API
     setShowEdit(false);
   };
 
@@ -37,6 +45,8 @@ export default function ShippingInfo({ shippingInfo, setShippingInfo }: any) {
               fontSize: '16px' 
             }}
           />
+          {nameError && <div style={{ color: 'red', fontSize: '12px' }}>{nameError}</div>}
+
           <input
             type="text"
             placeholder="Số điện thoại"
@@ -49,6 +59,8 @@ export default function ShippingInfo({ shippingInfo, setShippingInfo }: any) {
               fontSize: '16px' 
             }}
           />
+          {phoneError && <div style={{ color: 'red', fontSize: '12px' }}>{phoneError}</div>}
+
           <input
             type="text"
             placeholder="Địa chỉ"
@@ -61,6 +73,8 @@ export default function ShippingInfo({ shippingInfo, setShippingInfo }: any) {
               fontSize: '16px' 
             }}
           />
+          {addressError && <div style={{ color: 'red', fontSize: '12px' }}>{addressError}</div>}
+
           <div style={{ display: 'flex', gap: '8px' }}>
             <button 
               onClick={handleSave}
@@ -118,5 +132,5 @@ export default function ShippingInfo({ shippingInfo, setShippingInfo }: any) {
         </div>
       )}
     </div>
-  )
+  );
 }
