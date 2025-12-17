@@ -5,18 +5,16 @@ export const SubscriptionController = {
     try {
       const { packageid, usernote, totalmoney, subscriptiondetail, paymentMethod } = req.body;
 
-      // Validate input
       if (!packageid || !totalmoney || !subscriptiondetail || subscriptiondetail.length === 0 || !paymentMethod) {
         return res.status(400).json({ message: "Invalid input" });
       }
 
-      // Call service to create subscription
       const subscription = await SubscriptionService.create({
         packageid,
         usernote,
         totalmoney,
         subscriptiondetail,
-        paymentMethod, // Include payment method in the service call
+        paymentMethod,
       });
 
       res.status(201).json(subscription);
@@ -49,3 +47,4 @@ export const SubscriptionController = {
     }
   },
 };
+
