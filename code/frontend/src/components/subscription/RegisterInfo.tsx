@@ -12,7 +12,7 @@ export default function RegisterInfo({ dates, setDates, packageType, setPackageT
         onChange={e => setPackageType(e.target.value)}
         style={{ 
           padding: '8px', 
-          border: '2px solid #2196F3', 
+          border: '2px solid #4CAF50', 
           borderRadius: '4px', 
           backgroundColor: '#f9f9f9', 
           fontSize: '16px', 
@@ -20,11 +20,12 @@ export default function RegisterInfo({ dates, setDates, packageType, setPackageT
           marginBottom: '16px' 
         }}
       >
-        <option value="week">Tuần (7 ngày) - 50.000đ</option>
-        <option value="month">Tháng (30 ngày) - 170.000đ</option>
+        <option value="custom">Tùy chọn</option>
+        <option value="week">Gói tuần (7 ngày) - 50.000đ</option>
+        <option value="month">Gói tháng (30 ngày) - 170.000đ</option>
       </select>
 
-      <DeliveryDatePicker dates={dates} setDates={setDates} />
+      <DeliveryDatePicker dates={dates} setDates={setDates} packageType={packageType} />
     </div>
   )
 }
