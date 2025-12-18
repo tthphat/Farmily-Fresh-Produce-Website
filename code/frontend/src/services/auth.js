@@ -70,10 +70,13 @@ export async function registerApi(input) {
 //   return res.json().catch(() => null);
 // }
 
-export async function changePasswordApi(data) {
+export async function changePasswordApi(data, token) {
   const res = await fetch("/api/auth/change-password", {
     method: "PUT", // Assuming PUT or POST
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Authentication": "Bearer " + token,
+    },
     body: JSON.stringify(data),
   });
 

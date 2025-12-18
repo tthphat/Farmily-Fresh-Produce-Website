@@ -20,7 +20,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
 export function ChangePassword() {
-    const { user } = useAuth();
+    const { token } = useAuth();
 
     const { register,
         handleSubmit,
@@ -32,7 +32,7 @@ export function ChangePassword() {
 
     const onSubmit = async (data) => {
         try {
-            const res = await changePasswordApi(data, user.id);
+            const res = await changePasswordApi(data, token);
         } catch (error) {
             setError("oldPassword", {
                 type: "manual",
