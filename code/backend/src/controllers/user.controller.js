@@ -53,7 +53,7 @@ export const UserController = {
       next(err);
     }
   },
-    // User xem chính họ
+  // User xem chính họ
   async getMe(req, res, next) {
     try {
       // req.user phải được set trong verifyToken middleware
@@ -72,6 +72,22 @@ export const UserController = {
       const updated = await UserService.updateUser(userId, body);
       res.json({
         message: "Cập nhật profile thành công",
+        user: updated,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // User thay đổi mật khẩu của chính họ
+  async changePassword(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const body = req.body;
+
+      const updated = await UserService.updateUser(userId, body);
+      res.json({
+        message: "Thay đổi mật khẩu thành công",
         user: updated,
       });
     } catch (err) {

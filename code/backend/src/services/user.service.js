@@ -16,6 +16,20 @@ export const UserService = {
     return await UserRepository.updateUser(id, data);
   },
 
+  async changePassword(userId, oldPassword, newPassword) {
+    const user = await UserRepository.findById(userId);
+
+    if (!user) throw new Error("User not found");
+
+    const match = await bcrypt.compare(oldPassword, user.password);
+    if (!match) throw new Error("Mật khẩu cũ không đúng");
+
+    const hashed = await bcrypt.hash(newPassword, 10);
+
+    await UserRepository.updatePassword(userId, hashed);
+  },
+
+
   async deleteUser(id) {
     return await UserRepository.deleteUser(id);
   }

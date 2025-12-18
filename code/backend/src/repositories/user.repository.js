@@ -24,5 +24,12 @@ export const UserRepository = {
     const { error } = await supabase.from("User").delete().eq("UserID", id);
     if (error) throw new Error(error.message);
     return { success: true };
-  }
+  },
+
+  async findById(id) {
+    const { data, error } = await supabase.from("User").select("*").eq("UserID", id).single();
+    if (error) throw new Error(error.message);
+    return data;
+  },
+
 };
