@@ -26,7 +26,7 @@ export const UserService = {
 
     const hashed = await bcrypt.hash(newPassword, 10);
 
-    await UserRepository.updatePassword(userId, hashed);
+    await UserRepository.updateUser(userId, { password: hashed });
   },
 
 

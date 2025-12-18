@@ -85,7 +85,7 @@ export const UserController = {
       const userId = req.user.id;
       const body = req.body;
 
-      const updated = await UserService.updateUser(userId, body);
+      const updated = await UserService.changePassword(userId, body);
       res.json({
         message: "Thay đổi mật khẩu thành công",
         user: updated,
