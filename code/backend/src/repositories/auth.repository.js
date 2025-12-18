@@ -1,3 +1,4 @@
+//auth.repository.js
 import { supabase } from "../config/supabase.js";
 
 export const AuthRepository = {

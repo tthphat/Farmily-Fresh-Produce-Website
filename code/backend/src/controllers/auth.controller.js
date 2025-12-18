@@ -1,3 +1,4 @@
+// auth.controller.js
 import { AuthService } from "../services/auth.service.js";
 
 export const AuthController = {

@@ -13,7 +13,7 @@ export const AuthService = {
       .maybeSingle();
 
     if (existed) {
-      throw new Error("Email đã tồn tại");
+      throw new Error("email đã tồn tại");
     }
 
     // 2️⃣ Hash password
@@ -46,33 +46,41 @@ export const AuthService = {
     const { data: user, error } = await supabase
       .from("User")
       .select("*")
-      .eq("Email", email)
+      .eq("email", email)
       .maybeSingle();
+
+    console.log("LOGIN EMAIL:", email);
+    console.log("USER FROM DB:", user);
+    console.log("SUPABASE ERROR:", error);
 
     if (error || !user) {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
+    // 🔑 LẤY ĐÚNG FIELD
+    const hashedPassword = user.lockedpassword;
+
+    if (!hashedPassword) {
+      throw new Error("User chưa có mật khẩu");
+    }
+
     let passwordMatch = false;
 
     // 2️⃣ Kiểm tra password
-    if (user.LockedPassword.length > 30) {
+    if (hashedPassword.length > 30) {
       // Đã hash
-      passwordMatch = await bcrypt.compare(
-        password,
-        user.LockedPassword
-      );
+      passwordMatch = await bcrypt.compare(password, hashedPassword);
     } else {
-      // Password cũ chưa hash
-      passwordMatch = password === user.LockedPassword;
+      // Password cũ (chưa hash)
+      passwordMatch = password === hashedPassword;
 
-      // 🔥 Hash lại ngay sau khi login thành công
+      // 🔥 Hash lại sau khi login thành công
       if (passwordMatch) {
         const newHash = await bcrypt.hash(password, 10);
         await supabase
           .from("User")
-          .update({ LockedPassword: newHash })
-          .eq("UserID", user.UserID);
+          .update({ lockedpassword: newHash })
+          .eq("userid", user.userid);
       }
     }
 
@@ -83,9 +91,9 @@ export const AuthService = {
     // 3️⃣ Tạo JWT
     const token = jwt.sign(
       {
-        userId: user.UserID,
-        role: user.Role,
-        email: user.Email,
+        userId: user.userid,
+        role: user.role,
+        email: user.email,
       },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
@@ -94,10 +102,11 @@ export const AuthService = {
     return {
       token,
       user: {
-        UserID: user.UserID,
-        Email: user.Email,
-        Role: user.Role,
+        userid: user.userid,
+        email: user.email,
+        role: user.role,
       },
-    };
-  },
+  };
+}
+
 };

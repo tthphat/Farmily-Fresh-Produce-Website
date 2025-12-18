@@ -16,7 +16,7 @@ router.get("/:id", ProductController.getById);
 
 // Admin only
 router.post("/", verifyToken, allowRoles("Admin"), ProductController.create);
-// router.put("/:id", verifyToken, allowRoles("Admin"), ProductController.update);
-// router.delete("/:id", verifyToken, allowRoles("Admin"), ProductController.delete);
+router.put("/:id", verifyToken, allowRoles("Admin"), ProductController.update);
+router.delete("/:id", verifyToken, allowRoles("Admin"), ProductController.delete);
 
 export default router;

@@ -4,15 +4,67 @@ export const ProductService = {
   // =========================
   // Lấy tất cả sản phẩm đang bán
   // =========================
-  async getAll() {
-    const { data, error } = await supabase
-      .from("product")
-      .select("*")
-      .eq("state", 1);
+    async getAll() {
+        const { data, error } = await supabase
+        .from("product")
+        .select("*")
+        .eq("state", 1);
 
-    if (error) throw error;
-    return data;
-  },
+        if (error) throw error;
+        return data;
+    },
+
+    async getByPTypeId(ptypeId) {
+        const { data, error } = await supabase
+        .from("product")
+        .select("*")
+        .eq("ptypeid", ptypeId)
+        .eq("state", 1);
+
+        if (error) throw error;
+        return data;
+    },
+
+    async search({ ptypeId, keyword, minPrice, maxPrice, sort }) {
+        let query = supabase
+        .from("product")
+        .select("*")
+        .eq("state", 1);
+
+        // 🟢 Filter theo loại
+        if (ptypeId) {
+        query = query.eq("ptypeid", ptypeId);
+        }
+
+        // 🟢 Search theo tên
+        if (keyword) {
+        query = query.ilike("productname", `%${keyword}%`);
+        }
+
+        // 🟢 Giá tối thiểu
+        if (minPrice) {
+        query = query.gte("priceperunit", minPrice);
+        }
+
+        // 🟢 Giá tối đa
+        if (maxPrice) {
+        query = query.lte("priceperunit", maxPrice);
+        }
+
+        // 🟢 Sort
+        if (sort === "price_asc") {
+        query = query.order("priceperunit", { ascending: true });
+        }
+
+        if (sort === "price_desc") {
+        query = query.order("priceperunit", { ascending: false });
+        }
+
+        const { data, error } = await query;
+
+        if (error) throw error;
+        return data;
+    },
 
   // =========================
   // Lấy sản phẩm theo ID

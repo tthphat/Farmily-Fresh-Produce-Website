@@ -8,7 +8,7 @@ export function verifyToken(req, res, next) {
   const token = header.split(" ")[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // attach user info
+    req.user = decoded; // { userId, role, email }
     next();
   } catch (err) {
     res.status(401).json({ error: "Invalid token" });
