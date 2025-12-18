@@ -69,3 +69,27 @@ export async function registerApi(input) {
 //   if (!res.ok) return null;
 //   return res.json().catch(() => null);
 // }
+
+export async function changePasswordApi(data) {
+  const res = await fetch("/api/auth/change-password", {
+    method: "PUT", // Assuming PUT or POST
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi đổi mật khẩu";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+  return body;
+}

@@ -13,41 +13,63 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useAuth } from "@/context/AuthContext"
+import { changePasswordSchema } from "@/lib/changePassword.schema"
+import { changePasswordApi } from "@/services/auth"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 
 export function ChangePassword() {
-    console.log("Đã vào đây");
+    const { user } = useAuth();
+
+    const { register, handleSubmit, formState: { errors } } = useForm({
+        resolver: zodResolver(changePasswordSchema),
+        mode: "onSubmit",
+    })
+
+    console.log(errors);
+
+    const onSubmit = async (data) => {
+        try {
+            const res = await changePasswordApi(data);
+        } catch (error) {
+
+        }
+    }
+
     return (
         <Dialog>
-            <form>
-                <DialogTrigger asChild>
-                    <Button className="text-[var(--green)] text-sm underline hover:text-green-700 font-medium cursor-pointer" variant="outline">Đổi mật khẩu</Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]" onOpenAutoFocus={(e) => e.preventDefault()}>
-                    <DialogHeader>
-                        <DialogTitle>Đổi mật khẩu</DialogTitle>
-                        <DialogDescription>
-                            Make changes to your profile here. Click save when you&apos;re
-                            done.
-                        </DialogDescription>
-                    </DialogHeader>
+            <DialogTrigger asChild>
+                <Button className="text-[var(--green)] text-sm underline hover:text-green-700 font-medium cursor-pointer" variant="outline">Đổi mật khẩu</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]" onOpenAutoFocus={(e) => e.preventDefault()}>
+                <DialogHeader>
+                    <DialogTitle>Đổi mật khẩu</DialogTitle>
+                    <DialogDescription>
+                        Thay đổi mật khẩu của bạn tại đây. Nhấn Lưu để thay đổi.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid gap-4">
                         <div className="grid gap-3">
-                            <Label htmlFor="name-1">Mật khẩu cũ</Label>
-                            <Input id="name-1" name="oldPassword" type="password" defaultValue="" />
+                            <Label htmlFor="old-password">Mật khẩu cũ</Label>
+                            <Input id="old-password" type="password" {...register("oldPassword")} />
+                            {errors.oldPassword && <p className="text-red-500 text-sm">{errors.oldPassword.message}</p>}
                         </div>
                         <div className="grid gap-3">
-                            <Label htmlFor="username-1">Mật khẩu mới</Label>
-                            <Input id="username-1" name="newPassword" type="password" defaultValue="" />
+                            <Label htmlFor="new-password">Mật khẩu mới</Label>
+                            <Input id="new-password" type="password" {...register("newPassword")} />
+                            {errors.newPassword && <p className="text-red-500 text-sm">{errors.newPassword.message}</p>}
                         </div>
                     </div>
-                    <DialogFooter>
+                    <DialogFooter className="mt-4">
                         <DialogClose asChild>
-                            <Button variant="outline">Hủy</Button>
+                            <Button variant="outline" type="button">Hủy</Button>
                         </DialogClose>
                         <Button type="submit">Lưu</Button>
                     </DialogFooter>
-                </DialogContent>
-            </form>
+                </form>
+            </DialogContent>
         </Dialog >
     )
 }
