@@ -1,7 +1,9 @@
+"use client";
 
 import React from 'react';
 import { useAuth } from '@/context/AuthContext';
 import Copyright from '@/components/Copyright';
+import { ChangePassword } from '@/components/account/ChangePassword';
 
 const General = () => {
     const { user } = useAuth();
@@ -23,6 +25,7 @@ const General = () => {
                                     type="email"
                                     value={user?.email || ""}
                                     readOnly
+                                    disabled="true"
                                     className="w-full border border-gray-300 rounded-md px-4 py-3 text-gray-600 bg-gray-50 outline-none focus:border-[var(--green)]"
                                 />
                             </div>
@@ -34,11 +37,12 @@ const General = () => {
                                     type="password"
                                     value="**********"
                                     readOnly
+                                    disabled="true"
                                     className="w-full border border-gray-300 rounded-md px-4 py-3 text-gray-600 outline-none focus:border-[var(--green)] mb-1"
                                 />
                                 {/* TODO: chưa có chức năng */}
                                 <div className="text-right mt-1">
-                                    <button className="text-[var(--green)] text-sm underline hover:text-green-700 font-medium cursor-pointer">Đổi mật khẩu</button>
+                                    <ChangePassword />
                                 </div>
                             </div>
                         </div>

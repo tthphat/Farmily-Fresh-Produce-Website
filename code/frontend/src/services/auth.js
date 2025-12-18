@@ -16,9 +16,9 @@ export async function loginApi(email, password) {
   // Nếu API trả lỗi
   if (!res.ok) {
     // Ưu tiên message từ API
-    const msg = body?.message || 
-                body?.error || 
-                "Có lỗi xảy ra khi đăng nhập";
+    const msg = body?.message ||
+      body?.error ||
+      "Có lỗi xảy ra khi đăng nhập";
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);
@@ -32,7 +32,7 @@ export async function loginApi(email, password) {
 
 
 export async function registerApi(input) {
-    console.log("Gọi được qua đây rồi");
+  console.log("Gọi được qua đây rồi");
   const res = await fetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -50,9 +50,9 @@ export async function registerApi(input) {
   // Nếu API trả lỗi
   if (!res.ok) {
     // Ưu tiên message từ API
-    const msg = body?.message || 
-                body?.error || 
-                "Có lỗi xảy ra khi đăng ký";
+    const msg = body?.message ||
+      body?.error ||
+      "Có lỗi xảy ra khi đăng ký";
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);
