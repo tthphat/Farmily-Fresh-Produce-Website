@@ -64,15 +64,35 @@ export async function registerApi(input) {
   return body;
 }
 
-// export async function fetchProfile(): Promise<any> {
-//   const res = await fetch("/api/auth/me");
-//   if (!res.ok) return null;
-//   return res.json().catch(() => null);
-// }
+export async function fetchProfile(token) {
+  const res = await fetch("/api/auth/me", {
+    headers: {
+      "Authentication": "Bearer " + token,
+    },
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
 
 export async function changePasswordApi(data, token) {
   const res = await fetch("/api/auth/change-password", {
-    method: "PUT", // Assuming PUT or POST
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Authentication": "Bearer " + token,

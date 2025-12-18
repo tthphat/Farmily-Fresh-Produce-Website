@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,9 +23,24 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/components/Devider.jsx", "src/components/auth/LoginForm.jsx", "src/context/AuthContext.jsx", "src/services/auth.js", "src/components/auth/RegisterForm.jsx"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    "src/components/Devider.jsx",
+    "src/components/auth/LoginForm.jsx",
+    "src/context/AuthContext.jsx",
+    "src/services/auth.js",
+    "src/components/auth/RegisterForm.jsx",
+    "src/services/subscription.service.js"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

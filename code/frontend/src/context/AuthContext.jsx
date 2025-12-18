@@ -14,17 +14,17 @@ const AuthContext = createContext({
 });
 
 export function AuthProvider({ children }) {
-  // const [user, setUser] = useState(null);
-  const [user, setUser] = useState({
-    fullName: "Trương Thành Phát",
-    role: "Admin",
-    email: "ThanhPhatMail@gmail.com",
-    gender: "Nam",
-    dateOfBirth: "11/03/2005",
-    phoneNumber: "0987654321",
-    address: "123 Đường ABC, Quận XYZ, TP.HCM",
-    avatar: null
-  });
+  // const [user, setUser] = useState({
+  //   fullName: "Trương Thành Phát",
+  //   role: "Admin",
+  //   email: "ThanhPhatMail@gmail.com",
+  //   gender: "Nam",
+  //   dateOfBirth: "11/03/2005",
+  //   phoneNumber: "0987654321",
+  //   address: "123 Đường ABC, Quận XYZ, TP.HCM",
+  //   avatar: null
+  // });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(localStorage.getItem("token"));
   const router = useRouter();
@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
     }
 
     // Nếu có token → fetch profile
-    fetchProfile()
+    fetchProfile(token)
       .then((data) => {
         setUser(data.user || null);
       })
