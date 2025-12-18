@@ -79,6 +79,22 @@ export const UserController = {
     }
   },
 
+  // User thay đổi mật khẩu của chính họ
+  async changePassword(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const body = req.body;
+
+      const updated = await UserService.changePassword(userId, body);
+      res.json({
+        message: "Thay đổi mật khẩu thành công",
+        user: updated,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   //Get Profile
   async getProfile(req, res, next) {
     try {

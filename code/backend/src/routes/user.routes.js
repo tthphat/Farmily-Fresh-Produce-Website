@@ -10,6 +10,8 @@ router.get("/", verifyToken, allowRoles("Admin"), (req, res) => {
   res.json({ message: "User Management API active" });
 });
 
+console.log(typeof UserController.changePassword);
+
 router.post("/change-password", verifyToken, UserController.changePassword);
 router.get("/me", verifyToken, UserController.getProfile);
 
