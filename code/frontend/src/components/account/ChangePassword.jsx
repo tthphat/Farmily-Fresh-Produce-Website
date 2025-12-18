@@ -22,18 +22,22 @@ import { zodResolver } from "@hookform/resolvers/zod"
 export function ChangePassword() {
     const { user } = useAuth();
 
-    const { register, handleSubmit, formState: { errors } } = useForm({
-        resolver: zodResolver(changePasswordSchema),
-        mode: "onSubmit",
-    })
-
-    console.log(errors);
+    const { register,
+        handleSubmit,
+        formState: { errors },
+        setError } = useForm({
+            resolver: zodResolver(changePasswordSchema),
+            mode: "onSubmit",
+        })
 
     const onSubmit = async (data) => {
         try {
-            const res = await changePasswordApi(data);
+            const res = await changePasswordApi(data, user.id);
         } catch (error) {
-
+            setError("oldPassword", {
+                type: "manual",
+                message: error.response.data.error,
+            });
         }
     }
 

@@ -6,6 +6,7 @@ import { loginApi, registerApi } from "@/services/auth";
 
 const AuthContext = createContext({
   user: null,
+  token: null,
   loading: true,
   login: async () => { },
   register: async () => { },
@@ -25,13 +26,14 @@ export function AuthProvider({ children }) {
     avatar: null
   });
   const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState(localStorage.getItem("token"));
   const router = useRouter();
 
   // -------------------------------------------------------
   // LẤY TOKEN TỪ LOCAL STORAGE KHI VỪA VÀO TRANG
   // -------------------------------------------------------
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    setToken(localStorage.getItem("token"));
 
     if (!token) {
       setLoading(false);
@@ -45,7 +47,7 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {
         // Token sai → logout
-        localStorage.removeItem("token");
+        setToken(null);
         setUser(null);
       })
       .finally(() => setLoading(false));
@@ -58,7 +60,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const data = await loginApi(email, password);
-      localStorage.setItem("token", data.token);
+      setToken(data.token);
       setUser(data.user);
       router.push("/");
     } catch (err) {
@@ -80,6 +82,7 @@ export function AuthProvider({ children }) {
       const data = await registerApi(input);
       localStorage.setItem("token", data.token);
       setUser(data.user);
+      setToken(data.token);
       router.push("/");
     } catch (error) {
       console.error("REGISTER ERROR:", err);
@@ -96,12 +99,13 @@ export function AuthProvider({ children }) {
   // -------------------------------------------------------
   const logout = () => {
     localStorage.removeItem("token");
+    setToken(null);
     setUser(null);
     router.push("/login"); //TODO: chuyển về đâu là hợp lí?
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );
