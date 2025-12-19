@@ -4,9 +4,18 @@ import React from 'react';
 import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
 import { useAccount } from '@/context/AccountContext';
+import Loading from '@/components/Loading';
 
 const General = () => {
-    const { user } = useAccount();
+    const { user, loading } = useAccount();
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center h-full w-full">
+                <Loading />
+            </div>
+        );
+    }
 
     return (
         <section className='w-full'>

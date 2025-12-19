@@ -6,7 +6,14 @@ import { useAccount } from '@/context/AccountContext';
 
 const Sidebar = () => {
     const { logout } = useAuth();
-    const { user } = useAccount();
+    const { user, loading } = useAccount();
+
+    if (loading) {
+        return (
+            <>
+            </>
+        ); // trả về rỗng vì general có loading rồi
+    }
 
     return (
         <aside className="w-1/4 min-w-[250px] bg-[var(--light-yellow)] p-6 flex flex-col items-center border-r border-gray-100">

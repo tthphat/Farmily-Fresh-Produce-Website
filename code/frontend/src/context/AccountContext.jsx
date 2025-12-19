@@ -27,7 +27,7 @@ export function AccountProvider({ children }) {
 
         getUserInfo(token)
             .then(setUser)
-            .catch(console.error)
+            .catch((error) => console.error("Frontend-AccountContext.jsx: getUserInfo failed", error))
             .finally(() => setLoading(false));
     }, [token]);
 
