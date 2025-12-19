@@ -16,9 +16,10 @@ export async function loginApi(email, password) {
   // Nếu API trả lỗi
   if (!res.ok) {
     // Ưu tiên message từ API
-    const msg = body?.message ||
-      body?.error ||
-      "Có lỗi xảy ra khi đăng nhập";
+    const msg = body?.message;
+    // const msg = body?.message ||
+    //   body?.error ||
+    //   "Có lỗi xảy ra khi đăng nhập";
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);
@@ -65,7 +66,7 @@ export async function registerApi(input) {
 }
 
 export async function fetchProfile(token) {
-  const res = await fetch("/api/auth/me", {
+  const res = await fetch("http://localhost:5000/api/auth/me", {
     headers: {
       "Authentication": "Bearer " + token,
     },

@@ -102,6 +102,7 @@ export const UserController = {
       const user = await UserService.getUserById(userId);
       res.json(user);
     } catch (err) {
+      console.log("Error in getProfile:", err);
       next(err);
     }
   },

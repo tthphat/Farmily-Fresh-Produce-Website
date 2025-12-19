@@ -2,8 +2,12 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { supabase } from "../config/supabase.js";
+import { AuthRepository } from "../repositories/auth.repository.js";
 
 export const AuthService = {
+  // =========================
+  // Register
+  // =========================
   async register({ email, password, fullname }) {
     // 1️⃣ Check email trong bảng user
     const { data: existed } = await supabase
@@ -41,13 +45,12 @@ export const AuthService = {
     };
   },
 
+  // =========================
+  // Login
+  // =========================
   async login({ email, password }) {
     // 1️⃣ Tìm user
-    const { data: user, error } = await supabase
-      .from("User")
-      .select("*")
-      .eq("email", email)
-      .maybeSingle();
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
 
     console.log("LOGIN EMAIL:", email);
     console.log("USER FROM DB:", user);
@@ -106,7 +109,7 @@ export const AuthService = {
         email: user.email,
         role: user.role,
       },
-  };
-}
+    };
+  }
 
 };

@@ -31,6 +31,9 @@ export const AuthController = {
     }
   },
 
+  // =========================
+  // Login
+  // =========================
   async login(req, res, next) {
     try {
       const { email, password } = req.body;
