@@ -34,7 +34,7 @@ export async function loginApi(email, password) {
 
 // Đăng ký
 export async function registerApi(input) {
-  console.log("Gọi được qua đây rồi");
+  console.log("Frontend-auth.js: Register", input);
   const res = await fetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -55,6 +55,7 @@ export async function registerApi(input) {
     const msg = body?.message ||
       body?.error ||
       "Frontend-auth.js: Có lỗi xảy ra khi đăng ký";
+    console.log("Frontend-auth.js: Register error - ", msg);
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);

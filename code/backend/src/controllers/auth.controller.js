@@ -7,7 +7,7 @@ export const AuthController = {
   // =========================
   async register(req, res, next) {
     try {
-      const { email, password, fullname, phonenumber, address, gender, username } = req.body;
+      const { email, password, fullname, phonenumber, address, gender, username, date_of_birth } = req.body;
 
       if (!email || !password) {
         return res.status(400).json({
@@ -29,6 +29,7 @@ export const AuthController = {
         phonenumber,
         address,
         gender,
+        date_of_birth,
       });
 
       res.status(201).json({

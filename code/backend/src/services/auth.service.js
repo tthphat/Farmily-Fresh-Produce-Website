@@ -8,7 +8,7 @@ export const AuthService = {
   // =========================
   // Register
   // =========================
-  async register({ email, password, fullname, phonenumber, address, gender, username }) {
+  async register({ email, password, fullname, phonenumber, address, gender, username, date_of_birth }) {
     // 1️⃣ Check email trong bảng user
     const { data: existed } = await supabase
       .from("user")
@@ -33,9 +33,10 @@ export const AuthService = {
         phonenumber,
         address,
         gender,
+        date_of_birth,
         lockedpassword: hashed,
         role: "User",
-        state: "Offline",
+        state: "Active",
       })
       .select()
       .single();

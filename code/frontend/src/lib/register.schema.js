@@ -34,6 +34,10 @@ export const RegisterSchema = z.object({
         .trim()
         .min(1, { message: "Ngày sinh không được để trống" }),
 
+    gender: z.enum(["male", "female", "other"], {
+        required_error: "Vui lòng chọn giới tính",
+    }),
+
     password: z
         .string()
         .min(1, { message: "Mật khẩu không được để trống" })
