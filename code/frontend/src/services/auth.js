@@ -87,10 +87,10 @@ export async function fetchProfileFromToken(token) {
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
-    console.log("Load local storage error", error);
+    console.log("Frontend: Load local storage error", error);
     throw error;
   }
-  console.log("Load local storage successfully", body);
+  console.log("Frontend: Load local storage successfully", body);
   return body;
 }
 
@@ -121,3 +121,34 @@ export async function changePasswordApi(data, token) {
   }
   return body;
 }
+
+
+
+// Lấy thông tin người dùng (đầy đủ)
+export async function getUserInfo(token) {
+  const res = await fetch("api/auth/user", {
+    headers: {
+      "Authentication": "Bearer " + token,
+    },
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    console.log("Frontend: Get user info error", error);
+    throw error;
+  }
+  console.log("Frontend: Get user info successfully", body);
+  return body;
+}
+
