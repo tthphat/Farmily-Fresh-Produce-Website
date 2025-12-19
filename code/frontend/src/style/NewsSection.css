@@ -1,0 +1,14 @@
+.P-news-info {
+	margin-top: 10px;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+	gap: 15px;
+}
+
+.P-news .button {
+	display: block;
+	margin: auto;
+	margin-top: 20px;
+	margin-bottom: 50px;
+	width: 200px;
+}

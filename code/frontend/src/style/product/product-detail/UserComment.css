@@ -1,0 +1,42 @@
+.UC-container {
+	display: flex;
+	flex-direction: row;
+	gap: 15px;
+	align-items: flex-start;
+
+	padding: 20px;
+}
+
+.UC-container img {
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.UC-container .user-info {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.UC-container .user-info .create, 
+.UC-container .user-info .user-score {
+	font-size: 14px;
+	color: var(--word-gray);
+}
+
+.UC-container .user-info .user-score {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+}
+
+.UC-container .stars-container {
+	display: flex;
+	flex-direction: row;
+	gap: 8px;
+	color: var(--green);
+	font-size: 18px;
+}

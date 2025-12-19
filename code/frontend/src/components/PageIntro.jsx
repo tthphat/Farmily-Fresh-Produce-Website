@@ -2,8 +2,9 @@ import React from 'react'
 import Link from 'next/link'
 import '@/style/PageIntro.css'
 
-const carrot = './images/carrot.png'
-const carbage = './images/carbage.png'
+// use public/ images with absolute paths so they work on all routes
+const carrot = '/images/carrot.png'
+const carbage = '/images/carbage.png'
 
 export default function PageIntro({text}) {
 	return (

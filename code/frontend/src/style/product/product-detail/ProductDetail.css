@@ -1,0 +1,154 @@
+.PDetail-container {
+	display: flex;
+	flex-direction: column;
+	gap: 30px;
+	width: 70%;
+	margin: 0 auto;
+}
+
+.PDetail-container .other-products .list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 15px;
+}
+
+/* section product info */
+.PDetail-product-info {
+	display: flex;
+	flex-direction: row;
+	gap: 7%;
+}
+
+.PDetail-product-info img {
+	max-width: 600px;
+	max-height: 600px;
+	width: 60%;
+	height: 60%;
+	object-fit: cover;
+}
+
+.PDetail-text {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 20px 0px;
+	width: 100%;
+}
+
+/* product title  */
+.PDetail-text .product-title {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.PDetail-text .product-title .title {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+}
+
+.PDetail-text .product-title .title  p {
+	font-size: 20px;
+}
+
+.PDetail-text .product-title .info {
+	color: var(--word-gray);
+}
+
+/* buying- info */
+.PDetail-text .buying-info {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.PDetail-text .buying-info .total-cost {
+	text-decoration: underline;
+	color: var(--green);
+}
+
+/* rating info */
+.PDetail-text .rating-info {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+/* PDetail description */
+.PDetail-description {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.PDetail-description .AI-button {
+	background: linear-gradient(
+    90deg,
+		yellowgreen,
+		var(--light-green),
+    var(--green),
+		green
+  );
+	width: fit-content;
+  color: white;
+  font-weight: 600;
+  border: none;
+  padding: 10px 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.PDetail-description .description {
+	border: 1px solid var(--border);
+	border-radius: 20px;
+	padding: 20px;
+	box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.1);
+}
+
+.PDetail-text .rating-info .stars {
+	display: flex;
+	flex-direction: row;
+	gap: 10px;
+	align-items: center;
+	font-size: 20px;
+	color: var(--green);
+}
+
+.PDetail-text .rating-info .stars span {
+	color: black;
+	font-size: 16px;
+}
+
+.PDetail-text .rating-info .rating-score {
+	color: var(--word-gray);
+	font-size: 14px;
+}
+
+.PDetail-text .rating-info .rating-score .comment-anchor {
+	color: blue;
+	margin-left: 10px;
+	text-decoration: underline;
+}
+
+/* buttons */
+.buttons {
+	display: flex;
+	gap: 20px;
+	flex-wrap: wrap;
+}
+
+.buttons button {
+	display: inline-block;
+	flex-shrink: 0;
+}
+
+/* section other products  */
+.PDetail-container .other-products {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
