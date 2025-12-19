@@ -8,10 +8,10 @@ export const AuthService = {
   // =========================
   // Register
   // =========================
-  async register({ email, password, fullname }) {
+  async register({ email, password, fullname, phonenumber, address, gender, username }) {
     // 1️⃣ Check email trong bảng user
     const { data: existed } = await supabase
-      .from("User")
+      .from("user")
       .select("userid")
       .eq("email", email)
       .maybeSingle();
@@ -25,10 +25,14 @@ export const AuthService = {
 
     // 3️⃣ Insert user
     const { data, error } = await supabase
-      .from("User")
+      .from("user")
       .insert({
         email,
+        username,
         fullname,
+        phonenumber,
+        address,
+        gender,
         lockedpassword: hashed,
         role: "User",
         state: "Offline",
@@ -52,9 +56,15 @@ export const AuthService = {
     // 1️⃣ Tìm user
     const { data: user, error } = await AuthRepository.findUserByEmail(email);
 
-    console.log("LOGIN EMAIL:", email);
-    console.log("USER FROM DB:", user);
-    console.log("SUPABASE ERROR:", error);
+    // 🔒 CHỈ LOG THÔNG TIN CẦN THIẾT - KHÔNG LOG PASSWORD
+    if (process.env.NODE_ENV === 'development') {
+      console.log("LOGIN ATTEMPT:", {
+        email: email,
+        userFound: !!user,
+        userId: user?.userid,
+        hasError: !!error
+      });
+    }
 
     if (error || !user) {
       throw new Error("Email hoặc mật khẩu không đúng");
@@ -81,7 +91,7 @@ export const AuthService = {
       if (passwordMatch) {
         const newHash = await bcrypt.hash(password, 10);
         await supabase
-          .from("User")
+          .from("user")
           .update({ lockedpassword: newHash })
           .eq("userid", user.userid);
       }
