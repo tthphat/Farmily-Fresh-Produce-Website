@@ -19,7 +19,7 @@ export async function loginApi(email, password) {
     // Ưu tiên message từ API
     const msg = body?.message ||
       body?.error ||
-      "Có lỗi xảy ra khi đăng nhập";
+      "Frontend-auth.js: Có lỗi xảy ra khi đăng nhập";
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);
@@ -28,7 +28,7 @@ export async function loginApi(email, password) {
     throw error;
   }
 
-  console.log("Login successfully", body);
+  console.log("Frontend-auth.js: Login successfully", body);
   return body;
 }
 
@@ -54,7 +54,7 @@ export async function registerApi(input) {
     // Ưu tiên message từ API
     const msg = body?.message ||
       body?.error ||
-      "Có lỗi xảy ra khi đăng ký";
+      "Frontend-auth.js: Có lỗi xảy ra khi đăng ký";
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);
@@ -63,6 +63,7 @@ export async function registerApi(input) {
     throw error;
   }
 
+  console.log("Frontend-auth.js: Register successfully", body);
   return body;
 }
 
@@ -83,11 +84,11 @@ export async function fetchProfileFromToken(token) {
   }
 
   if (!res.ok) {
-    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
+    const msg = body?.message || body?.error || "Frontend-auth.js: Có lỗi xảy ra khi lấy thông tin người dùng";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
-    console.log("Frontend: Load local storage error", error);
+    console.log("Frontend-auth.js: Load local storage error", error);
     throw error;
   }
   console.log("Frontend: Load local storage successfully", body);
@@ -113,10 +114,11 @@ export async function changePasswordApi(data, token) {
   }
 
   if (!res.ok) {
-    const msg = body?.message || body?.error || "Có lỗi xảy ra khi đổi mật khẩu";
+    const msg = body?.message || body?.error || "Frontend-auth.js: Có lỗi xảy ra khi đổi mật khẩu";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
+    console.log("Frontend-auth.js: Change password error", error);
     throw error;
   }
   return body;

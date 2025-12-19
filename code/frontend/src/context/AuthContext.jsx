@@ -45,10 +45,11 @@ export function AuthProvider({ children }) {
       .then((data) => {
         setUser(data || null);
       })
-      .catch(() => {
+      .catch((err) => {
         // Token sai → logout
         setToken(null);
         setUser(null);
+        console.log("Frontend-AccountContext.jsx: Load token từ localStorage thất bại", err);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -60,11 +61,16 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const data = await loginApi(email, password);
+
       setToken(data.token);
       setUser(data.user);
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
       router.push("/");
     } catch (err) {
-      console.error("LOGIN ERROR:", err);
+      console.error("Frontend-AccountContext.jsx: login failed", err);
 
       // ném lại lỗi cho LoginForm xử lý UI
       throw err;
@@ -83,6 +89,10 @@ export function AuthProvider({ children }) {
       localStorage.setItem("token", data.token);
       setUser(data.user);
       setToken(data.token);
+
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("token", data.token);
+
       router.push("/");
     } catch (error) {
       console.error("REGISTER ERROR:", err);
