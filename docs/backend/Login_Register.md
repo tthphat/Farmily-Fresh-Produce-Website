@@ -71,29 +71,22 @@ CREATE TABLE "User" (
 ### ➤ Endpoint
 
 ```
-POST /api/auth/register
+POST http://localhost:5000/api/auth/register
 ```
 
 ### ➤ Request body
 
 ```json
 {
-  "email": "test1@gmail.com",
-  "password": "123456",
-  "fullname": "Test User"
+  "email": "email@example2.com",     // Bắt buộc
+  "password": "matkhaucuaban",      // Bắt buộc
+  "fullname": "Tên Đầy Đủ 2",         // Tùy chọn
+  "username": "kingssmither",
+  "phonenumber": "0123456789",       // Tùy chọn
+  "address": "sample address",       // Tùy chọn
+  "gender": "Nam"                    // Tùy chọn
 }
 ```
-
-### ➤ Flow xử lý
-
-1. Controller nhận request
-2. Kiểm tra `email`, `password`
-3. Service:
-
-   * Kiểm tra email đã tồn tại
-   * Hash mật khẩu bằng `bcrypt`
-   * Insert user vào DB
-4. Trả về thông tin user (không có password)
 
 ### ➤ Response thành công
 
@@ -101,13 +94,28 @@ POST /api/auth/register
 {
   "message": "Đăng ký thành công",
   "user": {
-    "userid": 7,
-    "email": "test1@gmail.com",
+    "userid": 18,
+    "email": "email@example2.com",
     "role": "User"
   }
 }
 ```
 
+### ➤ Response lỗi (trùng email)
+
+```json
+{
+  "error": "Email này đã tồn tại trong hệ thống"
+}
+```
+
+### ➤ Response lỗi (mật khẩu yếu)
+
+```json
+{
+  "error": "Mật khẩu phải có ít nhất 6 ký tự"
+}
+```
 ---
 
 ## 🔁 FLOW: LOGIN

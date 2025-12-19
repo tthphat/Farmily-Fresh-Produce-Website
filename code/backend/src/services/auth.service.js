@@ -2,12 +2,16 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { supabase } from "../config/supabase.js";
+import { AuthRepository } from "../repositories/auth.repository.js";
 
 export const AuthService = {
-  async register({ email, password, fullname }) {
+  // =========================
+  // Register
+  // =========================
+  async register({ email, password, fullname, phonenumber, address, gender, username, date_of_birth }) {
     // 1️⃣ Check email trong bảng user
     const { data: existed } = await supabase
-      .from("User")
+      .from("user")
       .select("userid")
       .eq("email", email)
       .maybeSingle();
@@ -21,13 +25,18 @@ export const AuthService = {
 
     // 3️⃣ Insert user
     const { data, error } = await supabase
-      .from("User")
+      .from("user")
       .insert({
         email,
+        username,
         fullname,
+        phonenumber,
+        address,
+        gender,
+        date_of_birth,
         lockedpassword: hashed,
         role: "User",
-        state: "Offline",
+        state: "Active",
       })
       .select()
       .single();
@@ -41,17 +50,22 @@ export const AuthService = {
     };
   },
 
+  // =========================
+  // Login
+  // =========================
   async login({ email, password }) {
     // 1️⃣ Tìm user
-    const { data: user, error } = await supabase
-      .from("User")
-      .select("*")
-      .eq("email", email)
-      .maybeSingle();
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
 
-    console.log("LOGIN EMAIL:", email);
-    console.log("USER FROM DB:", user);
-    console.log("SUPABASE ERROR:", error);
+    // 🔒 CHỈ LOG THÔNG TIN CẦN THIẾT - KHÔNG LOG PASSWORD
+    if (process.env.NODE_ENV === 'development') {
+      console.log("LOGIN ATTEMPT:", {
+        email: email,
+        userFound: !!user,
+        userId: user?.userid,
+        hasError: !!error
+      });
+    }
 
     if (error || !user) {
       throw new Error("Email hoặc mật khẩu không đúng");
@@ -78,7 +92,7 @@ export const AuthService = {
       if (passwordMatch) {
         const newHash = await bcrypt.hash(password, 10);
         await supabase
-          .from("User")
+          .from("user")
           .update({ lockedpassword: newHash })
           .eq("userid", user.userid);
       }
@@ -103,10 +117,11 @@ export const AuthService = {
       token,
       user: {
         userid: user.userid,
+        username: user.username,
         email: user.email,
         role: user.role,
       },
-  };
-}
+    };
+  }
 
 };

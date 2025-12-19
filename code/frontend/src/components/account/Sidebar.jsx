@@ -2,9 +2,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useAccount } from '@/context/AccountContext';
 
 const Sidebar = () => {
-    const { user, logout } = useAuth();
+    const { logout } = useAuth();
+    const { user, loading } = useAccount();
+
+    if (loading) {
+        return (
+            <>
+            </>
+        ); // trả về rỗng vì general có loading rồi
+    }
 
     return (
         <aside className="w-1/4 min-w-[250px] bg-[var(--light-yellow)] p-6 flex flex-col items-center border-r border-gray-100">
@@ -19,7 +28,7 @@ const Sidebar = () => {
                 </div>
                 <div className="text-center">
                     <p className="text-gray-500 text-sm mb-1">Xin chào</p>
-                    <h3 className="font-bold text-lg text-black">{user?.fullName || "Khách"}</h3>
+                    <h3 className="font-bold text-lg text-black">{user?.fullname || "Khách"}</h3>
                     <div className="flex items-center justify-center gap-2 mt-1">
                         <span className="text-sm text-gray-500">Vai trò</span>
                         <span className="font-bold text-black">{user?.role || "Khách hàng"}</span>

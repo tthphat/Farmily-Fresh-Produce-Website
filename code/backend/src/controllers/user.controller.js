@@ -53,7 +53,8 @@ export const UserController = {
       next(err);
     }
   },
-    // User xem chính họ
+
+  // User xem chính họ
   async getMe(req, res, next) {
     try {
       // req.user phải được set trong verifyToken middleware
@@ -75,6 +76,47 @@ export const UserController = {
         user: updated,
       });
     } catch (err) {
+      next(err);
+    }
+  },
+
+  // User thay đổi mật khẩu của chính họ
+  async changePassword(req, res, next) {
+    try {
+      const userId = req.user.userId;
+      const body = req.body;
+
+      const updated = await UserService.changePassword(userId, body.oldPassword, body.newPassword);
+      res.json({
+        message: "Thay đổi mật khẩu thành công",
+        user: updated,
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in changePassword:", err);
+      next(err);
+    }
+  },
+
+  //Get Profile
+  async getUserBasicInfo(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const user = await UserService.getUserBasicInfo(userId);
+      res.json(user);
+    } catch (err) {
+      console.log("Error in getProfile:", err);
+      next(err);
+    }
+  },
+
+  //Get Full Profile
+  async getUserFullInfo(req, res, next) {
+    try {
+      const userId = req.user.userId;
+      const user = await UserService.getUserById(userId);
+      res.json(user);
+    } catch (err) {
+      console.log("Error in getProfile:", err);
       next(err);
     }
   },

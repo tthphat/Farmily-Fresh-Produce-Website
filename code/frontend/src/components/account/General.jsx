@@ -1,10 +1,22 @@
+"use client";
 
 import React from 'react';
-import { useAuth } from '@/context/AuthContext';
 import Copyright from '@/components/Copyright';
+import { ChangePassword } from '@/components/account/ChangePassword';
+import { useAccount } from '@/context/AccountContext';
+import Loading from '@/components/Loading';
+import formatDateTime from '@/lib/formatDateTime';
 
 const General = () => {
-    const { user } = useAuth();
+    const { user, loading } = useAccount();
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center h-full w-full">
+                <Loading />
+            </div>
+        );
+    }
 
     return (
         <section className='w-full'>
@@ -23,6 +35,7 @@ const General = () => {
                                     type="email"
                                     value={user?.email || ""}
                                     readOnly
+                                    disabled={true}
                                     className="w-full border border-gray-300 rounded-md px-4 py-3 text-gray-600 bg-gray-50 outline-none focus:border-[var(--green)]"
                                 />
                             </div>
@@ -34,11 +47,12 @@ const General = () => {
                                     type="password"
                                     value="**********"
                                     readOnly
+                                    disabled={true}
                                     className="w-full border border-gray-300 rounded-md px-4 py-3 text-gray-600 outline-none focus:border-[var(--green)] mb-1"
                                 />
                                 {/* TODO: chưa có chức năng */}
                                 <div className="text-right mt-1">
-                                    <button className="text-[var(--green)] text-sm underline hover:text-green-700 font-medium cursor-pointer">Đổi mật khẩu</button>
+                                    <ChangePassword />
                                 </div>
                             </div>
                         </div>
@@ -61,7 +75,7 @@ const General = () => {
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Họ và tên</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.fullName || "Chưa cập nhật"}</span>
+                                        <span className="flex-1 text-black font-semibold">{user?.fullname || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
                                     </div>
                                 </div>
@@ -75,15 +89,28 @@ const General = () => {
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày sinh</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.dateOfBirth || "Chưa cập nhật"}</span>
+                                        <span className="flex-1 text-black font-semibold">{new Date(user?.date_of_birth).toLocaleDateString("vi-VN") || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
                                     </div>
                                 </div>
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Số điện thoại</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.phoneNumber || "Chưa cập nhật"}</span>
+                                        <span className="flex-1 text-black font-semibold">{user?.phonenumber || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
+                                    </div>
+                                </div>
+                                <div className="group">
+                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Địa chỉ</label>
+                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
+                                        <span className="flex-1 text-black font-semibold">{user?.address || "Chưa cập nhật"}</span>
+                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
+                                    </div>
+                                </div>
+                                <div className="group">
+                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày tạo</label>
+                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
+                                        <span className="flex-1 text-black font-semibold">{formatDateTime(user?.createdate) || "Chưa cập nhật"}</span>
                                     </div>
                                 </div>
                             </div>
@@ -104,10 +131,10 @@ const General = () => {
                                     <span>{user?.address || "Chưa cập nhật"}</span>
 
                                     <span className="font-bold text-gray-800">Số điện thoại</span>
-                                    <span>{user?.phoneNumber || "Chưa cập nhật"}</span>
+                                    <span>{user?.phonenumber || "Chưa cập nhật"}</span>
 
                                     <span className="font-bold text-gray-800">Người nhận</span>
-                                    <span>{user?.fullName || "Chưa cập nhật"}</span>
+                                    <span>{user?.fullname || "Chưa cập nhật"}</span>
                                 </div>
                             </div>
 

@@ -4,16 +4,16 @@ import { supabase } from "../config/supabase.js";
 export const AuthRepository = {
   async findUserByEmail(email) {
     const { data, error } = await supabase
-      .from("User")
+      .from("user")
       .select("*")
-      .eq("Email", email)
+      .eq("email", email)
       .single();
     return { data, error };
   },
 
   async createUser(user) {
     const { data, error } = await supabase
-      .from("User")
+      .from("user")
       .insert(user)
       .select()
       .single();

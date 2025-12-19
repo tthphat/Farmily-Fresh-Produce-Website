@@ -1,0 +1,235 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { RegisterSchema } from '@/lib/register.schema.js';
+import { zodResolver } from "@hookform/resolvers/zod";
+import styles from "@/style/register/register.module.css";
+import { useAuth } from "@/context/AuthContext";
+
+export default function RegisterForm() {
+    const { signup } = useAuth();
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setError
+    } = useForm({
+        resolver: zodResolver(RegisterSchema),
+        defaultValues: {
+            gender: "male",
+        },
+    });
+
+    const onSubmit = async (data) => {
+        console.log("Register: ", data);
+        try {
+            await signup(data);
+            //TODO: alert khi thành công
+        } catch (error) {
+            const msg = error.message ?? "Không thể kết nối đến server"; // TODO: xác định lỗi
+            setError("email", {
+                type: "manual",
+                message: msg,
+            });
+        }
+    }
+
+    return (
+        <div className={styles.container}>
+            <div className={styles.modal}>
+
+                {/* CLOSE BUTTON */}
+                <div className={styles.close} onClick={() => window.history.back()}>
+                    ×
+                </div>
+
+                {/* LOGO CENTER */}
+                <div className={styles.logoCenter}>
+                    <img src="/images/logo.png" alt="Farmily Logo" />
+                </div>
+
+
+                {/* BODY */}
+                <div className={styles.body}>
+                    <h2 className={styles.title}>SIGN UP</h2>
+                    <p className={styles.desc}>Đăng ký để có tài khoản mua sắm ngay!</p>
+
+                    {/* Form */}
+                    <form onSubmit={handleSubmit(onSubmit)}>
+
+                        {/* Email */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/mail.svg" />
+                                <input
+                                    placeholder="Mail"
+                                    type="email"
+                                    {...register("email")}
+                                />
+                            </div>
+                            {errors.email && (
+                                <p className={styles.error}>{errors.email.message}</p>
+                            )}
+                        </div>
+
+                        {/* Name */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/user.svg" />
+                                <input
+                                    placeholder="Họ và tên"
+                                    type="text"
+                                    {...register("name")}
+                                />
+                            </div>
+                            {errors.name &&
+                                <p className={styles.error}>{errors.name.message}</p>
+                            }
+                        </div>
+
+                        {/* Userame */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/user.svg" />
+                                <input
+                                    placeholder="Username"
+                                    type="text"
+                                    {...register("username")}
+                                />
+                            </div>
+                            {errors.username &&
+                                <p className={styles.error}>{errors.username.message}</p>
+                            }
+                        </div>
+
+                        {/* Address */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/home.svg" />
+                                <input
+                                    placeholder="Địa chỉ nhận hàng"
+                                    type="text"
+                                    {...register("address")}
+                                />
+                            </div>
+                            {errors.address &&
+                                <p className={styles.error}>{errors.address.message}</p>
+                            }
+                        </div>
+
+                        {/* Phone */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/phone.svg" />
+                                <input
+                                    placeholder="Số điện thoại liên lạc"
+                                    type="tel"
+                                    {...register("phone")}
+                                />
+                            </div>
+                            {errors.phone && (
+                                <p className={styles.error}>{errors.phone.message}</p>
+                            )}
+                        </div>
+
+                        {/* Date of birth */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/birthday.svg" />
+                                <input
+                                    placeholder="Ngày sinh"
+                                    type="date"
+                                    {...register("date_of_birth")}
+                                />
+                            </div>
+                            {errors.date_of_birth && (
+                                <p className={styles.error}>{errors.date_of_birth.message}</p>
+                            )}
+                        </div>
+
+                        {/* Gender */}
+                        <div className={styles.inputGroup}>
+                            <label className="text-sm font-semibold text-gray-600">Giới tính</label>
+
+                            <div className="flex gap-6">
+                                <label className="flex items-center gap-2">
+                                    <input
+                                        className={styles.iconInput}
+                                        type="radio"
+                                        value="male"
+                                        {...register("gender")}
+                                    />
+                                    Nam
+                                </label>
+
+                                <label className="flex items-center gap-2">
+                                    <input
+                                        className={styles.iconInput}
+                                        type="radio"
+                                        value="female"
+                                        {...register("gender")}
+                                    />
+                                    Nữ
+                                </label>
+
+                                <label className="flex items-center gap-2">
+                                    <input
+                                        className={styles.iconInput}
+                                        type="radio"
+                                        value="other"
+                                        {...register("gender")}
+                                    />
+                                    Khác
+                                </label>
+                            </div>
+
+                            {errors.gender && (
+                                <p className={styles.error}>{errors.gender.message}</p>
+                            )}
+                        </div>
+
+                        {/* Password */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/lock.svg" />
+                                <input
+                                    placeholder="Mật khẩu"
+                                    type="password"
+                                    {...register("password")}
+                                />
+                            </div>
+                            {errors.password && (
+                                <p className={styles.error}>{errors.password.message}</p>
+                            )}
+                        </div>
+
+                        {/* Confirm password */}
+                        <div className={styles.inputGroup}>
+                            <div className={styles.iconInput}>
+                                <img src="/icons/lock.svg" />
+                                <input
+                                    placeholder="Xác nhận mật khẩu"
+                                    type="password"
+                                    {...register("confirmPassword")}
+                                />
+                            </div>
+                            {errors.confirmPassword && (
+                                <p className={styles.error}>{errors.confirmPassword.message}</p>
+                            )}
+                        </div>
+
+                        <button className={styles.button}>Đăng ký tài khoản</button>
+                    </form>
+
+                    <div className={styles.footer}>
+                        Đã có tài khoản?{" "}
+                        <a className={styles.link} href="/login">
+                            Đăng nhập ngay!
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

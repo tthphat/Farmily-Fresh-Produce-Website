@@ -7,7 +7,7 @@ export const AuthController = {
   // =========================
   async register(req, res, next) {
     try {
-      const { email, password, fullname, phonenumber } = req.body;
+      const { email, password, fullname, phonenumber, address, gender, username, date_of_birth } = req.body;
 
       if (!email || !password) {
         return res.status(400).json({
@@ -15,11 +15,21 @@ export const AuthController = {
         });
       }
 
+      if (password.length < 6) {
+        return res.status(400).json({
+          error: "Mật khẩu phải có ít nhất 6 ký tự",
+        });
+      }
+
       const user = await AuthService.register({
         email,
         password,
+        username,
         fullname,
         phonenumber,
+        address,
+        gender,
+        date_of_birth,
       });
 
       res.status(201).json({
@@ -27,10 +37,18 @@ export const AuthController = {
         user,
       });
     } catch (err) {
+      if (err.message === "email đã tồn tại") {
+        return res.status(409).json({
+          error: "Email này đã tồn tại trong hệ thống",
+        });
+      }
       next(err);
     }
   },
 
+  // =========================
+  // Login
+  // =========================
   async login(req, res, next) {
     try {
       const { email, password } = req.body;

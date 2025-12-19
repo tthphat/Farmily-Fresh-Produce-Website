@@ -98,7 +98,7 @@
 
 .header .header-bottom .navbar .drop-down {
     position: relative;
-    z-index: 9999;
+    z-index: 9;
 }
 
 .header .header-bottom .navbar .drop-down button {
