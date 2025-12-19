@@ -20,6 +20,16 @@ export const AuthService = {
       throw new Error("email đã tồn tại");
     }
 
+    console.log("Backend-auth.service Register attempt:", {
+      email,
+      fullname,
+      phonenumber,
+      address,
+      gender,
+      username,
+      date_of_birth,
+    });
+
     // 2️⃣ Hash password
     const hashed = await bcrypt.hash(password, 10);
 

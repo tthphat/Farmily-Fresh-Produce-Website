@@ -9,6 +9,16 @@ export const AuthController = {
     try {
       const { email, password, fullname, phonenumber, address, gender, username, date_of_birth } = req.body;
 
+      console.log("Backend-auth.controller Register input:", {
+        email,
+        fullname,
+        phonenumber,
+        address,
+        gender,
+        username,
+        date_of_birth,
+      });
+
       if (!email || !password) {
         return res.status(400).json({
           error: "Email và password là bắt buộc",
@@ -20,6 +30,16 @@ export const AuthController = {
           error: "Mật khẩu phải có ít nhất 6 ký tự",
         });
       }
+
+      console.log("Backend-auth.controller Register attempt:", {
+        email,
+        fullname,
+        phonenumber,
+        address,
+        gender,
+        username,
+        date_of_birth,
+      });
 
       const user = await AuthService.register({
         email,

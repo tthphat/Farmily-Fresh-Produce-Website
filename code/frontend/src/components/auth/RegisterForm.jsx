@@ -73,18 +73,18 @@ export default function RegisterForm() {
                             )}
                         </div>
 
-                        {/* Name */}
+                        {/* FullName */}
                         <div className={styles.inputGroup}>
                             <div className={styles.iconInput}>
                                 <img src="/icons/user.svg" />
                                 <input
                                     placeholder="Họ và tên"
                                     type="text"
-                                    {...register("name")}
+                                    {...register("fullname")}
                                 />
                             </div>
-                            {errors.name &&
-                                <p className={styles.error}>{errors.name.message}</p>
+                            {errors.fullname &&
+                                <p className={styles.error}>{errors.fullname.message}</p>
                             }
                         </div>
 
@@ -118,18 +118,18 @@ export default function RegisterForm() {
                             }
                         </div>
 
-                        {/* Phone */}
+                        {/* PhoneNumber */}
                         <div className={styles.inputGroup}>
                             <div className={styles.iconInput}>
                                 <img src="/icons/phone.svg" />
                                 <input
                                     placeholder="Số điện thoại liên lạc"
                                     type="tel"
-                                    {...register("phone")}
+                                    {...register("phonenumber")}
                                 />
                             </div>
-                            {errors.phone && (
-                                <p className={styles.error}>{errors.phone.message}</p>
+                            {errors.phonenumber && (
+                                <p className={styles.error}>{errors.phonenumber.message}</p>
                             )}
                         </div>
 

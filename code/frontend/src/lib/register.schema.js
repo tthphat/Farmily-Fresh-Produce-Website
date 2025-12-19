@@ -7,7 +7,7 @@ export const RegisterSchema = z.object({
         .min(1, { message: "Email không được để trống" })
         .email({ message: "Email không hợp lệ" }),
 
-    name: z
+    fullname: z
         .string()
         .trim()
         .min(1, { message: "Tên không được để trống" }),
@@ -22,7 +22,7 @@ export const RegisterSchema = z.object({
         .trim()
         .min(1, { message: "Địa chỉ không được để trống" }),
 
-    phone: z
+    phonenumber: z
         .string()
         .trim()
         .min(10, { message: "Số điện thoại phải ít nhất 10 ký tự" })
