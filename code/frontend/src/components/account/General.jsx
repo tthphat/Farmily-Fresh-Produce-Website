@@ -4,10 +4,20 @@ import React from 'react';
 import { useAuth } from '@/context/AuthContext';
 import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
+import { getUserInfo } from '@/services/auth';
 
 const General = () => {
-    const { user, token } = useAuth();
+    const { token } = useAuth();
 
+    const user = async () => {
+        try {
+            const user = await getUserInfo(token);
+            console.log("General user:", user);
+            return user;
+        } catch (error) {
+            console.log("General error:", error);
+        }
+    }
 
     return (
         <section className='w-full'>
