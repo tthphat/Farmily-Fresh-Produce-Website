@@ -6,9 +6,8 @@ import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
 
 const General = () => {
-    const { token } = useAuth();
+    const { user, token } = useAuth();
 
-    const user = fetchProfile(token);
 
     return (
         <section className='w-full'>

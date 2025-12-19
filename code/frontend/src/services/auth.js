@@ -1,4 +1,5 @@
 export async function loginApi(email, password) {
+  // Đăng nhập
   const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -31,7 +32,7 @@ export async function loginApi(email, password) {
   return body;
 }
 
-
+// Đăng ký
 export async function registerApi(input) {
   console.log("Gọi được qua đây rồi");
   const res = await fetch("/api/auth/register", {
@@ -65,7 +66,8 @@ export async function registerApi(input) {
   return body;
 }
 
-export async function fetchProfile(token) {
+// Lấy dữ liệu người dùng từ local strorage thông qua token
+export async function fetchProfileFromToken(token) {
   const res = await fetch("api/auth/me", {
     headers: {
       "Authentication": "Bearer " + token,
@@ -88,10 +90,11 @@ export async function fetchProfile(token) {
     console.log("Load local storage error", error);
     throw error;
   }
-
+  console.log("Load local storage successfully", body);
   return body;
 }
 
+// Đổi mật khẩu
 export async function changePasswordApi(data, token) {
   const res = await fetch("/api/auth/change-password", {
     method: "POST",

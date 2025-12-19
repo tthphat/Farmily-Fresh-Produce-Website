@@ -13,6 +13,6 @@ router.get("/", verifyToken, allowRoles("Admin"), (req, res) => {
 // console.log("typeof UserController.changePassword:", typeof UserController.changePassword);
 
 router.post("/change-password", verifyToken, UserController.changePassword);
-router.get("/me", verifyToken, UserController.getProfile);
+router.get("/me", verifyToken, UserController.getUserBasicInfo);
 
 export default router;

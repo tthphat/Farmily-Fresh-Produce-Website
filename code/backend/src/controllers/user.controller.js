@@ -96,10 +96,10 @@ export const UserController = {
   },
 
   //Get Profile
-  async getProfile(req, res, next) {
+  async getUserBasicInfo(req, res, next) {
     try {
       const userId = req.user.id;
-      const user = await UserService.getUserById(userId);
+      const user = await UserService.getUserBasicInfo(userId);
       res.json(user);
     } catch (err) {
       console.log("Error in getProfile:", err);

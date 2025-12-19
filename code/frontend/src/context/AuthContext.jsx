@@ -41,9 +41,9 @@ export function AuthProvider({ children }) {
     }
 
     // Nếu có token → fetch profile
-    fetchProfile(token)
+    fetchProfileFromToken(token)
       .then((data) => {
-        setUser(data.user || null);
+        setUser(data || null);
       })
       .catch(() => {
         // Token sai → logout

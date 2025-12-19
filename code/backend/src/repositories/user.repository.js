@@ -14,6 +14,12 @@ export const UserRepository = {
     return data;
   },
 
+  async getUserBasicInfo(token) {
+    const { data, error } = await supabase.from("user").select("userid, username, email, role").eq("userid", id).single();
+    if (error) return null;
+    return data;
+  },
+
   async updateUser(id, body) {
     const { data, error } = await supabase.from("user").update(body).eq("userid", id).select().single();
     if (error) throw new Error(error.message);

@@ -106,6 +106,7 @@ export const AuthService = {
       token,
       user: {
         userid: user.userid,
+        username: user.username,
         email: user.email,
         role: user.role,
       },

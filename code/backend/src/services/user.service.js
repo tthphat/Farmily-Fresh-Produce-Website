@@ -12,6 +12,12 @@ export const UserService = {
     return user;
   },
 
+  async getUserBasicInfo(token) {
+    const user = await UserRepository.getUserBasicInfo(token);
+    if (!user) throw new Error("User không tồn tại");
+    return user;
+  },
+
   async updateUser(id, data) {
     return await UserRepository.updateUser(id, data);
   },
