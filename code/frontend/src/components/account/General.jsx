@@ -1,29 +1,12 @@
 "use client";
 
 import React from 'react';
-import { useAuth } from '@/context/AuthContext';
 import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
-import { getUserInfo } from '@/services/auth';
-import { useEffect, useState } from 'react';
+import { useAccount } from '@/context/AccountContext';
 
 const General = () => {
-    const { token } = useAuth();
-    const [user, setUser] = useState(null);
-
-    const getUserFullInfo = async () => {
-        try {
-            const user = await getUserInfo(token);
-            console.log("General user:", user);
-            setUser(user);
-        } catch (error) {
-            console.log("General error:", error);
-        }
-    }
-
-    useEffect(() => {
-        getUserFullInfo();
-    }, []);
+    const { user } = useAccount();
 
     return (
         <section className='w-full'>
