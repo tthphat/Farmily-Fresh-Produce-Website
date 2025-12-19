@@ -29,18 +29,23 @@ export const RegisterSchema = z.object({
         .max(11, { message: "Số điện thoại không hợp lệ" })
         .regex(/^[0-9]+$/, { message: "Số điện thoại chỉ được chứa số" }),
 
+    date_of_birth: z
+        .string()
+        .trim()
+        .min(1, { message: "Ngày sinh không được để trống" }),
+
     password: z
         .string()
         .min(1, { message: "Mật khẩu không được để trống" })
         .min(6, { message: "Mật khẩu phải ít nhất 6 ký tự" }),
 
     confirmPassword: z
-      .string()
-      .min(1, { message: "Vui lòng nhập lại mật khẩu" }),
+        .string()
+        .min(1, { message: "Vui lòng nhập lại mật khẩu" }),
 })
 
-.refine((data) => data.password === data.confirmPassword, {
-    message: "Mật khẩu xác nhận không khớp",
-    path: ["confirmPassword"], 
-  });
+    .refine((data) => data.password === data.confirmPassword, {
+        message: "Mật khẩu xác nhận không khớp",
+        path: ["confirmPassword"],
+    });
 

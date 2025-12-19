@@ -36,7 +36,7 @@ export function ChangePassword() {
         } catch (error) {
             setError("oldPassword", {
                 type: "manual",
-                message: error.response.data.error,
+                message: error.message,
             });
         }
     }

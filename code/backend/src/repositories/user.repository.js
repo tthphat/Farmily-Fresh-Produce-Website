@@ -9,7 +9,7 @@ export const UserRepository = {
   },
 
   async getUserById(id) {
-    const { data, error } = await supabase.from("user").select("userid, username, fullname, email, phonenumber, address, state, role, createdate, gender").eq("userid", id).single();
+    const { data, error } = await supabase.from("user").select("userid, username, fullname, email, phonenumber, address, state, role, createdate, gender, date_of_birth").eq("userid", id).single();
     if (error) return null;
     return data;
   },
