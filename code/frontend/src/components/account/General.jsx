@@ -5,6 +5,7 @@ import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
 import { useAccount } from '@/context/AccountContext';
 import Loading from '@/components/Loading';
+import formatDateTime from '@/lib/formatDateTime';
 
 const General = () => {
     const { user, loading } = useAccount();
@@ -88,7 +89,7 @@ const General = () => {
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày sinh</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.dateOfBirth || "Chưa cập nhật"}</span>
+                                        <span className="flex-1 text-black font-semibold">{new Date(user?.date_of_birth).toLocaleDateString("vi-VN") || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
                                     </div>
                                 </div>
@@ -97,6 +98,19 @@ const General = () => {
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
                                         <span className="flex-1 text-black font-semibold">{user?.phonenumber || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
+                                    </div>
+                                </div>
+                                <div className="group">
+                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Địa chỉ</label>
+                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
+                                        <span className="flex-1 text-black font-semibold">{user?.address || "Chưa cập nhật"}</span>
+                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
+                                    </div>
+                                </div>
+                                <div className="group">
+                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày tạo</label>
+                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
+                                        <span className="flex-1 text-black font-semibold">{formatDateTime(user?.createdate) || "Chưa cập nhật"}</span>
                                     </div>
                                 </div>
                             </div>
