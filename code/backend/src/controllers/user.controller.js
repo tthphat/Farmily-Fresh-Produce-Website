@@ -53,6 +53,7 @@ export const UserController = {
       next(err);
     }
   },
+
   // User xem chính họ
   async getMe(req, res, next) {
     try {
@@ -100,6 +101,18 @@ export const UserController = {
     try {
       const userId = req.user.id;
       const user = await UserService.getUserBasicInfo(userId);
+      res.json(user);
+    } catch (err) {
+      console.log("Error in getProfile:", err);
+      next(err);
+    }
+  },
+
+  //Get Full Profile
+  async getUserFullInfo(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const user = await UserService.getUserById(userId);
       res.json(user);
     } catch (err) {
       console.log("Error in getProfile:", err);
