@@ -109,9 +109,10 @@ export function AuthProvider({ children }) {
   // -------------------------------------------------------
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setToken(null);
     setUser(null);
-    router.push("/login"); //TODO: chuyển về đâu là hợp lí?
+    router.push("/");
   };
 
   return (
