@@ -5,19 +5,25 @@ import { useAuth } from '@/context/AuthContext';
 import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
 import { getUserInfo } from '@/services/auth';
+import { useEffect, useState } from 'react';
 
 const General = () => {
     const { token } = useAuth();
+    const [user, setUser] = useState(null);
 
-    const user = async () => {
+    const getUserFullInfo = async () => {
         try {
             const user = await getUserInfo(token);
             console.log("General user:", user);
-            return user;
+            setUser(user);
         } catch (error) {
             console.log("General error:", error);
         }
     }
+
+    useEffect(() => {
+        getUserFullInfo();
+    }, []);
 
     return (
         <section className='w-full'>
@@ -76,7 +82,7 @@ const General = () => {
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Họ và tên</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.fullName || "Chưa cập nhật"}</span>
+                                        <span className="flex-1 text-black font-semibold">{user?.fullname || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
                                     </div>
                                 </div>
@@ -97,7 +103,7 @@ const General = () => {
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Số điện thoại</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.phoneNumber || "Chưa cập nhật"}</span>
+                                        <span className="flex-1 text-black font-semibold">{user?.phonenumber || "Chưa cập nhật"}</span>
                                         <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
                                     </div>
                                 </div>
@@ -119,10 +125,10 @@ const General = () => {
                                     <span>{user?.address || "Chưa cập nhật"}</span>
 
                                     <span className="font-bold text-gray-800">Số điện thoại</span>
-                                    <span>{user?.phoneNumber || "Chưa cập nhật"}</span>
+                                    <span>{user?.phonenumber || "Chưa cập nhật"}</span>
 
                                     <span className="font-bold text-gray-800">Người nhận</span>
-                                    <span>{user?.fullName || "Chưa cập nhật"}</span>
+                                    <span>{user?.fullname || "Chưa cập nhật"}</span>
                                 </div>
                             </div>
 

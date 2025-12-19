@@ -68,9 +68,9 @@ export async function registerApi(input) {
 
 // Lấy dữ liệu người dùng từ local strorage thông qua token
 export async function fetchProfileFromToken(token) {
-  const res = await fetch("api/auth/me", {
+  const res = await fetch("api/users/me", {
     headers: {
-      "Authentication": "Bearer " + token,
+      "Authorization": "Bearer " + token,
     },
   });
 
@@ -96,11 +96,11 @@ export async function fetchProfileFromToken(token) {
 
 // Đổi mật khẩu
 export async function changePasswordApi(data, token) {
-  const res = await fetch("/api/auth/change-password", {
+  const res = await fetch("/api/users/change-password", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authentication": "Bearer " + token,
+      "Authorization": "Bearer " + token,
     },
     body: JSON.stringify(data),
   });
@@ -126,9 +126,10 @@ export async function changePasswordApi(data, token) {
 
 // Lấy thông tin người dùng (đầy đủ)
 export async function getUserInfo(token) {
-  const res = await fetch("api/auth/user", {
+  console.log("Frontend-auth.js-getUserInfo: ", token);
+  const res = await fetch("api/users/user", {
     headers: {
-      "Authentication": "Bearer " + token,
+      "Authorization": "Bearer " + token,
     },
   });
 

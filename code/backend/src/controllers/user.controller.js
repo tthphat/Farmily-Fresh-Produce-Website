@@ -111,7 +111,7 @@ export const UserController = {
   //Get Full Profile
   async getUserFullInfo(req, res, next) {
     try {
-      const userId = req.user.id;
+      const userId = req.user.userId;
       const user = await UserService.getUserById(userId);
       res.json(user);
     } catch (err) {
