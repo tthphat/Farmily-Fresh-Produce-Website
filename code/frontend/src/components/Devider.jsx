@@ -1,6 +1,7 @@
 // components/PromoDivider.jsx
 import Image from 'next/image';
 import styles from '../style/Devider.css';
+import Link from 'next/link';
 
 // Đường dẫn ảnh cố định
 // const DIVIDER_IMG_SRC = "../../public/images/Devider.png"; 
@@ -8,7 +9,7 @@ import deviderImage from '../../public/images/Devider.png';
 
 const Divider = () => {
   return (
-    <div className="dividerContainer">
+    <Link href={'/product'} className="dividerContainer">
       <Image
         src={deviderImage}
         alt="Quảng cáo giữa trang"
@@ -24,7 +25,7 @@ const Divider = () => {
         // Nếu banner này nằm tít bên dưới (footer), không cần priority.
         // Nếu nằm ngay màn hình đầu tiên, thêm: priority={true}
       />
-    </div>
+    </Link>
   );
 };
 

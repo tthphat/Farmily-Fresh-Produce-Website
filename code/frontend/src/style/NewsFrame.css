@@ -1,13 +1,20 @@
 .NF-container {
-	width: 400px;
+	min-width: 350px;
 	height: 400px;
+
 	display: flex;
 	flex-direction: column;
 	border: 1px solid var(--border);
+	transition: all 0.3s ease;
+}
+
+.NF-container:hover {
+	transform: translateY(-5px);
+	box-shadow: 0px 10px 5px -5px var(--border);
 }
 
 .NF-container img {
-	height: 260px;
+	height: 280px;
 	width: 100%;
 	object-fit: cover;
 }

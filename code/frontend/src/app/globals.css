@@ -49,7 +49,6 @@
 
 * {
   box-sizing: border-box;
-
   font-family: var(--font-montserrat-sans);
   font-weight: 500;
 }
@@ -77,6 +76,46 @@ h5 {
   font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.1;
+}
+
+#strong {
+  font-weight: bold;
+}
+
+#greenButtonDecor {
+  background-color: var(--green);
+  color: white;
+  font-weight: 600;
+  border: none;
+  padding: 10px 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  border: 2px solid var(--green);
+}
+
+#greenButtonDecor:hover {
+  background-color: white;
+  color: var(--green);
+}
+
+#greenOutlineButtonDecor {
+  background-color: white;
+  color: var(--green);
+  font-weight: 600;
+  
+  border: 2px solid var(--green);
+  padding: 10px 30px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+#greenOutlineButtonDecor:hover {
+  background-color: var(--green);
+  color: white;
 }
 
 @theme inline {

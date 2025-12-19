@@ -1,0 +1,7 @@
+.RS-container {
+	display: flex;
+	flex-direction: column;
+	border: 2px solid var(--border);
+	border-radius: 20px;
+	margin-top: 20px;
+}

@@ -2,19 +2,23 @@ import React from 'react'
 import '../style/ProductDisplay.css'
 import QuantityStepper from './QuantityStepper'
 
-const productImage = '/images/RedApple.jpg'
-const price = '50.000'
-const newPrice = '100.000'
-const unit = 'kg'
-const unitAmount = 1
+// Reusable price display component
+export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
+	if (newPrice > 0) {
+		return (
+			<div className='PD-price'>
+				<span className='line-through old-price'>{price}đ</span>
+				<span>{newPrice}đ / {unitAmount} {unit}</span>
+			</div>
+		)
+	}
+	return (
+		<p className='PD-price'>{price}đ / {unitAmount} {unit}</p>
+	)
+}
 
-const ratingScore = 4.5
-const ratingCount = 110
-const buyingCount = 1100
+export default function ProductDisplay({type, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount}) {
 
-const customerCount = 1
-
-export default function ProductDisplay({type}) {
 	if(type === 'food-frame') {
 		return (
 			<div className="PD-container">
@@ -22,8 +26,8 @@ export default function ProductDisplay({type}) {
 
 				<div className="PD-information">
 					<div className="PD-title">
-						<h5 className='title line-clamp-2 overflow-hidden'>Táo đỏ</h5>
-						<p className='price'>{price}đ / {unitAmount} {unit}</p>
+						<h5 className='title line-clamp-2 overflow-hidden'>{productName}</h5>
+						{getRightPrice({ newPrice, price, unitAmount, unit })}
 					</div>
 
 					<div className="PD-description">
@@ -52,8 +56,8 @@ export default function ProductDisplay({type}) {
 
 				<div className="PD-information">
 					<div className="PD-title">
-						<h5 className='title line-clamp-1'>Táo đỏ</h5>
-						<p className='price'>{price}đ / {unitAmount} {unit}</p>
+						<h5 className='title line-clamp-1'>{productName}</h5>
+						{getRightPrice({ newPrice, price, unitAmount, unit })}
 					</div>
 
 					<div className="PD-rating">
@@ -78,14 +82,46 @@ export default function ProductDisplay({type}) {
 
 				<div className="PD-information">
 					<div className="PD-title">
-						<h5 className='title line-clamp-1'>Táo đỏ</h5>
-						<p className='price'>{price}đ / {unitAmount} {unit}</p>
+						<h5 className='title line-clamp-1'>{productName}</h5>
+						{getRightPrice({ newPrice, price, unitAmount, unit })}
 					</div>
 
 					<p>Mua: <span className='text-green-500'>{customerCount * unitAmount}</span> {unit}</p>
 					<div className="PD-user-control">
 						<QuantityStepper />
 						<i className="bi bi-cart-x"></i>
+					</div>
+				</div>
+			</div>
+		)
+	}
+	if(type === 'combo') {
+		return (
+			<div className="PD-container4">
+				<div className="time-banner">
+					10-11-2025 → 20-11-2025
+				</div>
+				<img src={productImage} alt='Red Apple'></img>
+
+				<div className="PD-information">
+					<div className="PD-title4">
+						<h5 className='title line-clamp-2 overflow-hidden'>{productName}</h5>
+						{getRightPrice({ newPrice, price, unitAmount, unit })}
+					</div>
+
+					<div className="PD-description">
+						<div className="PD-text">
+							<div className="PD-rating">
+								<i className="bi bi-star-fill"></i>
+								<span> {ratingScore} ({ratingCount} đánh giá)</span>
+							</div>
+
+							<p>Lượt mua: {buyingCount}</p>
+						</div>
+
+						<div className="PD-icons4">
+							<i className="bi bi-cart2"></i>
+						</div>
 					</div>
 				</div>
 			</div>
