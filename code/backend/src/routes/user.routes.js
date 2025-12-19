@@ -14,5 +14,6 @@ router.get("/", verifyToken, allowRoles("Admin"), (req, res) => {
 
 router.post("/change-password", verifyToken, UserController.changePassword);
 router.get("/me", verifyToken, UserController.getUserBasicInfo);
+router.get("/user", verifyToken, UserController.getUserById);
 
 export default router;
