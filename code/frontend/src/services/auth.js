@@ -129,7 +129,6 @@ export async function changePasswordApi(data, token) {
 
 // Lấy thông tin người dùng (đầy đủ)
 export async function getUserInfo(token) {
-  console.log("Frontend-auth.js-getUserInfo: ", token);
   const res = await fetch("api/users/user", {
     headers: {
       "Authorization": "Bearer " + token,

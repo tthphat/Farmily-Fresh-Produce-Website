@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ZodError } from "zod";
 
 export default function EditableField({
@@ -16,17 +16,23 @@ export default function EditableField({
     const [localValue, setLocalValue] = useState(value || "");
     const [error, setError] = useState("");
 
+    // console.log("Frontend-EditableField value: ", value);
+    // console.log("Frontend-EditableField type-value: ", typeof value);
+    // console.log("Frontend-EditableField localValue: ", localValue);
+
     const handleCancel = () => {
         setLocalValue(value || "");
         setEditing(false);
+        setError("");
     };
 
     const handleSave = async () => {
         if (schema) {
-            const result = schema.safeParse(localValue);
-
+            const result = schema.safeParse(localValue); // trả về object { success: true, data: any} or { success: false, error: ZodError }
+            console.log("Frontend-EditableField localValue: ", localValue);
             if (!result.success) {
-                setError(result.error.errors?.[0]?.message || "Dữ liệu không hợp lệ");
+                console.log("Frontend-EditableField error: ", result.error);
+                setError(result.error.issues[0].message);
                 return;
             }
         }
@@ -35,6 +41,10 @@ export default function EditableField({
         await onSave(localValue);
         setEditing(false);
     };
+
+    useEffect(() => {
+        setLocalValue(value ?? "");
+    }, [value])
 
 
     return (
@@ -69,7 +79,7 @@ export default function EditableField({
 
                         <button
                             onClick={handleCancel}
-                            className="text-gray-400 hover:text-red-500"
+                            className="text-gray-400 hover:text-red-700"
                         >
                             ✖
                         </button>

@@ -12,7 +12,7 @@ import { FullnameField, PhonenumberField, AddressField, DateOfBirthField, Gender
 const General = () => {
     const { user, loading } = useAccount();
 
-    if (loading) {
+    if (loading || !user) {
         return (
             <div className="flex items-center justify-center h-full w-full">
                 <Loading />
@@ -76,7 +76,7 @@ const General = () => {
                                 {/* Full name */}
                                 <EditableField
                                     label="Họ và tên"
-                                    value={user?.fullname || "Chưa cập nhật"}
+                                    value={user?.fullname}
                                     onSave={async (value) => {
                                         await updateProfile({ fullname: value });
                                     }}
@@ -85,16 +85,31 @@ const General = () => {
                                 {/* Gender */}
                                 <EditableField
                                     label="Giới tính"
-                                    value={user?.gender || "Chưa cập nhật"}
+                                    value={user?.gender}
+                                    type="select"
+                                    options={[
+                                        { label: "Nam", value: "male" },
+                                        { label: "Nữ", value: "female" },
+                                        { label: "Khác", value: "other" },
+                                    ]}
+                                    schema={GenderField}
                                     onSave={async (value) => {
                                         await updateProfile({ gender: value });
                                     }}
-                                    schema={GenderField}
+                                    renderInput={(value, setValue) => (
+                                        <select value={value} onChange={e => setValue(e.target.value)}>
+                                            <option value="">-- Chọn giới tính --</option>
+                                            <option value="male">Nam</option>
+                                            <option value="female">Nữ</option>
+                                            <option value="other">Khác</option>
+                                        </select>
+                                    )}
                                 />
                                 {/* Date of birth */}
                                 <EditableField
                                     label="Ngày sinh"
-                                    value={user?.date_of_birth || "Chưa cập nhật"}
+                                    value={user?.date_of_birth}
+                                    type="date"
                                     onSave={async (value) => {
                                         await updateProfile({ date_of_birth: value });
                                     }}
@@ -103,20 +118,30 @@ const General = () => {
                                 {/* Phone number */}
                                 <EditableField
                                     label="Số điện thoại"
-                                    value={user?.phone_number || "Chưa cập nhật"}
+                                    value={user?.phonenumber}
                                     onSave={async (value) => {
-                                        await updateProfile({ phone_number: value });
+                                        await updateProfile({ phonenumber: value });
                                     }}
                                     schema={PhonenumberField}
                                 />
                                 {/* Address */}
                                 <EditableField
                                     label="Địa chỉ"
-                                    value={user?.address || "Chưa cập nhật"}
+                                    value={user?.address}
+                                    placeholder="Số nhà, tên đường, quận/huyện, tỉnh/thành phố"
                                     onSave={async (value) => {
                                         await updateProfile({ address: value });
                                     }}
                                     schema={AddressField}
+                                    renderInput={(value, setValue) => (
+                                        <textarea
+                                            value={value}
+                                            onChange={(e) => setValue(e.target.value)}
+                                            rows={3}
+                                            className="w-full bg-transparent outline-none font-semibold resize-none"
+                                            autoFocus
+                                        />
+                                    )}
                                 />
                                 {/* Create date */}
                                 <div className="group">
