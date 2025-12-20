@@ -87,11 +87,6 @@ const General = () => {
                                     label="Giới tính"
                                     value={user?.gender}
                                     type="select"
-                                    options={[
-                                        { label: "Nam", value: "male" },
-                                        { label: "Nữ", value: "female" },
-                                        { label: "Khác", value: "other" },
-                                    ]}
                                     schema={GenderField}
                                     onSave={async (value) => {
                                         await updateProfile({ gender: value });
