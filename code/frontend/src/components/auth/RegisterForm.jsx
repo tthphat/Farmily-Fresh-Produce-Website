@@ -12,7 +12,7 @@ export default function RegisterForm() {
     const {
         register,
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
         setError
     } = useForm({
         resolver: zodResolver(RegisterSchema),
@@ -138,54 +138,15 @@ export default function RegisterForm() {
                             <div className={styles.iconInput}>
                                 <img src="/icons/birthday.svg" />
                                 <input
+                                    className="text-[15px] placeholder-gray-500 placeholder-opacity-60"
                                     placeholder="Ngày sinh"
                                     type="date"
+                                    required
                                     {...register("date_of_birth")}
                                 />
                             </div>
                             {errors.date_of_birth && (
                                 <p className={styles.error}>{errors.date_of_birth.message}</p>
-                            )}
-                        </div>
-
-                        {/* Gender */}
-                        <div className={styles.inputGroup}>
-                            <label className="text-sm font-semibold text-gray-600">Giới tính</label>
-
-                            <div className="flex gap-6">
-                                <label className="flex items-center gap-2">
-                                    <input
-                                        className={styles.iconInput}
-                                        type="radio"
-                                        value="male"
-                                        {...register("gender")}
-                                    />
-                                    Nam
-                                </label>
-
-                                <label className="flex items-center gap-2">
-                                    <input
-                                        className={styles.iconInput}
-                                        type="radio"
-                                        value="female"
-                                        {...register("gender")}
-                                    />
-                                    Nữ
-                                </label>
-
-                                <label className="flex items-center gap-2">
-                                    <input
-                                        className={styles.iconInput}
-                                        type="radio"
-                                        value="other"
-                                        {...register("gender")}
-                                    />
-                                    Khác
-                                </label>
-                            </div>
-
-                            {errors.gender && (
-                                <p className={styles.error}>{errors.gender.message}</p>
                             )}
                         </div>
 
@@ -219,7 +180,49 @@ export default function RegisterForm() {
                             )}
                         </div>
 
-                        <button className={styles.button}>Đăng ký tài khoản</button>
+                        {/* Gender */}
+                        <div className={styles.inputGroup}>
+                            <label className="text-[15px] font-semibold text-gray-500 mb-5">Giới tính</label>
+
+                            <div className="flex justify-center gap-6">
+                                <label className="flex items-center gap-2 text-[15px]">
+                                    <input
+
+                                        type="radio"
+                                        value="male"
+                                        {...register("gender")}
+                                    />
+                                    Nam
+                                </label>
+
+                                <label className="flex items-center gap-2 text-[15px]">
+                                    <input
+
+                                        type="radio"
+                                        value="female"
+                                        {...register("gender")}
+                                    />
+                                    Nữ
+                                </label>
+
+                                <label className="flex items-center gap-2 text-[15px]" >
+                                    <input
+                                        type="radio"
+                                        value="other"
+                                        {...register("gender")}
+                                    />
+                                    Khác
+                                </label>
+                            </div>
+
+                            {errors.gender && (
+                                <p className={styles.error}>{errors.gender.message}</p>
+                            )}
+                        </div>
+
+                        <button className={styles.button} disabled={isSubmitting}>
+                            {isSubmitting ? "Đang đăng ký..." : "Đăng ký tài khoản"}
+                        </button>
                     </form>
 
                     <div className={styles.footer}>

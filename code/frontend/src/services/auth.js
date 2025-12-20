@@ -19,7 +19,7 @@ export async function loginApi(email, password) {
     // Ưu tiên message từ API
     const msg = body?.message ||
       body?.error ||
-      "Frontend-auth.js: Có lỗi xảy ra khi đăng nhập";
+      "Có lỗi xảy ra khi đăng nhập";
 
     // Cho lỗi nhiều dữ liệu hơn
     const error = new Error(msg);
@@ -34,24 +34,10 @@ export async function loginApi(email, password) {
 
 // Đăng ký
 export async function registerApi(input) {
-  console.log("Frontend-auth.js: Register", input);
-  const sendInput = {
-    email: input.email,
-    password: input.password,
-    fullname: input.fullname,
-    phonenumber: input.phonenumber,
-    address: input.address,
-    gender: input.gender,
-    username: input.username,
-    date_of_birth: input.date_of_birth,
-  };
-
-  console.log("Frontend-auth.js: Register sendInput", sendInput);
-
   const res = await fetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(sendInput),
+    body: JSON.stringify(input),
   });
 
   let body = {};
@@ -67,7 +53,7 @@ export async function registerApi(input) {
     // Ưu tiên message từ API
     const msg = body?.message ||
       body?.error ||
-      "Frontend-auth.js: Có lỗi xảy ra khi đăng ký";
+      "Có lỗi xảy ra khi đăng ký";
     console.log("Frontend-auth.js: Register error - ", msg);
 
     // Cho lỗi nhiều dữ liệu hơn
@@ -98,14 +84,14 @@ export async function fetchProfileFromToken(token) {
   }
 
   if (!res.ok) {
-    const msg = body?.message || body?.error || "Frontend-auth.js: Có lỗi xảy ra khi lấy thông tin người dùng";
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
     console.log("Frontend-auth.js: Load local storage error", error);
     throw error;
   }
-  console.log("Frontend: Load local storage successfully", body);
+  console.log("Frontend-auth.js: Load local storage successfully", body);
   return body;
 }
 
@@ -128,13 +114,14 @@ export async function changePasswordApi(data, token) {
   }
 
   if (!res.ok) {
-    const msg = body?.message || body?.error || "Frontend-auth.js: Có lỗi xảy ra khi đổi mật khẩu";
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi đổi mật khẩu";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
     console.log("Frontend-auth.js: Change password error", error);
     throw error;
   }
+  console.log("Frontend-auth.js: Change password successfully", body);
   return body;
 }
 
@@ -162,10 +149,10 @@ export async function getUserInfo(token) {
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
-    console.log("Frontend: Get user info error", error);
+    console.log("Frontend-auth.js: Get user info error", error);
     throw error;
   }
-  console.log("Frontend: Get user info successfully", body);
+  console.log("Frontend-auth.js: Get user info successfully", body);
   return body;
 }
 
