@@ -6,6 +6,7 @@ import { ChangePassword } from '@/components/account/ChangePassword';
 import { useAccount } from '@/context/AccountContext';
 import Loading from '@/components/Loading';
 import formatDateTime from '@/lib/formatDateTime';
+import EditableField from './EditableField';
 
 const General = () => {
     const { user, loading } = useAccount();
@@ -50,7 +51,6 @@ const General = () => {
                                     disabled={true}
                                     className="w-full border border-gray-300 rounded-md px-4 py-3 text-gray-600 outline-none focus:border-[var(--green)] mb-1"
                                 />
-                                {/* TODO: chưa có chức năng */}
                                 <div className="text-right mt-1">
                                     <ChangePassword />
                                 </div>
@@ -72,41 +72,55 @@ const General = () => {
 
                             <div className="space-y-6 flex-1">
                                 {/* Field */}
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Họ và tên</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.fullname || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Giới tính</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.gender || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày sinh</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{new Date(user?.date_of_birth).toLocaleDateString("vi-VN") || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Số điện thoại</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.phonenumber || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Địa chỉ</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.address || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
+                                {/* Full name */}
+                                <EditableField
+                                    label="Họ và tên"
+                                    value={user?.fullname || "Chưa cập nhật"}
+                                    onSave={async (value) => {
+                                        await updateProfile({ fullname: value });
+                                    }}
+                                />
+                                {/* Gender */}
+                                <EditableField
+                                    label="Giới tính"
+                                    value={user?.gender || "Chưa cập nhật"}
+                                    onSave={async (value) => {
+                                        await updateProfile({ gender: value });
+                                    }}
+                                />
+                                {/* Date of birth */}
+                                <EditableField
+                                    label="Ngày sinh"
+                                    value={user?.date_of_birth || "Chưa cập nhật"}
+                                    onSave={async (value) => {
+                                        await updateProfile({ date_of_birth: value });
+                                    }}
+                                />
+                                {/* Phone number */}
+                                <EditableField
+                                    label="Số điện thoại"
+                                    value={user?.phone_number || "Chưa cập nhật"}
+                                    onSave={async (value) => {
+                                        await updateProfile({ phone_number: value });
+                                    }}
+                                />
+                                {/* Phone number */}
+                                <EditableField
+                                    label="Số điện thoại"
+                                    value={user?.phone_number || "Chưa cập nhật"}
+                                    onSave={async (value) => {
+                                        await updateProfile({ phone_number: value });
+                                    }}
+                                />
+                                {/* Address */}
+                                <EditableField
+                                    label="Địa chỉ"
+                                    value={user?.address || "Chưa cập nhật"}
+                                    onSave={async (value) => {
+                                        await updateProfile({ address: value });
+                                    }}
+                                />
+                                {/* Create date */}
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày tạo</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
