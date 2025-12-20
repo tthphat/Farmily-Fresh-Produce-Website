@@ -136,7 +136,7 @@ export default function RegisterForm() {
                         {/* Date of birth */}
                         <div className={styles.inputGroup}>
                             <div className={styles.iconInput}>
-                                <img src="/icons/birthday.svg" />
+                                <img src="/icons/calendar.svg" />
                                 <input
                                     className="text-[15px] placeholder-gray-500 placeholder-opacity-60"
                                     placeholder="Ngày sinh"
