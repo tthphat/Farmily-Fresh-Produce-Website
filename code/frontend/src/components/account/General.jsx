@@ -7,6 +7,7 @@ import { useAccount } from '@/context/AccountContext';
 import Loading from '@/components/Loading';
 import formatDateTime from '@/lib/formatDateTime';
 import EditableField from './EditableField';
+import { FullnameField, PhonenumberField, AddressField, DateOfBirthField, GenderField } from '@/lib/field.schema';
 
 const General = () => {
     const { user, loading } = useAccount();
@@ -79,6 +80,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ fullname: value });
                                     }}
+                                    schema={FullnameField}
                                 />
                                 {/* Gender */}
                                 <EditableField
@@ -87,6 +89,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ gender: value });
                                     }}
+                                    schema={GenderField}
                                 />
                                 {/* Date of birth */}
                                 <EditableField
@@ -95,6 +98,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ date_of_birth: value });
                                     }}
+                                    schema={DateOfBirthField}
                                 />
                                 {/* Phone number */}
                                 <EditableField
@@ -103,14 +107,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ phone_number: value });
                                     }}
-                                />
-                                {/* Phone number */}
-                                <EditableField
-                                    label="Số điện thoại"
-                                    value={user?.phone_number || "Chưa cập nhật"}
-                                    onSave={async (value) => {
-                                        await updateProfile({ phone_number: value });
-                                    }}
+                                    schema={PhonenumberField}
                                 />
                                 {/* Address */}
                                 <EditableField
@@ -119,6 +116,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ address: value });
                                     }}
+                                    schema={AddressField}
                                 />
                                 {/* Create date */}
                                 <div className="group">

@@ -1,5 +1,7 @@
 "use client";
+
 import { useState } from "react";
+import { ZodError } from "zod";
 
 export default function EditableField({
     label,
@@ -7,10 +9,12 @@ export default function EditableField({
     type = "text",
     placeholder = "Chưa cập nhật",
     onSave,
+    schema,
     renderInput, // optional: custom input (radio, date…)
 }) {
     const [editing, setEditing] = useState(false);
     const [localValue, setLocalValue] = useState(value || "");
+    const [error, setError] = useState("");
 
     const handleCancel = () => {
         setLocalValue(value || "");
@@ -18,9 +22,20 @@ export default function EditableField({
     };
 
     const handleSave = async () => {
+        if (schema) {
+            const result = schema.safeParse(localValue);
+
+            if (!result.success) {
+                setError(result.error.errors?.[0]?.message || "Dữ liệu không hợp lệ");
+                return;
+            }
+        }
+
+        setError("");
         await onSave(localValue);
         setEditing(false);
     };
+
 
     return (
         <div className="group">
@@ -73,6 +88,13 @@ export default function EditableField({
                     </>
                 )}
             </div>
+            {
+                error && (
+                    <p className="mt-1 text-sm text-red-500">
+                        {error}
+                    </p>
+                )
+            }
         </div>
     );
 }
