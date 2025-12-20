@@ -38,7 +38,7 @@ export default function Header() {
                             </div>
                             <div className="user-utilities">
                                 <Link href={user ? "/account" : "/login"}>
-                                    <i className="bi bi-person-circle"></i>
+                                    <i className={user ? "bi bi-person-circle text-[var(--green)]" : "bi bi-person-circle"}></i>
                                 </Link>
 
                                 <Link href={user ? "/cart" : "/login"}>

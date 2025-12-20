@@ -18,13 +18,15 @@ import { changePasswordSchema } from "@/lib/changePassword.schema"
 import { changePasswordApi } from "@/services/auth"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useState } from "react"
 
 export function ChangePassword() {
     const { token } = useAuth();
+    const [open, setOpen] = useState(false);
 
     const { register,
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
         setError } = useForm({
             resolver: zodResolver(changePasswordSchema),
             mode: "onSubmit",
@@ -33,6 +35,7 @@ export function ChangePassword() {
     const onSubmit = async (data) => {
         try {
             const res = await changePasswordApi(data, token);
+            setOpen(false);
         } catch (error) {
             setError("oldPassword", {
                 type: "manual",
@@ -42,7 +45,7 @@ export function ChangePassword() {
     }
 
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button className="text-[var(--green)] text-sm underline hover:text-green-700 font-medium cursor-pointer" variant="outline">Đổi mật khẩu</Button>
             </DialogTrigger>
@@ -70,7 +73,7 @@ export function ChangePassword() {
                         <DialogClose asChild>
                             <Button variant="outline" type="button">Hủy</Button>
                         </DialogClose>
-                        <Button type="submit">Lưu</Button>
+                        <Button type="submit">{isSubmitting ? "Đang thay đổi..." : "Lưu"}</Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
