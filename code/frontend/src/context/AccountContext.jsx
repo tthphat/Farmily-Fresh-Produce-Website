@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import { getUserInfo } from "@/services/auth";
+import { getUserInfo } from "@/services/user";
 import { useAuth } from "./AuthContext";
 
 const AccountContext = createContext(null);

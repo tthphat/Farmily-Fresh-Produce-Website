@@ -8,6 +8,7 @@ import Loading from '@/components/Loading';
 import formatDateTime from '@/lib/formatDateTime';
 import EditableField from './EditableField';
 import { FullnameField, PhonenumberField, AddressField, DateOfBirthField, GenderField } from '@/lib/field.schema';
+import { updateProfile } from '@/services/user';
 
 const General = () => {
     const { user, loading } = useAccount();

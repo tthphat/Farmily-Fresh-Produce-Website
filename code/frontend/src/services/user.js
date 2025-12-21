@@ -1,0 +1,90 @@
+// Đổi mật khẩu
+export async function changePasswordApi(data, token) {
+    const res = await fetch("/api/users/change-password", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(data),
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi đổi mật khẩu";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        console.log("Frontend-auth.js: Change password error", error);
+        throw error;
+    }
+    console.log("Frontend-auth.js: Change password successfully", body);
+    return body;
+}
+
+
+
+// Lấy thông tin người dùng (đầy đủ)
+export async function getUserInfo(token) {
+    const res = await fetch("api/users/user", {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        console.log("Frontend-auth.js: Get user info error", error);
+        throw error;
+    }
+    console.log("Frontend-auth.js: Get user info successfully", body);
+    return body;
+}
+
+
+// Cập nhật thông tin người dùng
+export async function updateProfile(data, token) {
+    const res = await fetch("/api/users/user", {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(data),
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi cập nhật thông tin người dùng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        console.log("Frontend-auth.js: Update profile error", error);
+        throw error;
+    }
+    console.log("Frontend-auth.js: Update profile successfully", body);
+    return body;
+}
