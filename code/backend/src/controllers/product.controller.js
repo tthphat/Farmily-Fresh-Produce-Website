@@ -63,4 +63,23 @@ export const ProductController = {
       next(err);
     }
   },
+
+  async getCombos(req, res, next) {
+    try {
+      const combos = await ProductService.getCombos();
+      res.json(combos);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async getRatingsByProduct(req, res, next) {
+    try {
+      const { id } = req.params;
+      const result = await ProductService.getRatingsForProduct(id);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
 };

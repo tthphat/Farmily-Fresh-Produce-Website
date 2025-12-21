@@ -1,8 +1,8 @@
 // auth.service.js
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import { supabase } from "../config/supabase.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
+import { signToken } from "../utils/jwt.js";
 
 export const AuthService = {
   // =========================
@@ -112,16 +112,12 @@ export const AuthService = {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
-    // 3️⃣ Tạo JWT
-    const token = jwt.sign(
-      {
-        userId: user.userid,
-        role: user.role,
-        email: user.email,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
-    );
+    // 3️⃣ Tạo JWT (dùng helper, expiresIn = "7d")
+    const token = signToken({
+      userId: user.userid,
+      role: user.role,
+      email: user.email,
+    });
 
     return {
       token,
