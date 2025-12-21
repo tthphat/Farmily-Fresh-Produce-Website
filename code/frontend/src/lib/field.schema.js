@@ -30,6 +30,6 @@ export const DateOfBirthField = z
     .string()
     .min(1, "Ngày sinh không được để trống");
 
-export const GenderField = z.enum(["male", "female", "other"], {
+export const GenderField = z.enum(["Nam", "Nữ", "Khác"], {
     required_error: "Vui lòng chọn giới tính",
 });

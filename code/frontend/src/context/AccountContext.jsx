@@ -18,21 +18,23 @@ export function AccountProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        if (!token) {
-            setUser(null);
+    const fetchUser = async () => {
+        setLoading(true);
+        try {
+            const user = await getUserInfo(token);
+            setUser(user);
+        } finally {
             setLoading(false);
-            return;
         }
+    };
 
-        getUserInfo(token)
-            .then(setUser)
-            .catch((error) => console.error("Frontend-AccountContext.jsx: getUserInfo failed", error))
-            .finally(() => setLoading(false));
+    useEffect(() => {
+        if (token) fetchUser();
     }, [token]);
 
+
     return (
-        <AccountContext.Provider value={{ user, loading }}>
+        <AccountContext.Provider value={{ user, loading, refetchUser: fetchUser }}>
             {children}
         </AccountContext.Provider>
     );

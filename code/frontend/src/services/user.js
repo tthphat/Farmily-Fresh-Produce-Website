@@ -60,7 +60,8 @@ export async function getUserInfo(token) {
 
 
 // Cập nhật thông tin người dùng
-export async function updateProfile(data, token) {
+export async function updateProfile(data) {
+    const token = localStorage.getItem("token");
     const res = await fetch("/api/users/user", {
         method: "PATCH",
         headers: {

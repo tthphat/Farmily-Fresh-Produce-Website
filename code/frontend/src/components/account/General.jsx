@@ -11,7 +11,7 @@ import { FullnameField, PhonenumberField, AddressField, DateOfBirthField, Gender
 import { updateProfile } from '@/services/user';
 
 const General = () => {
-    const { user, loading } = useAccount();
+    const { user, loading, refetchUser } = useAccount();
 
     if (loading || !user) {
         return (
@@ -81,6 +81,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ fullname: value });
                                     }}
+                                    refetch={refetchUser}
                                     schema={FullnameField}
                                 />
                                 {/* Gender */}
@@ -92,23 +93,25 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ gender: value });
                                     }}
+                                    refetch={refetchUser}
                                     renderInput={(value, setValue) => (
                                         <select value={value} onChange={e => setValue(e.target.value)}>
                                             <option value="">-- Chọn giới tính --</option>
-                                            <option value="male">Nam</option>
-                                            <option value="female">Nữ</option>
-                                            <option value="other">Khác</option>
+                                            <option value="Nam">Nam</option>
+                                            <option value="Nữ">Nữ</option>
+                                            <option value="Khác">Khác</option>
                                         </select>
                                     )}
                                 />
                                 {/* Date of birth */}
                                 <EditableField
                                     label="Ngày sinh"
-                                    value={user?.date_of_birth}
+                                    value={new Date(user?.date_of_birth).toLocaleDateString("vi-VN")}
                                     type="date"
                                     onSave={async (value) => {
                                         await updateProfile({ date_of_birth: value });
                                     }}
+                                    refetch={refetchUser}
                                     schema={DateOfBirthField}
                                 />
                                 {/* Phone number */}
@@ -118,6 +121,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ phonenumber: value });
                                     }}
+                                    refetch={refetchUser}
                                     schema={PhonenumberField}
                                 />
                                 {/* Address */}
@@ -128,6 +132,7 @@ const General = () => {
                                     onSave={async (value) => {
                                         await updateProfile({ address: value });
                                     }}
+                                    refetch={refetchUser}
                                     schema={AddressField}
                                     renderInput={(value, setValue) => (
                                         <textarea

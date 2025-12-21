@@ -9,6 +9,7 @@ export default function EditableField({
     type = "text",
     placeholder = "Chưa cập nhật",
     onSave,
+    refetch,
     schema,
     renderInput, // optional: custom input (radio, date…)
 }) {
@@ -40,6 +41,7 @@ export default function EditableField({
         setError("");
         await onSave(localValue);
         setEditing(false);
+        await refetch();
     };
 
     useEffect(() => {

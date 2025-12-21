@@ -121,4 +121,21 @@ export const UserController = {
     }
   },
 
+  //Update Profile
+  async updateProfile(req, res, next) {
+    try {
+      const userId = req.user.userId;
+      const body = req.body;
+
+      const updated = await UserService.updateUser(userId, body);
+      res.json({
+        message: "Cập nhật profile thành công",
+        user: updated,
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in updateProfile:", err);
+      next(err);
+    }
+  },
+
 };
