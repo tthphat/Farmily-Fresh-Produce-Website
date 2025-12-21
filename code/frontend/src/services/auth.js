@@ -69,6 +69,7 @@ export async function registerApi(input) {
 
 // Lấy dữ liệu người dùng từ local strorage thông qua token
 export async function fetchProfileFromToken(token) {
+  console.log("Frontend-auth.js: Load local storage token", token);
   const res = await fetch("api/users/me", {
     headers: {
       "Authorization": "Bearer " + token,
@@ -89,6 +90,7 @@ export async function fetchProfileFromToken(token) {
     error.code = res.status;
     error.details = body;
     console.log("Frontend-auth.js: Load local storage error", error);
+    console.log("Frontend-auth.js: Load local storage body", body);
     throw error;
   }
   console.log("Frontend-auth.js: Load local storage successfully", body);

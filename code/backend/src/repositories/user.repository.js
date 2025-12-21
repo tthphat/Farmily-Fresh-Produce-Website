@@ -8,32 +8,32 @@ export const UserRepository = {
     return data;
   },
 
-  async getUserById(id) {
-    const { data, error } = await supabase.from("user").select("userid, username, fullname, email, phonenumber, address, state, role, createdate, gender, date_of_birth").eq("userid", id).single();
+  async getUserById(userid) {
+    const { data, error } = await supabase.from("user").select("userid, username, fullname, email, phonenumber, address, state, role, createdate, gender, date_of_birth").eq("userid", userid).single();
     if (error) return null;
     return data;
   },
 
-  async getUserBasicInfo(token) {
-    const { data, error } = await supabase.from("user").select("userid, username, email, role").eq("userid", id).single();
+  async getUserBasicInfo(userid) {
+    const { data, error } = await supabase.from("user").select("userid, username, email, role").eq("userid", userid).single();
     if (error) return null;
     return data;
   },
 
-  async updateUser(id, body) {
-    const { data, error } = await supabase.from("user").update(body).eq("userid", id).select().single();
+  async updateUser(userid, body) {
+    const { data, error } = await supabase.from("user").update(body).eq("userid", userid).select().single();
     if (error) throw new Error(error.message);
     return data;
   },
 
-  async deleteUser(id) {
-    const { error } = await supabase.from("user").delete().eq("userid", id);
+  async deleteUser(userid) {
+    const { error } = await supabase.from("user").delete().eq("userid", userid);
     if (error) throw new Error(error.message);
     return { success: true };
   },
 
-  async findById(id) {
-    const { data, error } = await supabase.from("user").select("*").eq("userid", id).single();
+  async findById(userid) {
+    const { data, error } = await supabase.from("user").select("*").eq("userid", userid).single();
     if (error) throw new Error(error.message);
     return data;
   },

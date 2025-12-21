@@ -19,12 +19,12 @@ export const UserService = {
     return user;
   },
 
-  async updateUser(id, data) {
-    return await UserRepository.updateUser(id, data);
+  async updateUser(userid, data) {
+    return await UserRepository.updateUser(userid, data);
   },
 
-  async changePassword(userId, oldPassword, newPassword) {
-    const user = await UserRepository.findById(userId);
+  async changePassword(userid, oldPassword, newPassword) {
+    const user = await UserRepository.findById(userid);
 
     if (!user) throw new Error("User not found");
 
@@ -33,11 +33,11 @@ export const UserService = {
 
     const hashed = await bcrypt.hash(newPassword, 10);
 
-    await UserRepository.updateUser(userId, { lockedpassword: hashed });
+    await UserRepository.updateUser(userid, { lockedpassword: hashed });
   },
 
 
-  async deleteUser(id) {
-    return await UserRepository.deleteUser(id);
+  async deleteUser(userid) {
+    return await UserRepository.deleteUser(userid);
   }
 };

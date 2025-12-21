@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi, registerApi } from "@/services/auth";
+import { loginApi, registerApi, fetchProfileFromToken } from "@/services/auth";
 
 const AuthContext = createContext({
   user: null,
@@ -33,26 +33,34 @@ export function AuthProvider({ children }) {
   // LẤY TOKEN TỪ LOCAL STORAGE KHI VỪA VÀO TRANG
   // -------------------------------------------------------
   useEffect(() => {
-    setToken(localStorage.getItem("token"));
+    const storedToken = localStorage.getItem("token");
+    setToken(storedToken);
+  }, []);
 
+
+  useEffect(() => {
     if (!token) {
       setLoading(false);
       return;
     }
 
-    // Nếu có token → fetch profile
-    fetchProfileFromToken(token)
-      .then((data) => {
+    const fetchUser = async () => {
+      try {
+        const data = await fetchProfileFromToken(token);
         setUser(data || null);
-      })
-      .catch((err) => {
-        // Token sai → logout
+        console.log("Load profile thành công", data);
+      } catch (err) {
         setToken(null);
         setUser(null);
-        console.log("Frontend-AccountContext.jsx: Load token từ localStorage thất bại", err);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+        console.log("Token sai", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, [token]);
+
 
   // -------------------------------------------------------
   // LOGIN

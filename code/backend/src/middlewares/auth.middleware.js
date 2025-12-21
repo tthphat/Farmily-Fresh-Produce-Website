@@ -10,7 +10,7 @@ export function verifyToken(req, res, next) {
   const token = header.split(" ")[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // { userId, role, email }
+    req.user = decoded; // { userid, role, email }
     console.log("Backend-auth.middleware.js-verifyToken: ", decoded);
     next();
   } catch (err) {

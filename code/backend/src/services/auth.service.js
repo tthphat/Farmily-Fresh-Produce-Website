@@ -72,7 +72,7 @@ export const AuthService = {
       console.log("LOGIN ATTEMPT:", {
         email: email,
         userFound: !!user,
-        userId: user?.userid,
+        userid: user?.userid,
         hasError: !!error
       });
     }
@@ -115,7 +115,7 @@ export const AuthService = {
     // 3️⃣ Tạo JWT
     const token = jwt.sign(
       {
-        userId: user.userid,
+        userid: user.userid,
         role: user.role,
         email: user.email,
       },
