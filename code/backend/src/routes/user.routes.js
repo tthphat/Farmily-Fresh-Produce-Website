@@ -16,5 +16,6 @@ router.post("/change-password", verifyToken, UserController.changePassword);
 router.get("/me", verifyToken, UserController.getUserBasicInfo);
 router.get("/user", verifyToken, UserController.getUserFullInfo);
 router.patch("/user", verifyToken, UserController.updateProfile);
+router.get("/favorite", verifyToken, UserController.getFavorites);
 
 export default router;

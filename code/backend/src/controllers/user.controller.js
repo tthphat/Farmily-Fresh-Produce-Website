@@ -138,4 +138,31 @@ export const UserController = {
     }
   },
 
+  //Get Favorite
+  async getFavorites(req, res, next) {
+    try {
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 10;
+      const offset = (page - 1) * limit;
+
+      const { data, total } = await UserService.getFavorites(
+        req.user.userid,
+        limit,
+        offset
+      );
+
+      res.json({
+        data,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
