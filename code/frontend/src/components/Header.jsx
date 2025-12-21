@@ -3,8 +3,12 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import "@/style/Header.css";
+import { usePathname } from "next/navigation";
 
 export default function Header() {
+    const pathname = usePathname();
+    const isActive = (path) => pathname === path;
+
     const { user } = useAuth();
     const [isOpen, setIsOpen] = useState(false);
     const [selectedOption, setSelectedOption] = useState('Menu sản phẩm');
@@ -29,9 +33,9 @@ export default function Header() {
                 <div className="container">
                     <div className="inner-wrap">
                         <div className="heading">
-                            <div className="logo">
+                            <Link href="/" className="logo">
                                 <img src="/images/logo.png" alt="logo-brand" />
-                            </div>
+                            </Link>
                             <div className="search-bar">
                                 <input type="text" id="search-input" name="search-input" placeholder="Tìm kiếm..." aria-label="Search Bar" />
                                 <button type="button" id="search-btn" aria-label="Search Button">Search<i className="bi bi-search"></i></button>
@@ -83,16 +87,39 @@ export default function Header() {
                         <nav className="navigation">
                             <ul className="list">
                                 <li className="nav-item">
-                                    <Link href="/" className="nav-link">Trang chủ</Link>
+                                    <Link
+                                        href="/"
+                                        className={`nav-link ${isActive("/") ? "activeHeader" : ""}`}
+                                    >
+                                        Trang chủ
+                                    </Link>
                                 </li>
+
                                 <li className="nav-item">
-                                    <Link href="/product" className="nav-link">Sản phẩm</Link>
+                                    <Link
+                                        href="/product"
+                                        className={`nav-link ${isActive("/product") ? "activeHeader" : ""}`}
+                                    >
+                                        Sản phẩm
+                                    </Link>
                                 </li>
+
                                 <li className="nav-item">
-                                    <Link href="/news" className="nav-link">Tin tức</Link>
+                                    <Link
+                                        href="/news"
+                                        className={`nav-link ${isActive("/news") ? "activeHeader" : ""}`}
+                                    >
+                                        Tin tức
+                                    </Link>
                                 </li>
+
                                 <li className="nav-item">
-                                    <Link href="/info" className="nav-link">Thông tin</Link>
+                                    <Link
+                                        href="/info"
+                                        className={`nav-link ${isActive("/info") ? "activeHeader" : ""}`}
+                                    >
+                                        Thông tin
+                                    </Link>
                                 </li>
                             </ul>
                         </nav>
