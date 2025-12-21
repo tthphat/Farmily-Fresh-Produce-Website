@@ -133,4 +133,62 @@ export const ProductService = {
     if (error) throw error;
     return { success: true };
   },
+
+  // =========================
+  // Lấy danh sách combo sản phẩm
+  // =========================
+  async getCombos() {
+    // Mỗi combo: bản ghi từ bảng productcombo kèm thông tin sản phẩm
+    const { data, error } = await supabase
+      .from("productcombo")
+      .select(`
+        productid,
+        amount,
+        product:productid (
+          productid,
+          productname,
+          productimage,
+          unit,
+          unitamount,
+          priceperunit
+        )
+      `);
+
+    if (error) throw error;
+    return data;
+  },
+
+  // =========================
+  // Lấy danh sách đánh giá cho 1 sản phẩm
+  // =========================
+  async getRatingsForProduct(productId) {
+    // Lấy tất cả bản ghi đánh giá theo productid, kèm thông tin user cơ bản
+    const { data, error } = await supabase
+      .from("productrating")
+      .select(`
+        *,
+        user:userid (
+          userid,
+          fullname
+        )
+      `)
+      .eq("productid", productId)
+      .order("createdate", { ascending: false });
+
+    if (error) throw error;
+
+    const ratings = data || [];
+    const ratingCount = ratings.length;
+    const averageRating =
+      ratingCount === 0
+        ? 0
+        : ratings.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) /
+          ratingCount;
+
+    return {
+      ratings,
+      averageRating,
+      ratingCount,
+    };
+  },
 };

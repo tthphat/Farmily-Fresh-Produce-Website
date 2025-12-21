@@ -12,7 +12,9 @@ console.log('typeof ProductController.list:', typeof ProductController.list);
 const router = express.Router();
 
 router.get("/", ProductController.getAll);
+router.get("/:id/ratings", ProductController.getRatingsByProduct);
 router.get("/:id", ProductController.getById);
+router.get("/combos/list", ProductController.getCombos);
 
 // Admin only
 router.post("/", verifyToken, allowRoles("Admin"), ProductController.create);
