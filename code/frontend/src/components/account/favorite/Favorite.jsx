@@ -1,7 +1,42 @@
+"use client";
 
-import React from 'react';
+import { useAccount } from '@/context/AccountContext';
+import Loading from '@/components/Loading';
+import { useState, useEffect } from 'react';
+import { fetchFavorite } from '@/services/user';
 
 const Favorite = () => {
+    const { user, loading } = useAccount();
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [data, setData] = useState([]);
+    const [favoriteLoading, setFavoriteLoading] = useState(false);
+
+    const fetchFavorite = async () => {
+        try {
+            setFavoriteLoading(true);
+            const res = await fetchFavorite(page);
+            const data = await res.json();
+            setData(data);
+            setTotalPages(res.totalPages);
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setFavoriteLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchFavorite();
+    }, [page]);
+
+    if (loading || !user || favoriteLoading) {
+        return (
+            <div className="flex items-center justify-center h-full w-full">
+                <Loading />
+            </div>
+        );
+    }
     return (
         <section className="w-full">
             <div className="flex-1 p-10 bg-white">

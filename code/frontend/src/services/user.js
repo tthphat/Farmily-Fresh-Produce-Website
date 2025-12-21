@@ -89,3 +89,33 @@ export async function updateProfile(data) {
     console.log("Frontend-auth.js: Update profile successfully", body);
     return body;
 }
+
+
+// Lấy danh sách sản phẩm yêu thích
+export async function fetchFavorite(page, limit) {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`/api/users/favorite?page=${page}&limit=${limit}`, {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy danh sách sản phẩm yêu thích";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        console.log("Frontend-auth.js: Fetch favorite error", error);
+        throw error;
+    }
+    console.log("Frontend-auth.js: Fetch favorite successfully", body);
+    return body;
+}
