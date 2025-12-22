@@ -124,7 +124,7 @@ export async function fetchFavorite(page, limit) {
 // Lấy danh sách đơn hàng
 export async function fetchReceipts(page, limit) {
     const token = localStorage.getItem("token");
-    const res = await fetch(`/api/receipt?page=${page}&limit=${limit}`, {
+    const res = await fetch(`/api/receipts?page=${page}&limit=${limit}`, {
         headers: {
             "Authorization": "Bearer " + token,
         },
