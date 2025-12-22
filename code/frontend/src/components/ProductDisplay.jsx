@@ -4,22 +4,23 @@ import QuantityStepper from './QuantityStepper'
 
 // Reusable price display component
 export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
+	const formatPrice = (p) => (typeof p === 'number' ? p.toLocaleString('vi-VN') : p);
 	if (newPrice > 0) {
 		return (
 			<div className='PD-price'>
-				<span className='line-through old-price'>{price}đ</span>
-				<span>{newPrice}đ / {unitAmount} {unit}</span>
+				<span className='line-through old-price'>{formatPrice(price)}đ</span>
+				<span>{formatPrice(newPrice)}đ / {unitAmount} {unit}</span>
 			</div>
 		)
 	}
 	return (
-		<p className='PD-price'>{price}đ / {unitAmount} {unit}</p>
+		<p className='PD-price'>{formatPrice(price)}đ / {unitAmount} {unit}</p>
 	)
 }
 
-export default function ProductDisplay({type, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount}) {
+export default function ProductDisplay({ type, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount }) {
 
-	if(type === 'food-frame') {
+	if (type === 'food-frame') {
 		return (
 			<div className="PD-container">
 				<img src={productImage} alt='Red Apple'></img>
@@ -95,7 +96,7 @@ export default function ProductDisplay({type, productName, productImage, newPric
 			</div>
 		)
 	}
-	if(type === 'combo') {
+	if (type === 'combo') {
 		return (
 			<div className="PD-container4">
 				<div className="time-banner">
