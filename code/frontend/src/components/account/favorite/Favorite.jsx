@@ -4,6 +4,16 @@ import { useAccount } from '@/context/AccountContext';
 import Loading from '@/components/Loading';
 import { useState, useEffect } from 'react';
 import { fetchFavorite } from '@/services/user';
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card"
+
 
 const Favorite = () => {
     const { user, loading } = useAccount();
@@ -12,13 +22,14 @@ const Favorite = () => {
     const [data, setData] = useState([]);
     const [favoriteLoading, setFavoriteLoading] = useState(false);
 
-    const fetchFavorite = async () => {
+    const limit = 9;
+
+    const fetchFavoriteData = async () => {
         try {
             setFavoriteLoading(true);
-            const res = await fetchFavorite(page);
-            const data = await res.json();
-            setData(data);
-            setTotalPages(res.totalPages);
+            const res = await fetchFavorite(page, limit);
+            setData(res.data);
+            setTotalPages(res.pagination.totalPages);
         } catch (error) {
             console.log(error);
         } finally {
@@ -27,7 +38,7 @@ const Favorite = () => {
     };
 
     useEffect(() => {
-        fetchFavorite();
+        fetchFavoriteData();
     }, [page]);
 
     if (loading || !user || favoriteLoading) {
@@ -37,6 +48,7 @@ const Favorite = () => {
             </div>
         );
     }
+
     return (
         <section className="w-full">
             <div className="flex-1 p-10 bg-white">
@@ -44,9 +56,37 @@ const Favorite = () => {
                     <i className="bi bi-heart text-2xl"></i>
                     Danh sách yêu thích
                 </h2>
-                <div className="text-gray-500">
-                    Chưa có sản phẩm yêu thích nào.
-                </div>
+                {data.length <= 0 ? (
+                    <div className="text-gray-500">
+                        Chưa có sản phẩm yêu thích nào.
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {data.map((item) => (
+                            <Card key={item.productid} product={item} >
+                                <CardContent className='border-b'>
+                                    <img src={item.productimage} alt={item.productname} className='w-full aspect-[4/3] object-cover' />
+                                </CardContent>
+                                <CardFooter>
+                                    <div className='flex flex-col gap-2'>
+                                        <CardTitle className='line-clamp-1 text-lg'>{item.productname}</CardTitle>
+                                        <CardDescription className='line-clamp-1 text-sm'>{item.productdescription}</CardDescription>
+                                        <div className='flex items-center gap-2'>
+                                            <span className='text-[var(--green)] font-bold'>{item.priceperunit} / {item.unit}</span>
+                                        </div>
+                                        <div className='flex items-center gap-2'>
+                                            <i className="bi bi-star-fill text-[var(--yellow)]"></i>
+                                            <span>{Number(item.rate).toFixed(1)} ({item.rate_count} bài đánh giá)</span>
+                                        </div>
+                                        <div className='flex items-center gap-2'>
+                                            <span>Lượt mua: {item.purchases}</span>
+                                        </div>
+                                    </div>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
+                )}
             </div>
         </section>
     );

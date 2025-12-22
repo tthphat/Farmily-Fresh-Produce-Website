@@ -46,38 +46,51 @@ export const UserRepository = {
 
   //Get favorite
   async getFavorites(userid, limit, offset) {
-    const { data, error, count } = await supabase
-      .from("favorite")
-      .select(
-        `
-        adddate,
-        product:productid (
-          productid,
-          productname,
-          productimage,
-          productdescription,
-          unit,
-          unitamount,
-          priceperunit,
-          
-        )
-      `,
-        { count: "exact" }
-      )
-      .eq("userid", userId)
+    // Đếm tổng favorites
+    const { count, error: countError } = await supabase
+      .from("userfavorite")
+      .select("*", { count: "exact", head: true })
+      .eq("userid", userid);
+
+    if (countError) throw countError;
+
+    // Lấy data có JOIN
+    const { data, error } = await supabase
+      .from("userfavorite")
+      .select(`
+          adddate,
+          product:productid (
+            productid,
+            productname,
+            productimage,
+            productdescription,
+            unit,
+            unitamount,
+            priceperunit,
+            purchases,
+            rate,
+            rate_count,
+            rate_sum
+          )
+      `)
+      .eq("userid", userid)
       .order("adddate", { ascending: false })
       .range(offset, offset + limit - 1);
 
     if (error) throw error;
 
+    console.log("count", count);
+    console.log("totalpages", Math.ceil(count / limit));
+    console.log("page", Math.floor(offset / limit) + 1);
+
     return {
       data: data.map(f => f.product),
       pagination: {
-        total: count,
-        totalPages: Math.ceil(count / limit),
+        page: Math.floor(offset / limit) + 1,
         limit,
-        offset,
-      },
+        totalPages: Math.ceil(count / limit),
+        totalItems: count
+      }
     };
   },
 
