@@ -131,7 +131,8 @@ export const ProductService = {
   async delete(id) {
     const { error } = await supabase
       .from("product")
-      .update({ state: 0 })
+      // .update({ state: 0 })
+      .delete()
       .eq("productid", id);
 
     if (error) throw error;

@@ -1,29 +1,30 @@
 import { ProductService } from "../services/product.service.js";
+import { supabase } from "../config/supabase.js";
 
 export const ProductController = {
-    async getAll(req, res, next) {
-        try {
-        const {
-            ptypeId,
-            keyword,
-            minPrice,
-            maxPrice,
-            sort,
-        } = req.query;
+  async getAll(req, res, next) {
+    try {
+      const {
+        ptypeId,
+        keyword,
+        minPrice,
+        maxPrice,
+        sort,
+      } = req.query;
 
-        const products = await ProductService.search({
-            ptypeId,
-            keyword,
-            minPrice,
-            maxPrice,
-            sort,
-        });
+      const products = await ProductService.search({
+        ptypeId,
+        keyword,
+        minPrice,
+        maxPrice,
+        sort,
+      });
 
-        res.json(products);
-        } catch (err) {
-        next(err);
-        }
-    },
+      res.json(products);
+    } catch (err) {
+      next(err);
+    }
+  },
 
   async getById(req, res, next) {
     try {
@@ -45,12 +46,16 @@ export const ProductController = {
 
   async update(req, res, next) {
     try {
+      console.log("Updating product ID:", req.params.id);
+      console.log("Update Payload:", req.body);
       const product = await ProductService.update(
         req.params.id,
         req.body
       );
+      console.log("Update Result:", product);
       res.json(product);
     } catch (err) {
+      console.error("Update Error:", err);
       next(err);
     }
   },
@@ -78,6 +83,33 @@ export const ProductController = {
       const { id } = req.params;
       const result = await ProductService.getRatingsForProduct(id);
       res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async uploadImage(req, res, next) {
+    try {
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const fileName = `${Date.now()}-${file.originalname}`;
+
+      const { data, error } = await supabase.storage
+        .from("product-images")
+        .upload(fileName, file.buffer, {
+          contentType: file.mimetype,
+        });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(fileName);
+
+      res.json({ url: urlData.publicUrl });
     } catch (err) {
       next(err);
     }

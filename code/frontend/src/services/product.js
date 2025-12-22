@@ -106,3 +106,143 @@ export async function fetchProductRatings(productId) {
 
   return body; // { ratings, averageRating, ratingCount }
 }
+
+// Cập nhật sản phẩm (Admin)
+export async function updateProduct(id, data, token) {
+  const url = `${BASE_URL}/api/products/${id}`;
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể cập nhật sản phẩm";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
+
+// Lấy danh sách loại sản phẩm
+export async function fetchProductTypes() {
+  const url = `${BASE_URL}/api/product-types`;
+  const res = await fetch(url);
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = [];
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể tải danh sách loại sản phẩm";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
+
+// Thêm sản phẩm (Admin)
+export async function addProduct(data, token) {
+  const url = `${BASE_URL}/api/products`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể thêm sản phẩm";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
+
+// Upload ảnh sản phẩm (qua Backend để bypass RLS)
+export async function uploadProductImage(file, token) {
+  const url = `${BASE_URL}/api/products/upload-image`;
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    },
+    body: formData,
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.error || body?.message || "Upload ảnh thất bại";
+    throw new Error(msg);
+  }
+
+  return body.url;
+}
+
+// Xóa sản phẩm (Admin)
+export async function deleteProduct(id, token) {
+  const url = `${BASE_URL}/api/products/${id}`;
+  const res = await fetch(url, {
+    method: "DELETE",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể xóa sản phẩm";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
