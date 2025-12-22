@@ -72,7 +72,7 @@ const Favorite = () => {
                                 </CardContent>
                                 <CardFooter>
                                     <div className='flex flex-col gap-2'>
-                                        <CardTitle className='line-clamp-1 text-lg'>{item.productname}</CardTitle>
+                                        <CardTitle className='line-clamp-1 text-xl'>{item.productname}</CardTitle>
                                         <CardDescription className='line-clamp-1 text-sm'>{item.productdescription}</CardDescription>
                                         <div className='flex items-center gap-2'>
                                             <span className='text-[var(--green)] font-bold'>{item.priceperunit} / {item.unit}</span>
