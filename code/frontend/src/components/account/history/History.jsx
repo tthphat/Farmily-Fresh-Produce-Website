@@ -18,7 +18,7 @@ const History = () => {
                     Lịch sử thanh toán
                 </h2>
                 <div className="flex flex-col gap-6">
-                    {/* <SubscriptionReceipts /> */}
+                    <SubscriptionReceipts />
                     <Receipts />
                 </div>
             </div>

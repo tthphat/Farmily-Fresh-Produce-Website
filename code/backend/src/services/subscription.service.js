@@ -1,3 +1,5 @@
+import { UserRepository } from "../repositories/user.repository.js";
+
 export const SubscriptionService = {
   async create({ packageid, usernote, totalmoney, subscriptiondetail, paymentMethod }) {
     // Giả lập lưu trữ subscription vào cơ sở dữ liệu
@@ -16,4 +18,9 @@ export const SubscriptionService = {
     // Trả về subscription vừa tạo
     return newSubscription;
   },
+
+  async getMySubscriptions(userid, limit, offset) {
+    return await UserRepository.getMySubscriptions(userid, limit, offset);
+  }
+
 };

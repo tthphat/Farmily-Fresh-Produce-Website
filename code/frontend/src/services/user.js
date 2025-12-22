@@ -149,3 +149,33 @@ export async function fetchReceipts(page, limit) {
     console.log("Frontend-auth.js: Fetch receipts successfully", body);
     return body;
 }
+
+// fetch SubscriptionReceipts
+export async function fetchSubscriptionReceipts(page, limit) {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`/api/subscriptions?page=${page}&limit=${limit}`, {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy danh sách đơn hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        console.log("Frontend-auth.js: Fetch receipts error", error);
+        throw error;
+    }
+    console.log("Frontend-auth.js: Fetch receipts successfully", body);
+    return body;
+}
+

@@ -44,6 +44,7 @@ function Receipts() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-6">
+                        <h3 className="font-bold text-lg text-gray-800">Danh sách đơn hàng</h3>
                         {data.map((item) => (
                             <div key={item.receiptid} className='flex flex-col gap-3 border p-6 rounded shadow-lg'>
                                 <span><strong>Ngày giờ mua:</strong> {new Date(item.createdat).toLocaleString("vi-VN")}</span>

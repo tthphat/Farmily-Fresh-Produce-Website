@@ -24,26 +24,32 @@ export const SubscriptionController = {
     }
   },
 
-  async getByUser(req, res) {
+  async checkout(req, res, next) {
     try {
-      // Giả lập trả về danh sách subscription của người dùng
-      const subscriptions = [
-        {
-          id: 1,
-          packageid: 1,
-          usernote: "Ghi chú mẫu",
-          totalmoney: 500000,
-          subscriptiondetail: [
-            { productid: 1, buyamount: 2, productcost: 100000 },
-          ],
-          createdAt: new Date().toISOString(),
-        },
-      ];
+      res.json({ message: "checkout success" });
+    } catch (err) {
+      next(err);
+    }
+  },
 
-      res.status(200).json(subscriptions);
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: "Internal server error" });
+  async getMySubscriptions(req, res, next) {
+    try {
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 10;
+      const offset = (page - 1) * limit;
+
+      const { data, pagination } = await SubscriptionService.getMySubscriptions(
+        req.user.userid,
+        limit,
+        offset
+      );
+
+      res.json({
+        data,
+        pagination,
+      });
+    } catch (err) {
+      next(err);
     }
   },
 };

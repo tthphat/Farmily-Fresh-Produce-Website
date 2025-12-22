@@ -6,6 +6,6 @@ import { SubscriptionController } from "../controllers/subscription.controller.j
 const router = express.Router();
 
 router.post("/", verifyToken, allowRoles("User"), SubscriptionController.create);
-router.get("/", verifyToken, allowRoles("User"), SubscriptionController.getByUser);
+router.get("/", verifyToken, allowRoles("User"), SubscriptionController.getMySubscriptions);
 
 export default router;

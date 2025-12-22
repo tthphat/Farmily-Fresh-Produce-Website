@@ -167,4 +167,74 @@ export const UserRepository = {
     };
   },
 
+  //Get subscription
+  async getMySubscriptions(userid, limit, offset) {
+    // COUNT QUERY
+    const { count, error: countError } = await supabase
+      .from("subscription")
+      .select("*", { count: "exact", head: true })
+      .eq("userid", userid);
+
+    if (countError) throw countError;
+
+    // DATA QUERY
+    const { data, error } = await supabase
+      .from("subscription")
+      .select(`
+      subscriptionid,
+      totalmoney,
+      usernote,
+      package (
+        packageid,
+        packagename,
+        numberofdays,
+        maximumdays,
+        price
+      ),
+      subscriptiondetail (
+        product:productid (
+          productid,
+          productname,
+          productimage,
+          productdescription,
+          unit,
+          unitamount,
+          priceperunit,
+          purchases,
+          rate,
+          rate_count,
+          rate_sum
+        ),
+        buyamount,
+        productcost
+      )
+    `)
+      .eq("userid", userid)
+      // .order("createdat", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+
+    return {
+      data: data.map(f => ({
+        subscriptionid: f.subscriptionid,
+        totalmoney: f.totalmoney,
+        usernote: f.usernote,
+        createdat: f.createdat,
+        paymentmethod: f.paymentmethod,
+
+        package: f.package, // trả nguyên object
+
+        subscriptiondetail: f.subscriptiondetail
+      })),
+      pagination: {
+        page: Math.floor(offset / limit) + 1,
+        limit: limit,
+        totalPages: Math.ceil(count / limit),
+        totalItems: count
+      }
+    };
+  }
+
+
 };
