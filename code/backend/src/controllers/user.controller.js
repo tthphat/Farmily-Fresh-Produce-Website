@@ -145,7 +145,7 @@ export const UserController = {
       const limit = Number(req.query.limit) || 10;
       const offset = (page - 1) * limit;
 
-      const { data, total } = await UserService.getFavorites(
+      const { data, pagination } = await UserService.getFavorites(
         req.user.userid,
         limit,
         offset
@@ -153,12 +153,7 @@ export const UserController = {
 
       res.json({
         data,
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages: Math.ceil(total / limit),
-        },
+        pagination,
       });
     } catch (err) {
       next(err);
