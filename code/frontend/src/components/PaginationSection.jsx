@@ -13,8 +13,13 @@ export function PaginationSection({ page, totalPages, setPage }) {
             <PaginationContent>
                 <PaginationItem>
                     <PaginationPrevious
-                        href="#"
-                        onClick={() => setPage(Math.max(1, page - 1))}
+                        onClick={() => {
+                            if (page > 1) {
+                                setPage(page - 1);
+                            }
+                        }}
+
+
                     />
                 </PaginationItem>
                 <span className="sm:hidden text-sm text-gray-600">
@@ -57,7 +62,6 @@ export function PaginationSection({ page, totalPages, setPage }) {
                         return (
                             <PaginationItem className="hidden sm:block" key={pageNum}>
                                 <PaginationLink
-                                    href="#"
                                     isActive={page === pageNum}
                                     onClick={() => setPage(pageNum)}
                                 >
@@ -69,8 +73,14 @@ export function PaginationSection({ page, totalPages, setPage }) {
                 })()}
                 <PaginationItem>
                     <PaginationNext
-                        href="#"
-                        onClick={() => setPage(Math.min(totalPages, page + 1))}
+                        onClick={() => {
+                            if (page < totalPages) {
+                                setPage(page + 1);
+                            }
+                        }}
+
+
+
                     />
                 </PaginationItem>
 

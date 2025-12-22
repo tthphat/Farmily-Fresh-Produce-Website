@@ -13,6 +13,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
+import { PaginationSection } from "@/components/PaginationSection"
 
 
 const Favorite = () => {
@@ -38,8 +39,10 @@ const Favorite = () => {
     };
 
     useEffect(() => {
+        if (page < 1 || page > totalPages) return;
         fetchFavoriteData();
     }, [page]);
+
 
     if (loading || !user || favoriteLoading) {
         return (
@@ -88,6 +91,7 @@ const Favorite = () => {
                     </div>
                 )}
             </div>
+            <PaginationSection page={page} totalPages={totalPages} setPage={setPage} />
         </section>
     );
 };
