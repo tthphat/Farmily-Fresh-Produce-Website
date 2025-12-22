@@ -81,6 +81,11 @@ export const AuthService = {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
+    // 🔒 Check Status
+    if (user.state === 'Lock') {
+      throw new Error("Tài khoản của bạn đã bị khóa");
+    }
+
     // 🔑 LẤY ĐÚNG FIELD
     const hashedPassword = user.lockedpassword;
 
