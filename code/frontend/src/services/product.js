@@ -29,7 +29,7 @@ export async function fetchProducts(params = {}) {
     error.details = body;
     throw error;
   }
-
+  console.log('Service Product-fetchProducts', body);
   return body;
 }
 

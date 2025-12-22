@@ -49,6 +49,14 @@ const Sidebar = () => {
                     <i className="bi bi-cart3 text-xl"></i>
                     <span>Lịch sử thanh toán</span>
                 </Link>
+
+                {user?.role === 'Admin' && (
+                    <Link href="/account/admin" className="flex items-center gap-3 text-gray-500 font-medium p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors">
+                        <i className="bi bi-speedometer2 text-xl"></i>
+                        <span>Admin Panel</span>
+                    </Link>
+                )}
+
                 <button className="w-full flex items-center gap-3 text-gray-500 font-medium p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors text-left"
                     onClick={logout}
                 >
