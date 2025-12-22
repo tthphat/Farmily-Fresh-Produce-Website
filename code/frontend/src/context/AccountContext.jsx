@@ -29,7 +29,12 @@ export function AccountProvider({ children }) {
     };
 
     useEffect(() => {
-        if (token) fetchUser();
+        console.log("token", token);
+        if (token) {
+            fetchUser();
+        } else {
+            setLoading(false);
+        }
     }, [token]);
 
 

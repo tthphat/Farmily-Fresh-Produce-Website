@@ -32,7 +32,7 @@ export async function changePasswordApi(data, token) {
 
 // Lấy thông tin người dùng (đầy đủ)
 export async function getUserInfo(token) {
-    const res = await fetch("api/users/user", {
+    const res = await fetch("/api/users/user", {
         headers: {
             "Authorization": "Bearer " + token,
         },
@@ -117,5 +117,35 @@ export async function fetchFavorite(page, limit) {
         throw error;
     }
     console.log("Frontend-auth.js: Fetch favorite successfully", body);
+    return body;
+}
+
+
+// Lấy danh sách đơn hàng
+export async function fetchReceipts(page, limit) {
+    const token = localStorage.getItem("token");
+    const res = await fetch(`/api/users/receipts?page=${page}&limit=${limit}`, {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy danh sách đơn hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        console.log("Frontend-auth.js: Fetch receipts error", error);
+        throw error;
+    }
+    console.log("Frontend-auth.js: Fetch receipts successfully", body);
     return body;
 }

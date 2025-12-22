@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useAccount } from "@/contexts/AccountContext";
+import { useAccount } from "@/context/AccountContext";
 import Receipts from '@/components/account/history/Receipts';
 import SubscriptionReceipts from '@/components/account/history/SubscriptionReceipts';
-import { Loading } from "@/components/Loading";
+import Loading from "@/components/Loading";
 
 const History = () => {
     const { user, loading } = useAccount();

@@ -70,7 +70,7 @@ export async function registerApi(input) {
 // Lấy dữ liệu người dùng từ local strorage thông qua token
 export async function fetchProfileFromToken(token) {
   console.log("Frontend-auth.js: Load local storage token", token);
-  const res = await fetch("api/users/me", {
+  const res = await fetch("/api/users/me", {
     headers: {
       "Authorization": "Bearer " + token,
     },

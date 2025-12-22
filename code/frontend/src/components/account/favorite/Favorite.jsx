@@ -42,6 +42,9 @@ const Favorite = () => {
         fetchFavoriteData();
     }, [page]);
 
+    // Debug logging
+    console.log("Favorite Page State:", { loading, user, favoriteLoading });
+
 
     if (loading || !user || favoriteLoading) {
         return (

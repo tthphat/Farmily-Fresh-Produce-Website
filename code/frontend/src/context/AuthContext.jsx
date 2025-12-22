@@ -35,6 +35,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
     setToken(storedToken);
+    console.log("Frontend-AccountContext.jsx: token", storedToken);
   }, []);
 
 

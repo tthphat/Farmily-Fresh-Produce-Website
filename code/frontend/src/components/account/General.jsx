@@ -1,6 +1,5 @@
 "use client";
 
-import React from 'react';
 import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
 import { useAccount } from '@/context/AccountContext';
