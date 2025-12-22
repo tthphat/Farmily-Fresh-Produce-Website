@@ -94,4 +94,77 @@ export const UserRepository = {
 
   },
 
+  //Get receipt
+  async getMyReceipts(userid, limit, offset) {
+    // COUNT QUERY
+    const { count, error: countError } = await supabase
+      .from("receipt")
+      .select("*", { count: "exact", head: true })
+      .eq("userid", userid);
+
+    if (countError) throw countError;
+
+    // DATA QUERY
+    const { data, error } = await supabase
+      .from("receipt")
+      .select(`
+    receiptid,
+    shipcost,
+    totalmoney,
+    createdat,
+    paymentmethod,
+    usercontact:contactid (
+      phonenumber,
+      address,
+      receiver
+    ),
+    receiptdetail (
+      product:productid (
+        productid,
+        productname,
+        productimage,
+        productdescription,
+        unit,
+        unitamount,
+        priceperunit,
+        purchases,
+        rate,
+        rate_count,
+        rate_sum
+      ),
+      buyamount,
+      productcost
+    )
+  `)
+      .eq("userid", userid)
+      .order("createdat", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+
+    return {
+      data: data.map(f => ({
+        receiptid: f.receiptid,
+        shipcost: f.shipcost,
+        totalmoney: f.totalmoney,
+        createdat: f.createdat,
+        paymentmethod: f.paymentmethod,
+
+        usercontact: f.usercontact,
+
+        receiptdetail: f.receiptdetail.map(rd => ({
+          buyamount: rd.buyamount,
+          productcost: rd.productcost,
+          product: rd.product
+        }))
+      })),
+      pagination: {
+        page: Math.floor(offset / limit) + 1,
+        limit: limit,
+        totalPages: Math.ceil(count / limit),
+        totalItems: count
+      }
+    };
+  },
+
 };
