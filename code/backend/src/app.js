@@ -6,7 +6,7 @@ import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import receiptRoutes from "./routes/receipt.routes.js";
-import newsRoutes from "./routes/news.routes.js";
+// import newsRoutes from "./routes/news.routes.js";
 import subscriptionRoutes from "./routes/subscription.routes.js";
 import productTypeRoutes from "./routes/product-type.routes.js";
 
@@ -23,7 +23,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/receipts", receiptRoutes);
-app.use("/api/news", newsRoutes);
+// app.use("/api/news", newsRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/product-types", productTypeRoutes);
 

@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import UserManagement from './UserManagement';
 import ProductManagement from './ProductManagement';
-import NewsManagement from './NewsManagement';
 
 const AdminPanel = () => {
     const [activeTab, setActiveTab] = useState('user'); // user, product, news
@@ -40,7 +39,11 @@ const AdminPanel = () => {
             <div className="mt-6">
                 {activeTab === 'user' && <UserManagement />}
                 {activeTab === 'product' && <ProductManagement />}
-                {activeTab === 'news' && <NewsManagement />}
+                {activeTab === 'news' && (
+                    <div className="text-gray-400 italic mt-10 text-center border p-10 rounded-lg border-dashed">
+                        Admin News Management is coming soon...
+                    </div>
+                )}
             </div>
         </section>
     );
