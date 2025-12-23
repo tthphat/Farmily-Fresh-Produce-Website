@@ -13,6 +13,7 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { PaginationSection } from "@/components/PaginationSection"
+import formatMoney from "@/lib/formatPrice";
 
 
 const Favorite = () => {
@@ -77,7 +78,7 @@ const Favorite = () => {
                                         <CardTitle className='line-clamp-1 text-xl'>{item.productname}</CardTitle>
                                         <CardDescription className='line-clamp-1 text-sm'>{item.productdescription}</CardDescription>
                                         <div className='flex items-center gap-2'>
-                                            <span className='text-[var(--green)] font-bold'>{item.priceperunit} / {item.unit}</span>
+                                            <span className='text-[var(--green)] font-bold'>{formatMoney(item.priceperunit)} / {item.unit}</span>
                                         </div>
                                         <div className='flex items-center gap-2'>
                                             <i className="bi bi-star-fill text-[var(--yellow)]"></i>
