@@ -39,6 +39,26 @@ export const UserController = {
     }
   },
 
+  // Admin cập nhật status (Active / Lock)
+  async updateUserStatus(req, res, next) {
+    try {
+      const userId = req.params.id;
+      const { status } = req.body;
+
+      if (!['Active', 'Lock'].includes(status)) {
+        return res.status(400).json({ error: "Status phải là 'Active' hoặc 'Lock'" });
+      }
+
+      const updated = await UserService.updateUser(userId, { state: status });
+      res.json({
+        message: `Cập nhật trạng thái thành ${status} thành công`,
+        user: updated,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   // Admin xóa user
   async deleteUser(req, res, next) {
     try {

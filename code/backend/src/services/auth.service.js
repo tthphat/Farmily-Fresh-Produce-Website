@@ -1,8 +1,9 @@
 // auth.service.js
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import { supabase } from "../config/supabase.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
+import { signToken } from "../utils/jwt.js";
+import jwt from "jsonwebtoken";
 
 export const AuthService = {
   // =========================
@@ -81,6 +82,11 @@ export const AuthService = {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
+    // 🔒 Check Status
+    if (user.state === 'Lock') {
+      throw new Error("Tài khoản của bạn đã bị khóa");
+    }
+
     // 🔑 LẤY ĐÚNG FIELD
     const hashedPassword = user.lockedpassword;
 
@@ -122,6 +128,14 @@ export const AuthService = {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
+
+    // // 3️⃣ Tạo JWT (dùng helper, expiresIn = "7d")
+    // const token = signToken({
+    //   userId: user.userid,
+    //   role: user.role,
+    //   email: user.email,
+    // });
+
 
     return {
       token,

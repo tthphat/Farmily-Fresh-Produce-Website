@@ -1,5 +1,5 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import '@/style/product/product-detail/ProductDetail.css'
 import Devider from '@/components/Devider'
 import PageIntro from '@/components/PageIntro'
@@ -7,6 +7,10 @@ import SectionTextDecor from '@/components/SectionTextDecor'
 import NewsSection from '@/components/NewsSection'
 import QuantityStepper from '@/components/QuantityStepper'
 import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Loading from '@/components/Loading'
+import { useAuth } from '@/context/AuthContext'
+import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import RatingSection from './RatingSection'
 
 import { renderStars } from './RenderStars'
@@ -14,55 +18,139 @@ import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
 
 
-// product data (temporary)
-const productImage = '/images/RedApple.jpg'
-const productName = 'Táo đỏ'
-const productDescription = 'A wonderful serenity has taken possession of my entire soul, like these sweet mornings of spring which I enjoy with my whole heart. I am alone, and feel the charm of existence in this spot, which was created for the bliss of souls like mine. Lorem Ipsum chỉ đơn giản là một đoạn văn bản giả, được dùng vào việc trình bày và dàn trang phục vụ cho in ấn. Lorem Ipsum đã được sử dụng như một văn bản chuẩn cho ngành công nghiệp in ấn'
-const price = 50000
-const newPrice = 0
-const unit = 'kg'
-const unitAmount = 1
+// Tạm thời: buying chưa có API riêng
+const DEFAULT_BUYING_COUNT = 0;
 
-const ratingScore = 4.5
-const ratingCount = 110
-const buyingCount = 1100
-
-const customerCount = 1
+const DEFAULT_CUSTOMER_COUNT = 1;
 
 export default function ProductDetail() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+	const [product, setProduct] = useState(null);
+	const [otherProducts, setOtherProducts] = useState([]);
+	const [loadingProduct, setLoadingProduct] = useState(true);
+	const [error, setError] = useState(null);
+	const [ratings, setRatings] = useState([]);
+	const [averageRating, setAverageRating] = useState(0);
+	const [ratingCount, setRatingCount] = useState(0);
+
+	useEffect(() => {
+		if (!loading && !user) {
+			router.replace('/login');
+		}
+	}, [loading, user, router]);
+
+	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
+	useEffect(() => {
+		const id = searchParams.get('id');
+		if (!id) {
+			setError('Không tìm thấy mã sản phẩm');
+			setLoadingProduct(false);
+			return;
+		}
+
+		let isMounted = true;
+
+		async function load() {
+			setLoadingProduct(true);
+			setError(null);
+			try {
+				const data = await fetchProductById(id);
+				if (isMounted) setProduct(data);
+
+				// Lấy thêm một số sản phẩm khác để hiển thị dưới
+				const list = await fetchProducts();
+				if (isMounted) {
+					const others = (list || []).filter(p => p.productid !== data.productid).slice(0, 5);
+					setOtherProducts(others);
+				}
+
+				// Lấy danh sách đánh giá cho sản phẩm
+				const ratingResult = await fetchProductRatings(id);
+				if (isMounted && ratingResult) {
+					setRatings(ratingResult.ratings || []);
+					setAverageRating(ratingResult.averageRating || 0);
+					setRatingCount(ratingResult.ratingCount || 0);
+				}
+			} catch (err) {
+				console.error('Load product detail failed', err);
+				if (isMounted) setError(err.message || 'Không thể tải chi tiết sản phẩm');
+			} finally {
+				if (isMounted) setLoadingProduct(false);
+			}
+		}
+
+		load();
+		return () => {
+			isMounted = false;
+		};
+	}, [searchParams]);
+
+	if (loading) {
+		return <Loading />;
+	}
+
+	// Khi chưa có user (đang redirect) thì không render nội dung chi tiết
+	if (!user) {
+		return null;
+	}
+
+	if (loadingProduct) {
+		return <Loading />;
+	}
+
+	if (error) {
+		return (
+			<div className="PDetail-page">
+				<PageIntro text='Chi tiết sản phẩm' />
+				<div className="PDetail-container">
+					<p className="text-center text-red-500 mt-4">{error}</p>
+				</div>
+			</div>
+		);
+	}
+
+	if (!product) {
+		return null;
+	}
+
   return (
     <div className="PDetail-page">
       <PageIntro text='Chi tiết sản phẩm' />
 
 			<div className="PDetail-container">
 				<section className="PDetail-product-info">
-					<img src={productImage} alt="product" />
+					<div className="product-image">
+						<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
+					</div>
+					
 					<div className="PDetail-text">
 						<div className="product-title">
 							<div className="title">
 								<h5>Sản phẩm:</h5>
-								<p>{productName}</p>
+								<p>{product.productname}</p>
 							</div>
 							<div className="info">
-								{getRightPrice({ price, unitAmount, unit })}
-								<p>Lượt mua: {buyingCount}</p>
+								{getRightPrice({ price: product.priceperunit || 0, unitAmount: product.unitamount || 1, unit: product.unit || 'kg' })}
+								<p>Lượt mua: {DEFAULT_BUYING_COUNT}</p>
 							</div>
 						</div>
 
 						<div className="buying-info">
-							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {customerCount * unitAmount} {unit}</p>
-							<QuantityStepper number={customerCount} />
+							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {DEFAULT_CUSTOMER_COUNT * (product.unitamount || 1)} {product.unit || 'kg'}</p>
+							<QuantityStepper number={DEFAULT_CUSTOMER_COUNT} />
 							<div>
 								<span id='strong' className='mr-[10px]'>Tổng tiền thanh toán:</span>
-								<span className='total-cost'>{customerCount * (newPrice > 0 ? newPrice : price)}đ</span>
+								<span className='total-cost'>{DEFAULT_CUSTOMER_COUNT * (product.priceperunit || 0)}đ</span>
 							</div>
 						</div>
 
 						<div className="rating-info">
 							<p id='strong'>Đánh giá:</p>
 							<div className="stars">
-								{renderStars(ratingScore)}
-								<span className='ml-[10px]'>{ratingScore}</span>
+								{renderStars(averageRating || 0)}
+								<span className='ml-[10px]'>{(averageRating || 0).toFixed(1)}</span>
 							</div>
 							<p className='rating-score'>({ratingCount} lượt đánh giá) 
 								<Link className='comment-anchor' href='#user-rating'>Xem chi tiết</Link>
@@ -83,7 +171,7 @@ export default function ProductDetail() {
 					</button>
 					<SectionTextDecor text='Mô tả sản phẩm'/>
 					<div className='description'>
-						<p>{productDescription}</p>
+						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
 					</div>
 				</div>
 
@@ -91,24 +179,13 @@ export default function ProductDetail() {
 					<SectionTextDecor text='Một số sản phẩm khác'/>
 					<Devider />
 					<div className="list">
-						{repeatProductDisplays({
-							n: 5, 
-							productName, 
-							productImage, 
-							price, 
-							newPrice, 
-							unit, 
-							unitAmount, 
-							ratingScore, 
-							ratingCount, 
-							buyingCount, 
-							customerCount})}
+						{repeatProductDisplays(otherProducts)}
 					</div>
 				</section>
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá'/>
-					<RatingSection />
+					<RatingSection ratings={ratings} />
 				</section>
 
 				<NewsSection />

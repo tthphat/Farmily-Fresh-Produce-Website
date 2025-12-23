@@ -1,3 +1,5 @@
+// routes/user.routes.js
+
 import express from "express";
 import { verifyToken } from "../middlewares/auth.middleware.js";
 import { allowRoles } from "../middlewares/role.middleware.js";
@@ -5,10 +7,9 @@ import { UserController } from "../controllers/user.controller.js";
 
 const router = express.Router();
 
-// Tạm để phương thức test
-router.get("/", verifyToken, allowRoles("Admin"), (req, res) => {
-  res.json({ message: "User Management API active" });
-});
+// Lấy danh sách user (Admin only)
+router.get("/", verifyToken, allowRoles("Admin"), UserController.getAllUsers);
+router.put("/update-status/:id", verifyToken, allowRoles("Admin"), UserController.updateUserStatus);
 
 // console.log("typeof UserController.changePassword:", typeof UserController.changePassword);
 
