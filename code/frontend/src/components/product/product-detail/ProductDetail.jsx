@@ -24,9 +24,9 @@ const DEFAULT_BUYING_COUNT = 0;
 const DEFAULT_CUSTOMER_COUNT = 1;
 
 export default function ProductDetail() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+	const { user, loading } = useAuth();
+	const router = useRouter();
+	const searchParams = useSearchParams();
 	const [product, setProduct] = useState(null);
 	const [otherProducts, setOtherProducts] = useState([]);
 	const [loadingProduct, setLoadingProduct] = useState(true);
@@ -34,6 +34,13 @@ export default function ProductDetail() {
 	const [ratings, setRatings] = useState([]);
 	const [averageRating, setAverageRating] = useState(0);
 	const [ratingCount, setRatingCount] = useState(0);
+	const [buyingQuantity, setBuyingQuantity] = useState(1);
+
+	const handleBuyNow = () => {
+		if (product) {
+			router.push(`/checkout?productId=${product.productid}&quantity=${buyingQuantity}`);
+		}
+	};
 
 	useEffect(() => {
 		if (!loading && !user) {
@@ -115,16 +122,16 @@ export default function ProductDetail() {
 		return null;
 	}
 
-  return (
-    <div className="PDetail-page">
-      <PageIntro text='Chi tiết sản phẩm' />
+	return (
+		<div className="PDetail-page">
+			<PageIntro text='Chi tiết sản phẩm' />
 
 			<div className="PDetail-container">
 				<section className="PDetail-product-info">
 					<div className="product-image">
 						<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
 					</div>
-					
+
 					<div className="PDetail-text">
 						<div className="product-title">
 							<div className="title">
@@ -138,11 +145,15 @@ export default function ProductDetail() {
 						</div>
 
 						<div className="buying-info">
-							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {DEFAULT_CUSTOMER_COUNT * (product.unitamount || 1)} {product.unit || 'kg'}</p>
-							<QuantityStepper number={DEFAULT_CUSTOMER_COUNT} />
+							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {buyingQuantity * (product.unitamount || 1)} {product.unit || 'kg'}</p>
+							<QuantityStepper
+								number={buyingQuantity}
+								onIncrease={() => setBuyingQuantity(q => q + 1)}
+								onDecrease={() => setBuyingQuantity(q => Math.max(1, q - 1))}
+							/>
 							<div>
 								<span id='strong' className='mr-[10px]'>Tổng tiền thanh toán:</span>
-								<span className='total-cost'>{DEFAULT_CUSTOMER_COUNT * (product.priceperunit || 0)}đ</span>
+								<span className='total-cost'>{(buyingQuantity * (product.priceperunit || 0)).toLocaleString('vi-VN')}đ</span>
 							</div>
 						</div>
 
@@ -152,31 +163,31 @@ export default function ProductDetail() {
 								{renderStars(averageRating || 0)}
 								<span className='ml-[10px]'>{(averageRating || 0).toFixed(1)}</span>
 							</div>
-							<p className='rating-score'>({ratingCount} lượt đánh giá) 
+							<p className='rating-score'>({ratingCount} lượt đánh giá)
 								<Link className='comment-anchor' href='#user-rating'>Xem chi tiết</Link>
 							</p>
 						</div>
 
 						<div className="buttons">
-							<button id="greenButtonDecor">Mua ngay</button>
+							<button id="greenButtonDecor" onClick={handleBuyNow}>Mua ngay</button>
 							<button id="greenOutlineButtonDecor"><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
 						</div>
 					</div>
-					
+
 				</section>
 				<div className="PDetail-description">
 					<button className='AI-button'>
 						<i className="bi bi-stars mr-[10px]"></i>
 						Gợi ý món ăn từ AI
 					</button>
-					<SectionTextDecor text='Mô tả sản phẩm'/>
+					<SectionTextDecor text='Mô tả sản phẩm' />
 					<div className='description'>
 						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
 					</div>
 				</div>
 
 				<section className="other-products">
-					<SectionTextDecor text='Một số sản phẩm khác'/>
+					<SectionTextDecor text='Một số sản phẩm khác' />
 					<Devider />
 					<div className="list">
 						{repeatProductDisplays(otherProducts)}
@@ -184,13 +195,13 @@ export default function ProductDetail() {
 				</section>
 
 				<section id='user-rating' className="user-rating">
-					<SectionTextDecor text='Đánh giá'/>
+					<SectionTextDecor text='Đánh giá' />
 					<RatingSection ratings={ratings} />
 				</section>
 
 				<NewsSection />
 			</div>
-				
-    </div>
-  )
+
+		</div>
+	)
 }
