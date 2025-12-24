@@ -11,6 +11,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
+import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
 
 import { renderStars } from './RenderStars'
@@ -35,6 +36,14 @@ export default function ProductDetail() {
 	const [averageRating, setAverageRating] = useState(0);
 	const [ratingCount, setRatingCount] = useState(0);
 	const [buyingQuantity, setBuyingQuantity] = useState(1);
+	const { addToCart } = useCart();
+
+	const handleAddToCart = () => {
+		if (product) {
+			addToCart(product, buyingQuantity);
+			alert('Đã thêm sản phẩm vào giỏ hàng!');
+		}
+	};
 
 	const handleBuyNow = () => {
 		if (product) {
@@ -170,7 +179,7 @@ export default function ProductDetail() {
 
 						<div className="buttons">
 							<button id="greenButtonDecor" onClick={handleBuyNow}>Mua ngay</button>
-							<button id="greenOutlineButtonDecor"><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
+							<button id="greenOutlineButtonDecor" onClick={handleAddToCart}><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
 						</div>
 					</div>
 

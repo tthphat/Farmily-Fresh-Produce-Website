@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import React, { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import '@/style/checkout/Checkout.css'
@@ -7,15 +7,16 @@ import { fetchProductById } from '@/services/product'
 import { getUserInfo } from '@/services/user'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
+import { useCart } from '@/context/CartContext'
 
 export default function CheckoutPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const { user, loading: authLoading, token } = useAuth();
+    const { getSelectedItems, removeSelected } = useCart();
 
-    const [product, setProduct] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [quantity, setQuantity] = useState(1);
+    const [checkoutItems, setCheckoutItems] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     // Shipping info state
     const [isEditing, setIsEditing] = useState(false);
@@ -27,11 +28,11 @@ export default function CheckoutPage() {
     });
     const [paymentMethod, setPaymentMethod] = useState('cod');
 
+    // Fetch User Info
     useEffect(() => {
         if (!authLoading && !user) {
             router.replace('/login');
         } else if (user && token) {
-            // Fetch full user info like Account Management page
             getUserInfo(token).then(userInfo => {
                 setFormData(prev => ({
                     ...prev,
@@ -41,7 +42,6 @@ export default function CheckoutPage() {
                 }));
             }).catch(err => {
                 console.error("Failed to fetch user info for checkout", err);
-                // Fallback to basic user info if API fails
                 setFormData(prev => ({
                     ...prev,
                     fullName: user.fullname || user.name || '',
@@ -52,19 +52,35 @@ export default function CheckoutPage() {
         }
     }, [authLoading, user, token, router]);
 
+    // Load Items (from Params or Cart)
     useEffect(() => {
         const productId = searchParams.get('productId');
-        const qty = parseInt(searchParams.get('quantity') || '1');
-        setQuantity(qty);
+        const quantity = parseInt(searchParams.get('quantity') || '1');
 
         if (productId) {
+            // Single Item Checkout (Buy Now)
             setLoading(true);
             fetchProductById(productId)
                 .then(data => {
-                    setProduct(data);
+                    if (data) {
+                        setCheckoutItems([{
+                            product: data,
+                            quantity: quantity
+                        }]);
+                    }
                 })
                 .catch(err => console.error(err))
                 .finally(() => setLoading(false));
+        } else {
+            // Cart Checkout
+            const items = getSelectedItems();
+            if (items.length > 0) {
+                setCheckoutItems(items);
+                setLoading(false);
+            } else {
+                // If accessed directly without items
+                setLoading(false);
+            }
         }
     }, [searchParams]);
 
@@ -79,16 +95,27 @@ export default function CheckoutPage() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // TODO: Call API to create order
+
+        // TODO: Call API to create order using checkoutItems and formData
+
+        // After success order
+        const isCartCheckout = !searchParams.get('productId');
+        if (isCartCheckout) {
+            removeSelected(); // Clear bought items from cart
+        }
+
         alert('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
         router.push('/');
     }
 
     if (authLoading || loading) return <Loading />;
 
-    const unitPrice = product ? (product.priceperunit || 0) : 0;
+    // Calculate totals
     const shippingFee = 30000;
-    const totalProductPrice = unitPrice * quantity;
+    const totalProductPrice = checkoutItems.reduce((acc, item) => {
+        const price = item.product.priceperunit || 0;
+        return acc + (price * item.quantity);
+    }, 0);
     const finalTotal = totalProductPrice + shippingFee;
 
     return (
@@ -196,20 +223,28 @@ export default function CheckoutPage() {
                     <div className="Checkout-section">
                         <h3 className="Checkout-title">Đơn hàng của bạn</h3>
 
-                        {product ? (
-                            <div className="Checkout-product-item">
-                                <img src={product.productimage || '/images/RedApple.jpg'} alt={product.productname} className="Checkout-product-img" />
-                                <div className="Checkout-product-info">
-                                    <h4>{product.productname}</h4>
-                                    <p>Số lượng: {quantity * (product.unitamount || 1)} {product.unit || 'kg'}</p>
-                                    <p>{unitPrice.toLocaleString('vi-VN')}đ / {product.unitamount || 1} {product.unit || 'kg'}</p>
-                                </div>
+                        {checkoutItems.length > 0 ? (
+                            <div className="Checkout-items-list">
+                                {checkoutItems.map((item, index) => (
+                                    <div key={index} className="Checkout-product-item">
+                                        <img
+                                            src={item.product.productimage || '/images/RedApple.jpg'}
+                                            alt={item.product.productname}
+                                            className="Checkout-product-img"
+                                        />
+                                        <div className="Checkout-product-info">
+                                            <h4>{item.product.productname}</h4>
+                                            <p>Số lượng: {item.quantity * (item.product.unitamount || 1)} {item.product.unit || 'kg'}</p>
+                                            <p>{(item.product.priceperunit || 0).toLocaleString('vi-VN')}đ / {item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : (
                             <p className="text-gray-500 italic">Chưa có sản phẩm nào được chọn.</p>
                         )}
 
-                        <div className="Checkout-summary-row">
+                        <div className="Checkout-summary-row mt-4 pt-4 border-t">
                             <span>Tạm tính</span>
                             <span>{totalProductPrice.toLocaleString('vi-VN')}đ</span>
                         </div>
@@ -223,7 +258,7 @@ export default function CheckoutPage() {
                             <span>{finalTotal.toLocaleString('vi-VN')}đ</span>
                         </div>
 
-                        <button className="Checkout-btn" type="submit" disabled={!product}>
+                        <button className="Checkout-btn" type="submit" disabled={checkoutItems.length === 0}>
                             Đặt hàng
                         </button>
                     </div>
