@@ -69,7 +69,8 @@ export async function registerApi(input) {
 
 // Lấy dữ liệu người dùng từ local strorage thông qua token
 export async function fetchProfileFromToken(token) {
-  const res = await fetch("api/users/me", {
+  console.log("Frontend-auth.js: Load local storage token", token);
+  const res = await fetch("/api/users/me", {
     headers: {
       "Authorization": "Bearer " + token,
     },
@@ -89,70 +90,10 @@ export async function fetchProfileFromToken(token) {
     error.code = res.status;
     error.details = body;
     console.log("Frontend-auth.js: Load local storage error", error);
+    console.log("Frontend-auth.js: Load local storage body", body);
     throw error;
   }
   console.log("Frontend-auth.js: Load local storage successfully", body);
-  return body;
-}
-
-// Đổi mật khẩu
-export async function changePasswordApi(data, token) {
-  const res = await fetch("/api/users/change-password", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
-    },
-    body: JSON.stringify(data),
-  });
-
-  let body = {};
-  try {
-    body = await res.json();
-  } catch {
-    body = {};
-  }
-
-  if (!res.ok) {
-    const msg = body?.message || body?.error || "Có lỗi xảy ra khi đổi mật khẩu";
-    const error = new Error(msg);
-    error.code = res.status;
-    error.details = body;
-    console.log("Frontend-auth.js: Change password error", error);
-    throw error;
-  }
-  console.log("Frontend-auth.js: Change password successfully", body);
-  return body;
-}
-
-
-
-// Lấy thông tin người dùng (đầy đủ)
-export async function getUserInfo(token) {
-  console.log("Frontend-auth.js-getUserInfo: ", token);
-  const res = await fetch("api/users/user", {
-    headers: {
-      "Authorization": "Bearer " + token,
-    },
-  });
-
-  let body = {};
-
-  try {
-    body = await res.json();
-  } catch {
-    body = {};
-  }
-
-  if (!res.ok) {
-    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
-    const error = new Error(msg);
-    error.code = res.status;
-    error.details = body;
-    console.log("Frontend-auth.js: Get user info error", error);
-    throw error;
-  }
-  console.log("Frontend-auth.js: Get user info successfully", body);
   return body;
 }
 

@@ -15,8 +15,8 @@ export const UserController = {
   // Lấy 1 user theo ID
   async getUserById(req, res, next) {
     try {
-      const userId = req.params.id;
-      const user = await UserService.getUserById(userId);
+      const userid = req.params.id;
+      const user = await UserService.getUserById(userid);
       res.json(user);
     } catch (err) {
       next(err);
@@ -26,10 +26,10 @@ export const UserController = {
   // Admin cập nhật trạng thái hoặc role user
   async updateUser(req, res, next) {
     try {
-      const userId = req.params.id;
+      const userid = req.params.id;
       const body = req.body;
 
-      const updated = await UserService.updateUser(userId, body);
+      const updated = await UserService.updateUser(userid, body);
       res.json({
         message: "Cập nhật người dùng thành công",
         user: updated,
@@ -62,9 +62,9 @@ export const UserController = {
   // Admin xóa user
   async deleteUser(req, res, next) {
     try {
-      const userId = req.params.id;
+      const userid = req.params.id;
 
-      const result = await UserService.deleteUser(userId);
+      const result = await UserService.deleteUser(userid);
       res.json({
         message: "Xóa user thành công",
         result,
@@ -87,10 +87,10 @@ export const UserController = {
   // User cập nhật profile của chính họ
   async updateMe(req, res, next) {
     try {
-      const userId = req.user.id; // hoặc userid tùy JWT payload
+      const userid = req.user.userid; // hoặc userid tùy JWT payload
       const body = req.body;
 
-      const updated = await UserService.updateUser(userId, body);
+      const updated = await UserService.updateUser(userid, body);
       res.json({
         message: "Cập nhật profile thành công",
         user: updated,
@@ -103,10 +103,10 @@ export const UserController = {
   // User thay đổi mật khẩu của chính họ
   async changePassword(req, res, next) {
     try {
-      const userId = req.user.userId;
+      const userid = req.user.userid;
       const body = req.body;
 
-      const updated = await UserService.changePassword(userId, body.oldPassword, body.newPassword);
+      const updated = await UserService.changePassword(userid, body.oldPassword, body.newPassword);
       res.json({
         message: "Thay đổi mật khẩu thành công",
         user: updated,
@@ -120,8 +120,8 @@ export const UserController = {
   //Get Profile
   async getUserBasicInfo(req, res, next) {
     try {
-      const userId = req.user.id;
-      const user = await UserService.getUserBasicInfo(userId);
+      const userid = req.user.userid;
+      const user = await UserService.getUserBasicInfo(userid);
       res.json(user);
     } catch (err) {
       console.log("Error in getProfile:", err);
@@ -132,11 +132,50 @@ export const UserController = {
   //Get Full Profile
   async getUserFullInfo(req, res, next) {
     try {
-      const userId = req.user.userId;
-      const user = await UserService.getUserById(userId);
+      const userid = req.user.userid;
+      const user = await UserService.getUserById(userid);
       res.json(user);
     } catch (err) {
       console.log("Error in getProfile:", err);
+      next(err);
+    }
+  },
+
+  //Update Profile
+  async updateProfile(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const body = req.body;
+
+      const updated = await UserService.updateUser(userid, body);
+      res.json({
+        message: "Cập nhật profile thành công",
+        user: updated,
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in updateProfile:", err);
+      next(err);
+    }
+  },
+
+  //Get Favorite
+  async getFavorites(req, res, next) {
+    try {
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 10;
+      const offset = (page - 1) * limit;
+
+      const { data, pagination } = await UserService.getFavorites(
+        req.user.userid,
+        limit,
+        offset
+      );
+
+      res.json({
+        data,
+        pagination,
+      });
+    } catch (err) {
       next(err);
     }
   },

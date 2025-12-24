@@ -174,5 +174,11 @@
     transform: scale(1.1);
 }
 
+.header .header-bottom .navbar .navigation .list .nav-link.activeHeader {
+    color: var(--green);
+    font-weight: bold;
+    border-bottom: 2px solid gray;
+}
+
 
 /* End Header-bottom */

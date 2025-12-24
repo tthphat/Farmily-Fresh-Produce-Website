@@ -3,47 +3,52 @@ import { UserRepository } from "../repositories/user.repository.js";
 import bcrypt from "bcrypt";
 
 export const UserService = {
+
+  //Get all users
   async getAllUsers() {
     return await UserRepository.getAllUsers();
   },
 
+  //Get user by id
   async getUserById(id) {
     const user = await UserRepository.getUserById(id);
     if (!user) throw new Error("User không tồn tại");
     return user;
   },
 
+  //Get user basic info
   async getUserBasicInfo(token) {
     const user = await UserRepository.getUserBasicInfo(token);
     if (!user) throw new Error("User không tồn tại");
     return user;
   },
 
-  async updateUser(id, data) {
-    return await UserRepository.updateUser(id, data);
+  //Update user
+  async updateUser(userid, data) {
+    return await UserRepository.updateUser(userid, data);
   },
 
-  async changePassword(userId, oldPassword, newPassword) {
-    const user = await UserRepository.findById(userId);
-    console.log("Backend-user.service Error in changePassword: user: ", user);
+  //Change password
+  async changePassword(userid, oldPassword, newPassword) {
+    const user = await UserRepository.findById(userid);
 
     if (!user) throw new Error("User not found");
-    console.log("Backend-user.service Error in changePassword: old pass ", oldPassword);
-    console.log("Backend-user.service Error in changePassword: user.lockedpassword ", user.lockedpassword);
-    console.log("Backend-user.service Error in changePassword: typeof old pass ", typeof oldPassword);
-    console.log("Backend-user.service Error in changePassword: typeof user.lockedpassword ", typeof user.lockedpassword);
 
     const match = await bcrypt.compare(oldPassword, user.lockedpassword);
-    console.log("Backend-user.service Error in changePassword: match: ", match);
     if (!match) throw new Error("Mật khẩu cũ không đúng");
 
     const hashed = await bcrypt.hash(newPassword, 10);
 
-    await UserRepository.updateUser(userId, { lockedpassword: hashed });
+    await UserRepository.updateUser(userid, { lockedpassword: hashed });
   },
 
+  //Delete user
+  async deleteUser(userid) {
+    return await UserRepository.deleteUser(userid);
+  },
 
-  async deleteUser(id) {
-    return await UserRepository.deleteUser(id);
+  //Get favorite
+  async getFavorites(userid, limit, offset) {
+    return await UserRepository.getFavorites(userid, limit, offset);
   }
 };

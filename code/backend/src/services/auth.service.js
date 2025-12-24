@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { supabase } from "../config/supabase.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
 import { signToken } from "../utils/jwt.js";
+import jwt from "jsonwebtoken";
 
 export const AuthService = {
   // =========================
@@ -72,7 +73,7 @@ export const AuthService = {
       console.log("LOGIN ATTEMPT:", {
         email: email,
         userFound: !!user,
-        userId: user?.userid,
+        userid: user?.userid,
         hasError: !!error
       });
     }
@@ -117,12 +118,24 @@ export const AuthService = {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
-    // 3️⃣ Tạo JWT (dùng helper, expiresIn = "7d")
-    const token = signToken({
-      userId: user.userid,
-      role: user.role,
-      email: user.email,
-    });
+    // 3️⃣ Tạo JWT
+    const token = jwt.sign(
+      {
+        userid: user.userid,
+        role: user.role,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+
+    // // 3️⃣ Tạo JWT (dùng helper, expiresIn = "7d")
+    // const token = signToken({
+    //   userId: user.userid,
+    //   role: user.role,
+    //   email: user.email,
+    // });
+
 
     return {
       token,

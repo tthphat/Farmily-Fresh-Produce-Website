@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-import { getUserInfo } from "@/services/auth";
+import { getUserInfo } from "@/services/user";
 import { useAuth } from "./AuthContext";
 
 const AccountContext = createContext(null);
@@ -18,21 +18,28 @@ export function AccountProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        if (!token) {
-            setUser(null);
+    const fetchUser = async () => {
+        setLoading(true);
+        try {
+            const user = await getUserInfo(token);
+            setUser(user);
+        } finally {
             setLoading(false);
-            return;
         }
+    };
 
-        getUserInfo(token)
-            .then(setUser)
-            .catch((error) => console.error("Frontend-AccountContext.jsx: getUserInfo failed", error))
-            .finally(() => setLoading(false));
+    useEffect(() => {
+        console.log("token", token);
+        if (token) {
+            fetchUser();
+        } else {
+            setLoading(false);
+        }
     }, [token]);
 
+
     return (
-        <AccountContext.Provider value={{ user, loading }}>
+        <AccountContext.Provider value={{ user, loading, refetchUser: fetchUser }}>
             {children}
         </AccountContext.Provider>
     );

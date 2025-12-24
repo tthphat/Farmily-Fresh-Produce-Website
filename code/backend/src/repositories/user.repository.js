@@ -2,40 +2,239 @@
 import { supabase } from "../config/supabase.js";
 
 export const UserRepository = {
+  //Get all users
   async getAllUsers() {
     const { data, error } = await supabase.from("user").select("*");
     if (error) throw new Error(error.message);
     return data;
   },
 
-  async getUserById(id) {
-    const { data, error } = await supabase.from("user").select("userid, username, fullname, email, phonenumber, address, state, role, createdate, gender, date_of_birth").eq("userid", id).single();
+  //Get user by id
+  async getUserById(userid) {
+    const { data, error } = await supabase.from("user").select("userid, username, fullname, email, phonenumber, address, state, role, createdate, gender, date_of_birth").eq("userid", userid).single();
     if (error) return null;
     return data;
   },
 
-  async getUserBasicInfo(token) {
-    const { data, error } = await supabase.from("user").select("userid, username, email, role").eq("userid", id).single();
+  //Get user basic info
+  async getUserBasicInfo(userid) {
+    const { data, error } = await supabase.from("user").select("userid, username, email, role").eq("userid", userid).single();
     if (error) return null;
     return data;
   },
 
-  async updateUser(id, body) {
-    const { data, error } = await supabase.from("user").update(body).eq("userid", id).select().single();
+  //Update user
+  async updateUser(userid, body) {
+    const { data, error } = await supabase.from("user").update(body).eq("userid", userid).select().single();
     if (error) throw new Error(error.message);
     return data;
   },
 
-  async deleteUser(id) {
-    const { error } = await supabase.from("user").delete().eq("userid", id);
+  //Delete user
+  async deleteUser(userid) {
+    const { error } = await supabase.from("user").delete().eq("userid", userid);
     if (error) throw new Error(error.message);
     return { success: true };
   },
 
-  async findById(id) {
-    const { data, error } = await supabase.from("user").select("*").eq("userid", id).single();
+  //Find user by id
+  async findById(userid) {
+    const { data, error } = await supabase.from("user").select("*").eq("userid", userid).single();
     if (error) throw new Error(error.message);
     return data;
   },
+
+  //Get favorite
+  async getFavorites(userid, limit, offset) {
+    // COUNT QUERY
+    const { count, error: countError } = await supabase
+      .from("userfavorite")
+      .select("*", { count: "exact", head: true })
+      .eq("userid", userid);
+
+    if (countError) throw countError;
+
+    // DATA QUERY
+    const { data, error } = await supabase
+      .from("userfavorite")
+      .select(`
+    adddate,
+    product:productid (
+      productid,
+      productname,
+      productimage,
+      productdescription,
+      unit,
+      unitamount,
+      priceperunit,
+      purchases,
+      rate,
+      rate_count,
+      rate_sum
+    )
+  `)
+      .eq("userid", userid)
+      .order("adddate", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+
+    console.log("FINAL COUNT:", count);
+    console.log("totalPages:", Math.ceil(count / limit));
+
+    return {
+      data: data.map(f => f.product),
+      pagination: {
+        page: Math.floor(offset / limit) + 1,
+        limit,
+        totalPages: Math.ceil(count / limit),
+        totalItems: count
+      }
+    };
+
+  },
+
+  //Get receipt
+  async getMyReceipts(userid, limit, offset) {
+    // COUNT QUERY
+    const { count, error: countError } = await supabase
+      .from("receipt")
+      .select("*", { count: "exact", head: true })
+      .eq("userid", userid);
+
+    if (countError) throw countError;
+
+    // DATA QUERY
+    const { data, error } = await supabase
+      .from("receipt")
+      .select(`
+    receiptid,
+    shipcost,
+    totalmoney,
+    createdat,
+    paymentmethod,
+    usercontact:contactid (
+      phonenumber,
+      address,
+      receiver
+    ),
+    receiptdetail (
+      product:productid (
+        productid,
+        productname,
+        productimage,
+        productdescription,
+        unit,
+        unitamount,
+        priceperunit,
+        purchases,
+        rate,
+        rate_count,
+        rate_sum
+      ),
+      buyamount,
+      productcost
+    )
+  `)
+      .eq("userid", userid)
+      .order("createdat", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+
+    return {
+      data: data.map(f => ({
+        receiptid: f.receiptid,
+        shipcost: f.shipcost,
+        totalmoney: f.totalmoney,
+        createdat: f.createdat,
+        paymentmethod: f.paymentmethod,
+
+        usercontact: f.usercontact,
+
+        receiptdetail: f.receiptdetail.map(rd => ({
+          buyamount: rd.buyamount,
+          productcost: rd.productcost,
+          product: rd.product
+        }))
+      })),
+      pagination: {
+        page: Math.floor(offset / limit) + 1,
+        limit: limit,
+        totalPages: Math.ceil(count / limit),
+        totalItems: count
+      }
+    };
+  },
+
+  //Get subscription
+  async getMySubscriptions(userid, limit, offset) {
+    // COUNT QUERY
+    const { count, error: countError } = await supabase
+      .from("subscription")
+      .select("*", { count: "exact", head: true })
+      .eq("userid", userid);
+
+    if (countError) throw countError;
+
+    // DATA QUERY
+    const { data, error } = await supabase
+      .from("subscription")
+      .select(`
+      subscriptionid,
+      totalmoney,
+      usernote,
+      package (
+        packageid,
+        packagename,
+        numberofdays,
+        maximumdays,
+        price
+      ),
+      subscriptiondetail (
+        product:productid (
+          productid,
+          productname,
+          productimage,
+          productdescription,
+          unit,
+          unitamount,
+          priceperunit,
+          purchases,
+          rate,
+          rate_count,
+          rate_sum
+        ),
+        buyamount,
+        productcost
+      )
+    `)
+      .eq("userid", userid)
+      // .order("createdat", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+
+    return {
+      data: data.map(f => ({
+        subscriptionid: f.subscriptionid,
+        totalmoney: f.totalmoney,
+        usernote: f.usernote,
+        createdat: f.createdat,
+        paymentmethod: f.paymentmethod,
+
+        package: f.package, // trả nguyên object
+
+        subscriptiondetail: f.subscriptiondetail
+      })),
+      pagination: {
+        page: Math.floor(offset / limit) + 1,
+        limit: limit,
+        totalPages: Math.ceil(count / limit),
+        totalItems: count
+      }
+    };
+  }
+
 
 };

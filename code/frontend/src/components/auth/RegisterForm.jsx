@@ -17,7 +17,7 @@ export default function RegisterForm() {
     } = useForm({
         resolver: zodResolver(RegisterSchema),
         defaultValues: {
-            gender: "male",
+            gender: "Nam",
         },
     });
 
@@ -136,7 +136,7 @@ export default function RegisterForm() {
                         {/* Date of birth */}
                         <div className={styles.inputGroup}>
                             <div className={styles.iconInput}>
-                                <img src="/icons/birthday.svg" />
+                                <img src="/icons/calendar.svg" />
                                 <input
                                     className="text-[15px] placeholder-gray-500 placeholder-opacity-60"
                                     placeholder="Ngày sinh"
@@ -189,7 +189,7 @@ export default function RegisterForm() {
                                     <input
 
                                         type="radio"
-                                        value="male"
+                                        value="Nam"
                                         {...register("gender")}
                                     />
                                     Nam
@@ -199,7 +199,7 @@ export default function RegisterForm() {
                                     <input
 
                                         type="radio"
-                                        value="female"
+                                        value="Nữ"
                                         {...register("gender")}
                                     />
                                     Nữ
@@ -208,7 +208,7 @@ export default function RegisterForm() {
                                 <label className="flex items-center gap-2 text-[15px]" >
                                     <input
                                         type="radio"
-                                        value="other"
+                                        value="Khác"
                                         {...register("gender")}
                                     />
                                     Khác

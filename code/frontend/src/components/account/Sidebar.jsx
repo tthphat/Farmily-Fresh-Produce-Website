@@ -1,12 +1,17 @@
+"use client";
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from "next/navigation";
 import { useAuth } from '@/context/AuthContext';
 import { useAccount } from '@/context/AccountContext';
 
 const Sidebar = () => {
     const { logout } = useAuth();
     const { user, loading } = useAccount();
+
+    const pathname = usePathname();
+    const isActive = (path) => pathname === path;
 
     if (loading) {
         return (
@@ -37,21 +42,54 @@ const Sidebar = () => {
             </div>
 
             <nav className="w-full space-y-2">
-                <Link href="/account" className="flex items-center gap-3 text-[var(--green)] font-bold p-3 rounded-lg cursor-pointer hover:bg-white/50 transition-colors">
+                {/* Quản lý tài khoản */}
+                <Link
+                    href="/account"
+                    className={`flex items-center gap-3 p-3 rounded-lg transition-colors
+                    ${isActive("/account")
+                            ? "bg-white/70 text-[var(--green)] font-bold"
+                            : "text-gray-500 hover:text-[var(--green)] hover:bg-white/50"
+                        }`}
+                >
                     <i className="bi bi-gear-fill text-xl"></i>
                     <span>Quản lý tài khoản</span>
                 </Link>
-                <Link href="/account/favorite" className="flex items-center gap-3 text-gray-500 font-medium p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors">
+
+                {/* Yêu thích */}
+                <Link
+                    href="/account/favorite"
+                    className={`flex items-center gap-3 p-3 rounded-lg transition-colors
+                    ${isActive("/account/favorite")
+                            ? "bg-white/70 text-[var(--green)] font-bold"
+                            : "text-gray-500 hover:text-[var(--green)] hover:bg-white/50"
+                        }`}
+                >
                     <i className="bi bi-heart text-xl"></i>
                     <span>Danh sách yêu thích</span>
                 </Link>
-                <Link href="/account/history" className="flex items-center gap-3 text-gray-500 font-medium p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors">
+
+                {/* Lịch sử */}
+                <Link
+                    href="/account/history"
+                    className={`flex items-center gap-3 p-3 rounded-lg transition-colors
+                    ${isActive("/account/history")
+                            ? "bg-white/70 text-[var(--green)] font-bold"
+                            : "text-gray-500 hover:text-[var(--green)] hover:bg-white/50"
+                        }`}
+                >
                     <i className="bi bi-cart3 text-xl"></i>
                     <span>Lịch sử thanh toán</span>
                 </Link>
 
                 {user?.role === 'Admin' && (
-                    <Link href="/account/admin" className="flex items-center gap-3 text-gray-500 font-medium p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors">
+                    <Link
+                        href="/account/admin"
+                        className={`flex items-center gap-3 p-3 rounded-lg transition-colors
+                    ${isActive("/account/admin")
+                                ? "bg-white/70 text-[var(--green)] font-bold"
+                                : "text-gray-500 hover:text-[var(--green)] hover:bg-white/50"
+                            }`}
+                    >
                         <i className="bi bi-speedometer2 text-xl"></i>
                         <span>Admin Panel</span>
                     </Link>

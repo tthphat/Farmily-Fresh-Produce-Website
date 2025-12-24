@@ -1,16 +1,18 @@
 "use client";
 
-import React from 'react';
 import Copyright from '@/components/Copyright';
 import { ChangePassword } from '@/components/account/ChangePassword';
 import { useAccount } from '@/context/AccountContext';
 import Loading from '@/components/Loading';
 import formatDateTime from '@/lib/formatDateTime';
+import EditableField from './EditableField';
+import { FullnameField, PhonenumberField, AddressField, DateOfBirthField, GenderField } from '@/lib/field.schema';
+import { updateProfile } from '@/services/user';
 
 const General = () => {
-    const { user, loading } = useAccount();
+    const { user, loading, refetchUser } = useAccount();
 
-    if (loading) {
+    if (loading || !user) {
         return (
             <div className="flex items-center justify-center h-full w-full">
                 <Loading />
@@ -50,7 +52,6 @@ const General = () => {
                                     disabled={true}
                                     className="w-full border border-gray-300 rounded-md px-4 py-3 text-gray-600 outline-none focus:border-[var(--green)] mb-1"
                                 />
-                                {/* TODO: chưa có chức năng */}
                                 <div className="text-right mt-1">
                                     <ChangePassword />
                                 </div>
@@ -72,41 +73,77 @@ const General = () => {
 
                             <div className="space-y-6 flex-1">
                                 {/* Field */}
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Họ và tên</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.fullname || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Giới tính</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.gender || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày sinh</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{new Date(user?.date_of_birth).toLocaleDateString("vi-VN") || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Số điện thoại</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.phonenumber || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div className="group">
-                                    <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Địa chỉ</label>
-                                    <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                                        <span className="flex-1 text-black font-semibold">{user?.address || "Chưa cập nhật"}</span>
-                                        <button className="text-gray-400 hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    </div>
-                                </div>
+                                {/* Full name */}
+                                <EditableField
+                                    label="Họ và tên"
+                                    value={user?.fullname}
+                                    onSave={async (value) => {
+                                        await updateProfile({ fullname: value });
+                                    }}
+                                    refetch={refetchUser}
+                                    schema={FullnameField}
+                                />
+                                {/* Gender */}
+                                <EditableField
+                                    label="Giới tính"
+                                    value={user?.gender}
+                                    type="select"
+                                    schema={GenderField}
+                                    onSave={async (value) => {
+                                        await updateProfile({ gender: value });
+                                    }}
+                                    refetch={refetchUser}
+                                    renderInput={(value, setValue) => (
+                                        <select value={value} onChange={e => setValue(e.target.value)}>
+                                            <option value="">-- Chọn giới tính --</option>
+                                            <option value="Nam">Nam</option>
+                                            <option value="Nữ">Nữ</option>
+                                            <option value="Khác">Khác</option>
+                                        </select>
+                                    )}
+                                />
+                                {/* Date of birth */}
+                                <EditableField
+                                    label="Ngày sinh"
+                                    value={new Date(user?.date_of_birth).toLocaleDateString("vi-VN")}
+                                    type="date"
+                                    onSave={async (value) => {
+                                        await updateProfile({ date_of_birth: value });
+                                    }}
+                                    refetch={refetchUser}
+                                    schema={DateOfBirthField}
+                                />
+                                {/* Phone number */}
+                                <EditableField
+                                    label="Số điện thoại"
+                                    value={user?.phonenumber}
+                                    onSave={async (value) => {
+                                        await updateProfile({ phonenumber: value });
+                                    }}
+                                    refetch={refetchUser}
+                                    schema={PhonenumberField}
+                                />
+                                {/* Address */}
+                                <EditableField
+                                    label="Địa chỉ"
+                                    value={user?.address}
+                                    placeholder="Số nhà, tên đường, quận/huyện, tỉnh/thành phố"
+                                    onSave={async (value) => {
+                                        await updateProfile({ address: value });
+                                    }}
+                                    refetch={refetchUser}
+                                    schema={AddressField}
+                                    renderInput={(value, setValue) => (
+                                        <textarea
+                                            value={value}
+                                            onChange={(e) => setValue(e.target.value)}
+                                            rows={3}
+                                            className="w-full bg-transparent outline-none font-semibold resize-none"
+                                            autoFocus
+                                        />
+                                    )}
+                                />
+                                {/* Create date */}
                                 <div className="group">
                                     <label className="block text-xs font-bold text-gray-500 mb-1 ml-1">Ngày tạo</label>
                                     <div className="flex items-center bg-gray-100 rounded-lg px-4 py-3">
