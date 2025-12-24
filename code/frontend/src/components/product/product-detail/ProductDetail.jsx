@@ -184,6 +184,7 @@ export default function ProductDetail() {
 					</div>
 
 				</section>
+
 				<div className="PDetail-description">
 					<button className='AI-button'>
 						<i className="bi bi-stars mr-[10px]"></i>

@@ -8,6 +8,7 @@ import { upload } from "../middlewares/upload.middleware.js";
 const router = express.Router();
 
 router.get("/", NewsController.getAll);
+router.get("/latest3"	, NewsController.get3News);
 router.get("/:id", NewsController.getById);
 
 router.post("/", verifyToken, allowRoles("Admin"), NewsController.create);
