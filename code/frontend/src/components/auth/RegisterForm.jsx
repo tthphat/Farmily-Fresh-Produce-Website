@@ -17,7 +17,7 @@ export default function RegisterForm() {
     } = useForm({
         resolver: zodResolver(RegisterSchema),
         defaultValues: {
-            gender: "male",
+            gender: "Nam",
         },
     });
 
@@ -189,7 +189,7 @@ export default function RegisterForm() {
                                     <input
 
                                         type="radio"
-                                        value="male"
+                                        value="Nam"
                                         {...register("gender")}
                                     />
                                     Nam
@@ -199,7 +199,7 @@ export default function RegisterForm() {
                                     <input
 
                                         type="radio"
-                                        value="female"
+                                        value="Nữ"
                                         {...register("gender")}
                                     />
                                     Nữ
@@ -208,7 +208,7 @@ export default function RegisterForm() {
                                 <label className="flex items-center gap-2 text-[15px]" >
                                     <input
                                         type="radio"
-                                        value="other"
+                                        value="Khác"
                                         {...register("gender")}
                                     />
                                     Khác
