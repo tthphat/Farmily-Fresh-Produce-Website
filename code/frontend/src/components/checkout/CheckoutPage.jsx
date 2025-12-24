@@ -4,18 +4,21 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import '@/style/checkout/Checkout.css'
 import PageIntro from '@/components/PageIntro'
 import { fetchProductById } from '@/services/product'
+import { getUserInfo } from '@/services/user'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
 
 export default function CheckoutPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const { user, loading: authLoading } = useAuth();
+    const { user, loading: authLoading, token } = useAuth();
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(false);
     const [quantity, setQuantity] = useState(1);
 
+    // Shipping info state
+    const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState({
         fullName: '',
         phone: '',
@@ -27,8 +30,27 @@ export default function CheckoutPage() {
     useEffect(() => {
         if (!authLoading && !user) {
             router.replace('/login');
+        } else if (user && token) {
+            // Fetch full user info like Account Management page
+            getUserInfo(token).then(userInfo => {
+                setFormData(prev => ({
+                    ...prev,
+                    fullName: userInfo.fullname || user.name || '',
+                    phone: userInfo.phonenumber || user.phone || '',
+                    address: userInfo.address || ''
+                }));
+            }).catch(err => {
+                console.error("Failed to fetch user info for checkout", err);
+                // Fallback to basic user info if API fails
+                setFormData(prev => ({
+                    ...prev,
+                    fullName: user.fullname || user.name || '',
+                    phone: user.phone || user.phonenumber || '',
+                    address: user.address || ''
+                }));
+            });
         }
-    }, [authLoading, user, router]);
+    }, [authLoading, user, token, router]);
 
     useEffect(() => {
         const productId = searchParams.get('productId');
@@ -49,6 +71,10 @@ export default function CheckoutPage() {
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+    }
+
+    const toggleEdit = () => {
+        setIsEditing(!isEditing);
     }
 
     const handleSubmit = (e) => {
@@ -72,54 +98,71 @@ export default function CheckoutPage() {
             <form className="Checkout-container" onSubmit={handleSubmit}>
                 <div className="Checkout-left">
                     <div className="Checkout-section">
-                        <h3 className="Checkout-title">Thông tin giao hàng</h3>
-                        <div className="Checkout-form-group">
-                            <label>Họ và tên</label>
-                            <input
-                                type="text"
-                                className="Checkout-input"
-                                name="fullName"
-                                placeholder="Nhập họ tên của bạn"
-                                required
-                                value={formData.fullName}
-                                onChange={handleInputChange}
-                            />
+                        <div className="flex justify-between items-center mb-4 border-b pb-2">
+                            <h3 className="Checkout-title !mb-0 !border-none">Thông tin giao hàng</h3>
+                            <button type="button" className="text-green-600 font-medium text-sm hover:underline" onClick={toggleEdit}>
+                                {isEditing ? 'Xong' : 'Thay đổi'}
+                            </button>
                         </div>
-                        <div className="Checkout-form-group">
-                            <label>Số điện thoại</label>
-                            <input
-                                type="tel"
-                                className="Checkout-input"
-                                name="phone"
-                                placeholder="Nhập số điện thoại"
-                                required
-                                value={formData.phone}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                        <div className="Checkout-form-group">
-                            <label>Địa chỉ nhận hàng</label>
-                            <input
-                                type="text"
-                                className="Checkout-input"
-                                name="address"
-                                placeholder="Nhập địa chỉ nhận hàng"
-                                required
-                                value={formData.address}
-                                onChange={handleInputChange}
-                            />
-                        </div>
-                        <div className="Checkout-form-group">
-                            <label>Ghi chú (tùy chọn)</label>
-                            <textarea
-                                className="Checkout-input"
-                                name="note"
-                                rows="3"
-                                placeholder="Ghi chú về đơn hàng, ví dụ: thời gian hay chỉ dẫn địa điểm giao hàng chi tiết hơn."
-                                value={formData.note}
-                                onChange={handleInputChange}
-                            ></textarea>
-                        </div>
+
+                        {!isEditing ? (
+                            <div className="shipping-summary text-gray-700">
+                                <p className="font-bold text-lg mb-1">{formData.fullName || 'Chưa có tên'}</p>
+                                <p className="mb-1">{formData.phone || 'Chưa có số điện thoại'}</p>
+                                <p className="text-gray-600">{formData.address || 'Chưa có địa chỉ'}</p>
+                                {formData.note && <p className="text-gray-500 italic mt-2">Ghi chú: {formData.note}</p>}
+                            </div>
+                        ) : (
+                            <>
+                                <div className="Checkout-form-group">
+                                    <label>Họ và tên</label>
+                                    <input
+                                        type="text"
+                                        className="Checkout-input"
+                                        name="fullName"
+                                        placeholder="Nhập họ tên của bạn"
+                                        required
+                                        value={formData.fullName}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+                                <div className="Checkout-form-group">
+                                    <label>Số điện thoại</label>
+                                    <input
+                                        type="tel"
+                                        className="Checkout-input"
+                                        name="phone"
+                                        placeholder="Nhập số điện thoại"
+                                        required
+                                        value={formData.phone}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+                                <div className="Checkout-form-group">
+                                    <label>Địa chỉ nhận hàng</label>
+                                    <input
+                                        type="text"
+                                        className="Checkout-input"
+                                        name="address"
+                                        placeholder="Nhập địa chỉ nhận hàng"
+                                        required
+                                        value={formData.address}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+                                <div className="Checkout-form-group">
+                                    <label>Ghi chú (tùy chọn)</label>
+                                    <textarea
+                                        className="Checkout-input"
+                                        name="note"
+                                        rows="3"
+                                        placeholder="Ghi chú về đơn hàng, ví dụ: thời gian hay chỉ dẫn địa điểm giao hàng chi tiết hơn."
+                                        value={formData.note}
+                                        onChange={handleInputChange}
+                                    ></textarea>
+                                </div>
+                            </>
+                        )}
                     </div>
 
                     <div className="Checkout-section">
