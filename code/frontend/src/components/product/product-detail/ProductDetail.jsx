@@ -162,8 +162,8 @@ export default function ProductDetail() {
 							<button id="greenOutlineButtonDecor"><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
 						</div>
 					</div>
-					
 				</section>
+
 				<div className="PDetail-description">
 					<button className='AI-button'>
 						<i className="bi bi-stars mr-[10px]"></i>

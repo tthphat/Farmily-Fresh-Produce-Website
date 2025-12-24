@@ -6,6 +6,7 @@
 	flex-direction: column;
 	border: 1px solid var(--border);
 	transition: all 0.3s ease;
+	cursor: pointer;
 }
 
 .NF-container:hover {

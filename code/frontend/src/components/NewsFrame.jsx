@@ -1,9 +1,10 @@
 import React from 'react'
+import Link from 'next/link'
 import '../style/NewsFrame.css'
 
-export default function NewsFrame({newsImage, newsTitle, newsAuthor, postedDate}) {
+export default function NewsFrame({newsID, newsImage, newsTitle, newsAuthor, postedDate}) {
 	return (
-		<div className='NF-container'>
+		<Link href={`/news/${newsID}`} className='NF-container'>
 			<img src={newsImage} alt='News'></img>
 
 			<div className="NF-content">
@@ -11,6 +12,6 @@ export default function NewsFrame({newsImage, newsTitle, newsAuthor, postedDate}
 				<p>By: {newsAuthor}</p>
 				<p>Posted on: {postedDate}</p>
 			</div>
-		</div>
+		</Link>
 	)
 }

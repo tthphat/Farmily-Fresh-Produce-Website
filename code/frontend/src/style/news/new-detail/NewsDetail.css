@@ -1,9 +1,16 @@
-.news-detail-wrapper {
+.NDetail-container {
     width: 100%;
-    padding: 20px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.news-detail-wrapper {
+    width: 60%;
+    padding: 20px 0;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
 }
 
 .news-detail-container {
@@ -13,9 +20,6 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     /* Subtle shadow like image */
     padding: 40px;
-    max-width: 900px;
-    /* Reasonable width for reading */
-    width: 95%;
     /* Responsive width */
     margin-bottom: 30px;
 }
@@ -68,11 +72,19 @@
     line-height: 1.6;
     text-align: justify;
     /* Text looks justified or clean left */
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .news-content p {
-    margin-bottom: 16px;
+    width: fit-content;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
+
 
 /* Button Section */
 .news-actions {

@@ -92,5 +92,18 @@ export const NewsController = {
     } catch (err) {
       next(err);
     }
+  },
+
+  async get3News(req, res, next) {
+    try {
+      const data = await NewsService.get3News();
+      res.json({
+        success: true,
+        data: data
+      });
+    }
+    catch (err) {
+      next(err);
+    }
   }
 };
