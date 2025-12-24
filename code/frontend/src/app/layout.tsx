@@ -13,6 +13,9 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: "Farmily - Farm's products selling website",
   description: "Software introduction project",
+  icons: {
+    icon: "/images/logoIcon.png",
+  },
 };
 
 export default function RootLayout({
