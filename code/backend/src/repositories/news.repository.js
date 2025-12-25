@@ -54,7 +54,7 @@ export const NewsRepository = {
 		const { data, error } = await supabase
 			.from('news')
 			.select('*')
-			.order('created_at', { ascending: false })
+			.order('createdat', { ascending: false })
 			.limit(3);
 		if (error) throw new Error(error.message);
 		return data;

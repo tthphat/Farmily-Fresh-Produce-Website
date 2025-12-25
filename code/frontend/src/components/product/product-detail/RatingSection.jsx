@@ -39,7 +39,7 @@ export default function RatingSection({ ratings = [] }) {
 
 						return (
 							<UserComment
-								key={item.productratingid || `${item.productid}-${item.userid}-${createdRaw || Math.random()}`}
+								key={item.ratingid}
 								userImage={'/images/product/user-icon.png'}
 								userName={item.user?.fullname || `Người dùng #${item.userid}`}
 								createDate={createdDate}

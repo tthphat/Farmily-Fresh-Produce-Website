@@ -9,7 +9,6 @@ import QuantityStepper from '@/components/QuantityStepper'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Loading from '@/components/Loading'
-import { useAuth } from '@/context/AuthContext'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
@@ -25,7 +24,6 @@ const DEFAULT_BUYING_COUNT = 0;
 const DEFAULT_CUSTOMER_COUNT = 1;
 
 export default function ProductDetail() {
-	const { user, loading } = useAuth();
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const [product, setProduct] = useState(null);
@@ -50,12 +48,6 @@ export default function ProductDetail() {
 			router.push(`/checkout?productId=${product.productid}&quantity=${buyingQuantity}`);
 		}
 	};
-
-	useEffect(() => {
-		if (!loading && !user) {
-			router.replace('/login');
-		}
-	}, [loading, user, router]);
 
 	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
 	useEffect(() => {
@@ -102,15 +94,6 @@ export default function ProductDetail() {
 			isMounted = false;
 		};
 	}, [searchParams]);
-
-	if (loading) {
-		return <Loading />;
-	}
-
-	// Khi chưa có user (đang redirect) thì không render nội dung chi tiết
-	if (!user) {
-		return null;
-	}
 
 	if (loadingProduct) {
 		return <Loading />;

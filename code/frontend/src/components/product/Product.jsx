@@ -206,10 +206,9 @@ export default function Product() {
 							{openMenu === 'arrange' && (
 								<div className="arrange-dropdown">
 									{PRODUCT_TYPE_FILTERS.map((type) => (
-										<div>
+										<div key={type.label}>
 											<button
 												type="button"
-												key={type.label}
 												className={`item ${selectedType === type.id ? 'item-active' : ''}`}
 												onClick={() => handleSelectType(type.id)}
 											>
