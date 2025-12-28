@@ -204,12 +204,26 @@ export default function ProductDetail() {
 							<div>
 								<span className="text-sm font-bold text-green-600 uppercase tracking-wider">Nguyên liệu:</span>
 								<ul className="mt-2 space-y-1">
-								{recipe.ingredients.map((ing, i) => (
-									<li key={i} className="text-sm text-gray-700 flex items-center">
-									<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
-									{ing}
-									</li>
-								))}
+									{recipe.ingredients.map((ing, i) => (
+										<li key={i} className="text-sm text-gray-700 flex items-center">
+											<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
+											
+											{/* Nếu AI trả về ID sản phẩm liên kết, dùng Link để chuyển trang */}
+											{ing.linkedProductId ? (
+												<Link 
+													href={`/product/product-detail?id=${ing.linkedProductId}`}
+													className="text-green-600 font-semibold hover:underline flex items-center"
+													onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+												>
+													{ing.name}
+													<i className="bi bi-arrow-right-short text-lg"></i>
+												</Link>
+											) : (
+												// Nếu không có sản phẩm trong shop, hiện text thường
+												<span>{ing.name || ing}</span> 
+											)}
+										</li>
+									))}
 								</ul>
 							</div>
 

@@ -3,30 +3,39 @@ import { ProductService } from "./product.service.js"; // File service bạn đ�
 import { callAI } from "../utils/ai-provider.js";
 
 export const AIService = {
-    async getRecipeByProduct(productId) {
-        // Sử dụng service hiện có của bạn để lấy dữ liệu
-        const product = await ProductService.getById(productId);
-        const allProducts = await ProductService.getAll();
-        const storeNames = allProducts.map(p => p.productname);
+    // backend/src/services/ai.service.js
+async getRecipeByProduct(productId) {
+    const product = await ProductService.getById(productId);
+    const allProducts = await ProductService.getAll();
+    
+    // Tạo danh sách thu gọn để AI dễ khớp dữ liệu
+    const shopInventory = allProducts.map(p => ({
+        id: p.productid,
+        name: p.productname
+    }));
 
-        const prompt = `
-            Bạn là chuyên gia ẩm thực của Farmily. Dựa trên sản phẩm: "${product.productname}".
-            Danh sách hàng có sẵn tại shop: [${storeNames.join(', ')}].
+    const prompt = `
+    Dựa trên: "${product.productname}".
+    Sản phẩm có trong shop: ${JSON.stringify(shopInventory)}.
 
-            NHIỆM VỤ: Gợi ý 2 món ăn chi tiết từ sản phẩm này.
-            ĐỊNH DẠNG TRẢ VỀ: Chỉ trả về mã JSON duy nhất theo cấu trúc sau:
-            {
-            "recipes": [
-                {
-                "title": "Tên món ăn",
-                "preparation": "Câu tóm tắt chuẩn bị (VD: Chuẩn bị lê, rau húng...)",
-                "ingredients": ["nguyên liệu 1", "nguyên liệu 2"],
-                "steps": ["Bước 1: ...", "Bước 2: ..."]
-                }
-            ]
+    NHIỆM VỤ: Gợi ý 2 món ăn.
+    YÊU CẦU JSON:
+    {
+      "recipes": [
+        {
+          "title": "Tên món",
+          "preparation": "Chuẩn bị...",
+          "ingredients": [
+            { 
+              "name": "Tên nguyên liệu", 
+              "linkedProductId": "ID từ danh sách trên nếu khớp, nếu không thì null" 
             }
-            `;
-
-        return await callAI(prompt);
+          ],
+          "steps": ["..."]
+        }
+      ]
     }
+    `;
+    return await callAI(prompt);
+}
 };
