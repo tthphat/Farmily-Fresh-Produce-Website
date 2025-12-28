@@ -156,3 +156,18 @@
 	flex-direction: column;
 	gap: 20px;
 }
+
+/* Thêm vào ProductDetail.css */
+.recipe-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px); /* Hiệu ứng mờ của Win11 */
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    transition: transform 0.2s ease;
+}
+
+.recipe-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.85);
+}

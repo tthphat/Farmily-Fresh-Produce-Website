@@ -180,13 +180,54 @@ export default function ProductDetail() {
 						{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
 					</button>
 
-					{/* Hiển thị kết quả dưới nút bấm */}
+					{/* Phần hiển thị kết quả AI trong ProductDetail.jsx */}
 					{recipes?.length > 0 && (
-						<div className="mt-4 p-4 bg-green-50 rounded-lg">
-							{recipes.map((r, i) => (
-								<div key={i} className="mb-2 font-semibold text-green-800">• {r.title}</div>
-							))}
+					<div className="mt-8 space-y-6">
+						<h3 className="text-xl font-bold text-green-700 flex items-center">
+						<i className="bi bi-magic mr-2"></i> Gợi ý món ngon cho bạn
+						</h3>
+
+						{recipes.map((recipe, index) => (
+						<div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+							{/* 1. Tiêu đề món ăn */}
+							<h4 className="text-lg font-bold text-gray-800 mb-2">
+							{index + 1}. {recipe.title}
+							</h4>
+
+							{/* 2. Phần Chuẩn bị */}
+							<p className="text-sm text-gray-600 mb-4 italic">
+							- {recipe.preparation}
+							</p>
+
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							{/* 3. Danh sách nguyên liệu */}
+							<div>
+								<span className="text-sm font-bold text-green-600 uppercase tracking-wider">Nguyên liệu:</span>
+								<ul className="mt-2 space-y-1">
+								{recipe.ingredients.map((ing, i) => (
+									<li key={i} className="text-sm text-gray-700 flex items-center">
+									<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
+									{ing}
+									</li>
+								))}
+								</ul>
+							</div>
+
+							{/* 4. Các bước thực hiện */}
+							<div>
+								<span className="text-sm font-bold text-orange-600 uppercase tracking-wider">Cách làm:</span>
+								<div className="mt-2 space-y-3">
+								{recipe.steps.map((step, i) => (
+									<div key={i} className="text-sm text-gray-700">
+									<span className="font-bold text-orange-400 mr-1">{i + 1}.</span> {step}
+									</div>
+								))}
+								</div>
+							</div>
+							</div>
 						</div>
+						))}
+					</div>
 					)}
 
 					<SectionTextDecor text='Mô tả sản phẩm' />
