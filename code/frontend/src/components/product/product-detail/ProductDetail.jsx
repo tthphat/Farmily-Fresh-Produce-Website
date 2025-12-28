@@ -49,11 +49,14 @@ export default function ProductDetail() {
 		}
 	};
 
-	const { recipes, loading, getRecipes } = useAiRecipe();
+	const { recipes, loading, getRecipes, setRecipes} = useAiRecipe();
 
 	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
 	useEffect(() => {
 		const id = searchParams.get('id');
+		if (typeof setRecipes === 'function') {
+        setRecipes([]); 
+    	}
 		if (!id) {
 			setError('Không tìm thấy mã sản phẩm');
 			setLoadingProduct(false);
@@ -95,7 +98,7 @@ export default function ProductDetail() {
 		return () => {
 			isMounted = false;
 		};
-	}, [searchParams]);
+	}, [searchParams, setRecipes]);
 
 	if (loadingProduct) {
 		return <Loading />;

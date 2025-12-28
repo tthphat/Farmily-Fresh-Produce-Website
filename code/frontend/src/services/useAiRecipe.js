@@ -15,5 +15,7 @@ export const useAiRecipe = () => {
             setLoading(false);
         }
     };
-    return { recipes, loading, getRecipes };
+
+    const resetRecipes = () => setRecipes([]);
+    return { recipes, loading, getRecipes, setRecipes };
 };
