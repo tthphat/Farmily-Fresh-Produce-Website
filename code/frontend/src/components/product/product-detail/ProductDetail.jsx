@@ -50,8 +50,6 @@ export default function ProductDetail() {
 	};
 
 	const { recipes, loading, getRecipes, setRecipes} = useAiRecipe();
-
-	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
 	useEffect(() => {
 		const id = searchParams.get('id');
 		if (typeof setRecipes === 'function') {
@@ -72,14 +70,12 @@ export default function ProductDetail() {
 				const data = await fetchProductById(id);
 				if (isMounted) setProduct(data);
 
-				// Lấy thêm một số sản phẩm khác để hiển thị dưới
 				const list = await fetchProducts();
 				if (isMounted) {
 					const others = (list || []).filter(p => p.productid !== data.productid).slice(0, 5);
 					setOtherProducts(others);
 				}
 
-				// Lấy danh sách đánh giá cho sản phẩm
 				const ratingResult = await fetchProductRatings(id);
 				if (isMounted && ratingResult) {
 					setRatings(ratingResult.ratings || []);

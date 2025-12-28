@@ -1,10 +1,8 @@
-// backend/src/utils/ai-provider.js
 import 'dotenv/config';
 
 export const callAI = async (prompt) => {
     const API_KEY = process.env.GEMINI_API_KEY;
     
-    // Sử dụng model chính xác từ danh sách khả dụng của bạn
     const MODEL_ID = "gemini-2.5-flash"; 
     const URL = `https://generativelanguage.googleapis.com/v1/models/${MODEL_ID}:generateContent?key=${API_KEY}`;
 
@@ -22,18 +20,16 @@ export const callAI = async (prompt) => {
         const data = await response.json();
 
         if (data.error) {
-            console.error("❌ Google API Error:", data.error.message);
+            console.error("Google API Error:", data.error.message);
             throw new Error(data.error.message);
         }
 
-        // Kiểm tra cấu trúc dữ liệu trả về
         if (!data.candidates || !data.candidates[0].content) {
             throw new Error("AI không thể tạo nội dung vào lúc này.");
         }
 
         const rawText = data.candidates[0].content.parts[0].text;
         
-        // Làm sạch JSON bằng Regex để lấy nội dung trong cặp ngoặc { }
         const jsonMatch = rawText.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
             console.log("Dữ liệu thô không phải JSON:", rawText);

@@ -1,4 +1,3 @@
-// frontend/src/hooks/useAiRecipe.js
 import { useState } from 'react';
 import { fetchAIRecipe } from '@/services/ai';
 
