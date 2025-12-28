@@ -9,7 +9,7 @@ import receiptRoutes from "./routes/receipt.routes.js";
 import newsRoutes from "./routes/news.routes.js";
 import subscriptionRoutes from "./routes/subscription.routes.js";
 import productTypeRoutes from "./routes/product-type.routes.js";
-
+import aiRoutes from "./routes/ai.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 
 dotenv.config();
@@ -26,7 +26,7 @@ app.use("/api/receipts", receiptRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/product-types", productTypeRoutes);
-
+app.use("/api/ai", aiRoutes);
 app.use(errorHandler);
 
 export default app;

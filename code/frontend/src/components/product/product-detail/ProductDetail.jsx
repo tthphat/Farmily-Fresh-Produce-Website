@@ -12,7 +12,7 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
-
+import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
@@ -48,6 +48,8 @@ export default function ProductDetail() {
 			router.push(`/checkout?productId=${product.productid}&quantity=${buyingQuantity}`);
 		}
 	};
+
+	const { recipes, loading, getRecipes } = useAiRecipe();
 
 	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
 	useEffect(() => {
@@ -169,10 +171,24 @@ export default function ProductDetail() {
 				</section>
 
 				<div className="PDetail-description">
-					<button className='AI-button'>
+					<button 
+						className='AI-button' 
+						onClick={() => getRecipes(product.productid)}
+						disabled={loading}
+					>
 						<i className="bi bi-stars mr-[10px]"></i>
-						Gợi ý món ăn từ AI
+						{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
 					</button>
+
+					{/* Hiển thị kết quả dưới nút bấm */}
+					{recipes?.length > 0 && (
+						<div className="mt-4 p-4 bg-green-50 rounded-lg">
+							{recipes.map((r, i) => (
+								<div key={i} className="mb-2 font-semibold text-green-800">• {r.title}</div>
+							))}
+						</div>
+					)}
+
 					<SectionTextDecor text='Mô tả sản phẩm' />
 					<div className='description'>
 						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
