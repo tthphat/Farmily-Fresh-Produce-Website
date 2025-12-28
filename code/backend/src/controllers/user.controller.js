@@ -180,4 +180,52 @@ export const UserController = {
     }
   },
 
+  //Add Favorite
+  async addFavorite(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const { productId } = req.body;
+
+      if (!productId) {
+        return res.status(400).json({ error: "Thiếu productId" });
+      }
+
+      const result = await UserService.addFavorite(userid, productId);
+
+      if (result.alreadyExists) {
+        return res.status(409).json({
+          error: "Sản phẩm đã ở trong danh sách yêu thích",
+        });
+      }
+
+      res.status(201).json({
+        message: "Đã thêm sản phẩm vào yêu thích",
+        favorite: result.data,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  //Remove Favorite
+  async removeFavorite(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const productId = req.params.productId;
+
+      if (!productId) {
+        return res.status(400).json({ error: "Thiếu productId" });
+      }
+
+      const result = await UserService.removeFavorite(userid, productId);
+
+      res.json({
+        message: "Đã xóa sản phẩm khỏi yêu thích",
+        result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };

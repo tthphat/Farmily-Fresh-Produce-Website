@@ -17,6 +17,10 @@ router.post("/change-password", verifyToken, UserController.changePassword);
 router.get("/me", verifyToken, UserController.getUserBasicInfo);
 router.get("/user", verifyToken, UserController.getUserFullInfo);
 router.patch("/user", verifyToken, UserController.updateProfile);
+
+// Favorite products
 router.get("/favorite", verifyToken, UserController.getFavorites);
+router.post("/favorite", verifyToken, UserController.addFavorite);
+router.delete("/favorite/:productId", verifyToken, UserController.removeFavorite);
 
 export default router;

@@ -50,5 +50,15 @@ export const UserService = {
   //Get favorite
   async getFavorites(userid, limit, offset) {
     return await UserRepository.getFavorites(userid, limit, offset);
+  },
+
+  //Add favorite
+  async addFavorite(userid, productid) {
+    return await UserRepository.addFavorite(userid, productid);
+  },
+
+  //Remove favorite
+  async removeFavorite(userid, productid) {
+    return await UserRepository.removeFavorite(userid, productid);
   }
 };

@@ -94,6 +94,51 @@ export const UserRepository = {
 
   },
 
+  //Add favorite
+  async addFavorite(userid, productid) {
+    // Check if favorite already exists
+    const { data: existing, error: existingError } = await supabase
+      .from("userfavorite")
+      .select("userid, productid")
+      .eq("userid", userid)
+      .eq("productid", productid)
+      .maybeSingle();
+
+    if (existingError && existingError.code !== "PGRST116") {
+      // Ignore "No rows" error code, throw others
+      throw existingError;
+    }
+
+    if (existing) {
+      return { data: existing, alreadyExists: true };
+    }
+
+    const { data, error } = await supabase
+      .from("userfavorite")
+      .insert({
+        userid,
+        productid,
+        adddate: new Date().toISOString(),
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { data, alreadyExists: false };
+  },
+
+  //Remove favorite
+  async removeFavorite(userid, productid) {
+    const { error } = await supabase
+      .from("userfavorite")
+      .delete()
+      .eq("userid", userid)
+      .eq("productid", productid);
+
+    if (error) throw error;
+    return { success: true };
+  },
+
   //Get receipt
   async getMyReceipts(userid, limit, offset) {
     // COUNT QUERY

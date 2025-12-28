@@ -1,4 +1,6 @@
 import CartPage from '@/components/cart/CartPage';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 
 export const metadata = {
     title: 'Giỏ hàng - Farmily',
@@ -6,5 +8,11 @@ export const metadata = {
 };
 
 export default function Page() {
-    return <CartPage />;
+	return (
+		<div>
+			<Header />
+			<CartPage />;
+			<Footer />
+		</div>
+	)
 }

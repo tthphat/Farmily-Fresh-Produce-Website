@@ -115,7 +115,7 @@ export default function Header() {
 
                                 <li className="nav-item">
                                     <Link
-                                        href="/info"
+                                        href="/contact"
                                         className={`nav-link ${isActive("/info") ? "activeHeader" : ""}`}
                                     >
                                         Thông tin
