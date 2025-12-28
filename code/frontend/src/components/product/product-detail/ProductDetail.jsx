@@ -12,7 +12,7 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
-
+import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
@@ -49,9 +49,12 @@ export default function ProductDetail() {
 		}
 	};
 
-	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
+	const { recipes, loading, getRecipes, setRecipes} = useAiRecipe();
 	useEffect(() => {
 		const id = searchParams.get('id');
+		if (typeof setRecipes === 'function') {
+        setRecipes([]); 
+    	}
 		if (!id) {
 			setError('Không tìm thấy mã sản phẩm');
 			setLoadingProduct(false);
@@ -67,14 +70,12 @@ export default function ProductDetail() {
 				const data = await fetchProductById(id);
 				if (isMounted) setProduct(data);
 
-				// Lấy thêm một số sản phẩm khác để hiển thị dưới
 				const list = await fetchProducts();
 				if (isMounted) {
 					const others = (list || []).filter(p => p.productid !== data.productid).slice(0, 5);
 					setOtherProducts(others);
 				}
 
-				// Lấy danh sách đánh giá cho sản phẩm
 				const ratingResult = await fetchProductRatings(id);
 				if (isMounted && ratingResult) {
 					setRatings(ratingResult.ratings || []);
@@ -93,7 +94,7 @@ export default function ProductDetail() {
 		return () => {
 			isMounted = false;
 		};
-	}, [searchParams]);
+	}, [searchParams, setRecipes]);
 
 	if (loadingProduct) {
 		return <Loading />;
@@ -169,10 +170,79 @@ export default function ProductDetail() {
 				</section>
 
 				<div className="PDetail-description">
-					<button className='AI-button'>
+					<button 
+						className='AI-button' 
+						onClick={() => getRecipes(product.productid)}
+						disabled={loading}
+					>
 						<i className="bi bi-stars mr-[10px]"></i>
-						Gợi ý món ăn từ AI
+						{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
 					</button>
+
+					{/* Phần hiển thị kết quả AI trong ProductDetail.jsx */}
+					{recipes?.length > 0 && (
+					<div className="mt-8 space-y-6">
+						<h3 className="text-xl font-bold text-green-700 flex items-center">
+						<i className="bi bi-magic mr-2"></i> Gợi ý món ngon cho bạn
+						</h3>
+
+						{recipes.map((recipe, index) => (
+						<div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+							{/* 1. Tiêu đề món ăn */}
+							<h4 className="text-lg font-bold text-gray-800 mb-2">
+							{index + 1}. {recipe.title}
+							</h4>
+
+							{/* 2. Phần Chuẩn bị */}
+							<p className="text-sm text-gray-600 mb-4 italic">
+							- {recipe.preparation}
+							</p>
+
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							{/* 3. Danh sách nguyên liệu */}
+							<div>
+								<span className="text-sm font-bold text-green-600 uppercase tracking-wider">Nguyên liệu:</span>
+								<ul className="mt-2 space-y-1">
+									{recipe.ingredients.map((ing, i) => (
+										<li key={i} className="text-sm text-gray-700 flex items-center">
+											<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
+											
+											{/* Nếu AI trả về ID sản phẩm liên kết, dùng Link để chuyển trang */}
+											{ing.linkedProductId ? (
+												<Link 
+													href={`/product/product-detail?id=${ing.linkedProductId}`}
+													className="text-green-600 font-semibold hover:underline flex items-center"
+													onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+												>
+													{ing.name}
+													<i className="bi bi-arrow-right-short text-lg"></i>
+												</Link>
+											) : (
+												// Nếu không có sản phẩm trong shop, hiện text thường
+												<span>{ing.name || ing}</span> 
+											)}
+										</li>
+									))}
+								</ul>
+							</div>
+
+							{/* 4. Các bước thực hiện */}
+							<div>
+								<span className="text-sm font-bold text-orange-600 uppercase tracking-wider">Cách làm:</span>
+								<div className="mt-2 space-y-3">
+								{recipe.steps.map((step, i) => (
+									<div key={i} className="text-sm text-gray-700">
+									<span className="font-bold text-orange-400 mr-1">{i + 1}.</span> {step}
+									</div>
+								))}
+								</div>
+							</div>
+							</div>
+						</div>
+						))}
+					</div>
+					)}
+
 					<SectionTextDecor text='Mô tả sản phẩm' />
 					<div className='description'>
 						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
