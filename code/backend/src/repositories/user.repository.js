@@ -241,8 +241,11 @@ export const UserRepository = {
     const { data, error } = await supabase
       .from("usercontact")
       .select("*")
-      .eq("userid", userid);
+      .eq("userid", userid)
+      .eq("state", "using");
+
     if (error) throw error;
+
     return data;
   },
 
