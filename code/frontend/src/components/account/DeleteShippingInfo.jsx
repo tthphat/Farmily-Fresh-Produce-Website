@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { deleteShippingInfoApi } from "@/services/user";
 
-function DeleteShippingInfo({ setIsAction }) {
+function DeleteShippingInfo({ setIsAction, shippingID }) {
     const [open, setOpen] = useState(false);
     const { token } = useAuth();
 
     const DeleteShippingInfo = async () => {
         try {
-            await deleteShippingInfoApi(token);
+            await deleteShippingInfoApi(token, shippingID);
             setIsAction(true);
             setOpen(false);
         } catch (error) {

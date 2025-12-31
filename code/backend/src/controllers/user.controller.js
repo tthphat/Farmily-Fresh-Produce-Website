@@ -209,4 +209,20 @@ export const UserController = {
     }
   },
 
+  //Delete Shipping Info
+  async deleteShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const contactid = req.params.shippingID;
+
+      const deleted = await UserService.deleteShippingInfo(userid, contactid);
+      res.json({
+        message: "Xóa thông tin nhận hàng thành công",
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in deleteShippingInfo:", err);
+      next(err);
+    }
+  },
+
 };

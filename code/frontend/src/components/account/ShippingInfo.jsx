@@ -30,7 +30,7 @@ function ShippingInfo() {
                 <div key={index} className="bg-gray-50 border border-gray-200 rounded-[var(--radius)] p-5 mb-4 relative hover:border-[var(--green)] transition-all">
                     <div className="absolute top-3 right-3 flex gap-3 text-gray-400">
                         <button className="hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                        <DeleteShippingInfo setIsAction={setIsAction} />
+                        <DeleteShippingInfo setIsAction={setIsAction} shippingID={info.contactid} />
                     </div>
                     <h4 className="font-bold text-gray-900 mb-3 text-base">Thông tin {index + 1} {info.is_default ? "(Mặc định)" : ""}</h4>
                     <div className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-2 text-sm text-gray-600">

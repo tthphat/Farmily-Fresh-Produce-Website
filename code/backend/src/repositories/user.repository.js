@@ -281,5 +281,18 @@ export const UserRepository = {
     return data;
   },
 
+  //Delete shipping info
+  async deleteShippingInfo(userid, contactid) {
+    const { error } = await supabase
+      .from("usercontact")
+      .update({ state: "deleted" })
+      .eq("userid", userid)
+      .eq("contactid", contactid);
+
+    if (error) throw error;
+
+    return true;
+  },
+
 
 };
