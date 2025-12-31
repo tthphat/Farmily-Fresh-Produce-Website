@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { deleteShippingInfoApi } from "@/services/user";
 
 function DeleteShippingInfo({ setIsAction }) {
     const [open, setOpen] = useState(false);
@@ -11,7 +12,7 @@ function DeleteShippingInfo({ setIsAction }) {
 
     const DeleteShippingInfo = async () => {
         try {
-            // await deleteShippingInfoApi(token);
+            await deleteShippingInfoApi(token);
             setIsAction(true);
             setOpen(false);
         } catch (error) {

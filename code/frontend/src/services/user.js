@@ -283,3 +283,29 @@ export async function addShippingInfoApi(data, token) {
     }
     return body;
 }
+
+// delete shipping info
+export async function deleteShippingInfoApi(token) {
+    const res = await fetch("/api/users/shipping-info", {
+        method: "DELETE",
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi xóa thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return body;
+}
