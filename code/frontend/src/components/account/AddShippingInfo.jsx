@@ -1,10 +1,15 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/Dialog";
+"use client";
+
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/Dialog";
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { addShippingInfoSchema } from "@/lib/addShippingInfoSchema"
 import { addShippingInfoApi } from "@/services/user"
 import { useAuth } from "@/context/AuthContext"
 import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 function AddShippingInfo() {
     const { token } = useAuth();
@@ -42,7 +47,29 @@ function AddShippingInfo() {
                     <DialogTitle>Thêm thông tin nhận hàng</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)}>
-
+                    <div className="grid gap-4">
+                        <div className="grid gap-3">
+                            <Label htmlFor="name">Tên</Label>
+                            <Input id="name" type="text" {...register("name")} />
+                            {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+                        </div>
+                        <div className="grid gap-3">
+                            <Label htmlFor="phone">Số điện thoại</Label>
+                            <Input id="phone" type="text" {...register("phone")} />
+                            {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
+                        </div>
+                        <div className="grid gap-3">
+                            <Label htmlFor="address">Địa chỉ</Label>
+                            <Input id="address" type="text" {...register("address")} />
+                            {errors.address && <p className="text-red-500 text-sm">{errors.address.message}</p>}
+                        </div>
+                    </div>
+                    <DialogFooter className="mt-4">
+                        <DialogClose asChild>
+                            <Button variant="outline" type="button">Hủy</Button>
+                        </DialogClose>
+                        <Button type="submit">{isSubmitting ? "Đang thêm..." : "Thêm"}</Button>
+                    </DialogFooter>
                 </form>
             </DialogContent>
         </Dialog>

@@ -255,3 +255,31 @@ export async function getUserShippingInfo(token) {
     }
     return body;
 }
+
+// add shipping info
+export async function addShippingInfo(data, token) {
+    const res = await fetch("/api/users/shipping-info", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(data),
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi thêm thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return body;
+}
