@@ -57,4 +57,9 @@ export const UserService = {
     return await UserRepository.getUserShippingInfo(userid);
   },
 
+  //Add shipping info
+  async addShippingInfo(userid, data) {
+    return await UserRepository.addShippingInfo(userid, data);
+  },
+
 };

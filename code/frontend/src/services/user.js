@@ -257,7 +257,7 @@ export async function getUserShippingInfo(token) {
 }
 
 // add shipping info
-export async function addShippingInfo(data, token) {
+export async function addShippingInfoApi(data, token) {
     const res = await fetch("/api/users/shipping-info", {
         method: "POST",
         headers: {

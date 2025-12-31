@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/Dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { addShippingInfoSchema } from "@/lib/addShippingInfoSchema"
@@ -36,8 +36,8 @@ function AddShippingInfo() {
         }
     }
     return (
-        <Dialog>
-            <DialogTrigger>
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
                 <button className="w-full bg-[var(--green)] text-white font-bold py-3.5 rounded-[var(--radius)] hover:bg-[#4a9c24] transition-colors shadow-md mt-auto">
                     Thêm thông tin mới
                 </button>
@@ -45,18 +45,21 @@ function AddShippingInfo() {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Thêm thông tin nhận hàng</DialogTitle>
+                    <DialogDescription>
+                        Thêm thông tin nhận hàng của bạn tại đây. Nhấn Lưu để thêm.
+                    </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid gap-4">
                         <div className="grid gap-3">
                             <Label htmlFor="name">Tên</Label>
-                            <Input id="name" type="text" {...register("name")} />
-                            {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+                            <Input id="name" type="text" {...register("receiver")} />
+                            {errors.receiver && <p className="text-red-500 text-sm">{errors.receiver.message}</p>}
                         </div>
                         <div className="grid gap-3">
                             <Label htmlFor="phone">Số điện thoại</Label>
-                            <Input id="phone" type="text" {...register("phone")} />
-                            {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
+                            <Input id="phone" type="text" {...register("phonenumber")} />
+                            {errors.phonenumber && <p className="text-red-500 text-sm">{errors.phonenumber.message}</p>}
                         </div>
                         <div className="grid gap-3">
                             <Label htmlFor="address">Địa chỉ</Label>

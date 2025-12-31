@@ -4,6 +4,7 @@ import { useAccount } from "@/context/AccountContext";
 import { useState, useEffect } from "react";
 import { getUserShippingInfo } from "@/services/user";
 import { useAuth } from "@/context/AuthContext";
+import AddShippingInfo from "@/components/account/AddShippingInfo";
 
 function ShippingInfo() {
     const { user } = useAccount();
@@ -31,22 +32,24 @@ function ShippingInfo() {
                     </div>
                     <h4 className="font-bold text-gray-900 mb-3 text-base">Thông tin {index + 1} {info.is_default ? "(Mặc định)" : ""}</h4>
                     <div className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-2 text-sm text-gray-600">
-                        <span className="font-bold text-gray-800">Địa chỉ</span>
-                        <span>{info.address || "Chưa cập nhật"}</span>
+                        <span className="font-bold text-gray-800">Người nhận</span>
+                        <span>{info.receiver || "Chưa cập nhật"}</span>
 
                         <span className="font-bold text-gray-800">Số điện thoại</span>
                         <span>{info.phonenumber || "Chưa cập nhật"}</span>
 
-                        <span className="font-bold text-gray-800">Người nhận</span>
-                        <span>{info.receiver || "Chưa cập nhật"}</span>
+                        <span className="font-bold text-gray-800">Địa chỉ</span>
+                        <span>{info.address || "Chưa cập nhật"}</span>
+
                     </div>
                 </div>
             ))}
 
             {/* TODO: chưa có chức năng */}
-            <button className="w-full bg-[var(--green)] text-white font-bold py-3.5 rounded-[var(--radius)] hover:bg-[#4a9c24] transition-colors shadow-md mt-auto">
+            {/* <button className="w-full bg-[var(--green)] text-white font-bold py-3.5 rounded-[var(--radius)] hover:bg-[#4a9c24] transition-colors shadow-md mt-auto">
                 Thêm thông tin mới
-            </button>
+            </button> */}
+            <AddShippingInfo />
         </div>
     );
 }
