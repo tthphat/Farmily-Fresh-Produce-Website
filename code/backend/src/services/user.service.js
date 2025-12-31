@@ -50,5 +50,11 @@ export const UserService = {
   //Get favorite
   async getFavorites(userid, limit, offset) {
     return await UserRepository.getFavorites(userid, limit, offset);
-  }
+  },
+
+  //Get shipping info
+  async getUserShippingInfo(userid) {
+    return await UserRepository.getUserShippingInfo(userid);
+  },
+
 };

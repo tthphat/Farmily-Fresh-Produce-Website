@@ -18,5 +18,6 @@ router.get("/me", verifyToken, UserController.getUserBasicInfo);
 router.get("/user", verifyToken, UserController.getUserFullInfo);
 router.patch("/user", verifyToken, UserController.updateProfile);
 router.get("/favorite", verifyToken, UserController.getFavorites);
+router.get("/shipping-info", verifyToken, UserController.getUserShippingInfo);
 
 export default router;

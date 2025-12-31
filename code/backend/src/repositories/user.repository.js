@@ -234,7 +234,16 @@ export const UserRepository = {
         totalItems: count
       }
     };
-  }
+  },
 
+  //Get shipping info
+  async getUserShippingInfo(userid) {
+    const { data, error } = await supabase
+      .from("usercontact")
+      .select("*")
+      .eq("userid", userid);
+    if (error) throw error;
+    return data;
+  },
 
 };

@@ -180,4 +180,16 @@ export const UserController = {
     }
   },
 
+  //Get Shipping Info
+  async getUserShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const user = await UserService.getUserShippingInfo(userid);
+      res.json(user);
+    } catch (err) {
+      console.log("Error in getProfile:", err);
+      next(err);
+    }
+  },
+
 };

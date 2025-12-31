@@ -230,3 +230,28 @@ export async function updateUserStatus(userId, status, token) {
     }
     return body;
 }
+
+// get user shipping info
+export async function getUserShippingInfo(token) {
+    const res = await fetch("/api/users/shipping-info", {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return body;
+}
