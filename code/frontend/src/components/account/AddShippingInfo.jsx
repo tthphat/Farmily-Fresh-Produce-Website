@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-function AddShippingInfo() {
+function AddShippingInfo({ setIsAction }) {
     const { token } = useAuth();
     const [open, setOpen] = useState(false);
 
@@ -27,6 +27,7 @@ function AddShippingInfo() {
     const onSubmit = async (data) => {
         try {
             const res = await addShippingInfoApi(data, token);
+            setIsAction(true);
             setOpen(false);
         } catch (error) {
             setError("address", {
