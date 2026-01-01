@@ -23,4 +23,7 @@ router.get("/favorite", verifyToken, UserController.getFavorites);
 router.post("/favorite", verifyToken, UserController.addFavorite);
 router.delete("/favorite/:productId", verifyToken, UserController.removeFavorite);
 
+// Contacts
+router.get("/contacts", verifyToken, UserController.getUserContacts);
+
 export default router;

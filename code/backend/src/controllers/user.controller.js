@@ -228,4 +228,17 @@ export const UserController = {
     }
   },
 
+  // Get User Contacts
+  async getUserContacts(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      console.log(`[UserController] Getting contacts for userid: ${userid}`);
+      const contacts = await UserService.getUserContacts(userid);
+      console.log(`[UserController] Found ${contacts.length} contacts`);
+      res.json(contacts);
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
