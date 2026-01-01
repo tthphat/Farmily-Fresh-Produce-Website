@@ -6,6 +6,7 @@ import { getUserShippingInfo } from "@/services/user";
 import { useAuth } from "@/context/AuthContext";
 import AddShippingInfo from "@/components/account/AddShippingInfo";
 import DeleteShippingInfo from "@/components/account/DeleteShippingInfo";
+import EditShippingInfo from "@/components/account/EditShippingInfo";
 
 function ShippingInfo() {
     const { token } = useAuth();
@@ -29,8 +30,8 @@ function ShippingInfo() {
             {shippingInfo.map((info, index) => (
                 <div key={index} className="bg-gray-50 border border-gray-200 rounded-[var(--radius)] p-5 mb-4 relative hover:border-[var(--green)] transition-all">
                     <div className="absolute top-3 right-3 flex gap-3 text-gray-400">
-                        <EditShippingInfo setIsAction={setIsAction} shippingID={info.contactid} />
-                        <DeleteShippingInfo setIsAction={setIsAction} info={info} />
+                        <EditShippingInfo setIsAction={setIsAction} info={info} />
+                        <DeleteShippingInfo setIsAction={setIsAction} shippingID={info.contactid} />
                     </div>
                     <h4 className="font-bold text-gray-900 mb-3 text-base">Thông tin {index + 1} {info.is_default ? "(Mặc định)" : ""}</h4>
                     <div className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-2 text-sm text-gray-600">
@@ -46,11 +47,6 @@ function ShippingInfo() {
                     </div>
                 </div>
             ))}
-
-            {/* TODO: chưa có chức năng */}
-            {/* <button className="w-full bg-[var(--green)] text-white font-bold py-3.5 rounded-[var(--radius)] hover:bg-[#4a9c24] transition-colors shadow-md mt-auto">
-                Thêm thông tin mới
-            </button> */}
             <AddShippingInfo setIsAdd={setIsAction} />
         </div>
     );

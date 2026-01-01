@@ -3,13 +3,14 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { shippingInfoSchema } from "@/lib/addShippingInfoSchema"
+import { shippingInfoSchema } from "@/lib/shippingInfo.schema.js"
 import { addShippingInfoApi } from "@/services/user"
 import { useAuth } from "@/context/AuthContext"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+
 
 function AddShippingInfo({ setIsAction }) {
     const { token } = useAuth();

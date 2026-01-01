@@ -67,4 +67,9 @@ export const UserService = {
     return await UserRepository.deleteShippingInfo(userid, contactid);
   },
 
+  //Update shipping info
+  async updateShippingInfo(userid, contactid, data) {
+    return await UserRepository.updateShippingInfo(userid, contactid, data);
+  },
+
 };

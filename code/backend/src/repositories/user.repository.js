@@ -294,5 +294,19 @@ export const UserRepository = {
     return true;
   },
 
+  //Update shipping info
+  async updateShippingInfo(userid, contactid, payload) {
+    const { data, error } = await supabase
+      .from("usercontact")
+      .update(payload)
+      .eq("userid", userid)
+      .eq("contactid", contactid)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return true;
+  },
 
 };

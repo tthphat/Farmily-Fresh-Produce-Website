@@ -286,7 +286,6 @@ export async function addShippingInfoApi(data, token) {
 
 // delete shipping info
 export async function deleteShippingInfoApi(token, shippingID) {
-    console.log("deleteShippingInfoApi - Đã chạy vô đây");
     const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
         method: "DELETE",
         headers: {
@@ -300,5 +299,24 @@ export async function deleteShippingInfoApi(token, shippingID) {
         error.code = res.status;
         error.details = body;
         throw error;
+    }
+}
+
+// update shipping info
+export async function updateShippingInfo(token, shippingID, data) {
+    const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
+        method: "PATCH",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+        const body = await res.json();
+        throw new Error(
+            body?.message || "Cập nhật thông tin giao hàng thất bại"
+        );
     }
 }

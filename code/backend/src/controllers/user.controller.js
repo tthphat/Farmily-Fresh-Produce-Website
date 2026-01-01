@@ -225,4 +225,21 @@ export const UserController = {
     }
   },
 
+  //Update Shipping Info
+  async updateShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const contactid = req.params.shippingID;
+      const body = req.body;
+
+      const updated = await UserService.updateShippingInfo(userid, contactid, body);
+      res.json({
+        message: "Cập nhật thông tin nhận hàng thành công",
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in updateShippingInfo:", err);
+      next(err);
+    }
+  },
+
 };
