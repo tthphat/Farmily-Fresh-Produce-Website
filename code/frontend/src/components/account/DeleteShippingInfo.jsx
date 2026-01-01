@@ -9,6 +9,7 @@ import { deleteShippingInfoApi } from "@/services/user";
 function DeleteShippingInfo({ setIsAction, shippingID }) {
     const [open, setOpen] = useState(false);
     const { token } = useAuth();
+    const [error, setError] = useState(null);
 
     const DeleteShippingInfo = async () => {
         try {
@@ -16,7 +17,7 @@ function DeleteShippingInfo({ setIsAction, shippingID }) {
             setIsAction(true);
             setOpen(false);
         } catch (error) {
-            console.log(error);
+            setError(error.message);
         }
     }
 
@@ -32,6 +33,7 @@ function DeleteShippingInfo({ setIsAction, shippingID }) {
                         Bạn có chắc chắn muốn xóa thông tin nhận hàng này không?
                     </DialogDescription>
                 </DialogHeader>
+                {error && <p className="text-red-500">{error}</p>}
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline" type="button">Hủy</Button>

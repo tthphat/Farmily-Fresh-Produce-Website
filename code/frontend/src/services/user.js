@@ -294,6 +294,7 @@ export async function deleteShippingInfoApi(token, shippingID) {
     });
 
     if (!res.ok) {
+        const body = await res.json();
         const msg = body?.message || body?.error || "Có lỗi xảy ra khi xóa thông tin giao hàng";
         const error = new Error(msg);
         error.code = res.status;
@@ -315,8 +316,10 @@ export async function updateShippingInfo(token, shippingID, data) {
 
     if (!res.ok) {
         const body = await res.json();
-        throw new Error(
-            body?.message || body?.error || "Cập nhật thông tin giao hàng thất bại"
-        );
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi cập nhật thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
     }
 }

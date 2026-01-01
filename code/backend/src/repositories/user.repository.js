@@ -276,6 +276,20 @@ export const UserRepository = {
 
   //Delete shipping info
   async deleteShippingInfo(userid, contactid) {
+    const { data: checkIsDefault, error: checkIsDefaultError } = await supabase
+      .from("usercontact")
+      .select("contactid")
+      .eq("userid", userid)
+      .eq("contactid", contactid)
+      .eq("is_default", true)
+      .maybeSingle();
+
+    if (checkIsDefaultError) throw checkIsDefaultError;
+
+    if (!!checkIsDefault === true) {
+      throw new Error("Địa chỉ mặc định không thể xóa");
+    }
+
     const { error } = await supabase
       .from("usercontact")
       .update({ state: "deleted" })
