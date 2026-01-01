@@ -229,7 +229,7 @@ const NewsManagement = () => {
                                 )}
 
                                 {/* URL Fallback / Preview */}
-                                <div className="flex gap-2 items-center">
+                                {/* <div className="flex gap-2 items-center">
                                     <span className="text-xs text-gray-400 whitespace-nowrap">Current URL:</span>
                                     <input
                                         type="text"
@@ -238,7 +238,7 @@ const NewsManagement = () => {
                                         value={formData.newsimage}
                                         readOnly
                                     />
-                                </div>
+                                </div> */}
                                 {formData.newsimage && (
                                     <div className="mt-2 text-center">
                                         <img src={formData.newsimage} alt="Preview" className="h-20 mx-auto rounded border" />

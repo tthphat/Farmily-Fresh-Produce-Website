@@ -53,7 +53,7 @@
 	gap: 10px;
 }
 
-.PDetail-text .product-title .title  p {
+.PDetail-text .product-title .title p {
 	font-size: 20px;
 }
 
@@ -69,7 +69,7 @@
 }
 
 .PDetail-text .buying-info .total-cost {
-	text-decoration: underline;
+	/* text-decoration: underline; */
 	color: var(--green);
 }
 
@@ -88,22 +88,20 @@
 }
 
 .PDetail-description .AI-button {
-	background: linear-gradient(
-    90deg,
-		yellowgreen,
-		var(--light-green),
-    var(--green),
-		green
-  );
+	background: linear-gradient(90deg,
+			yellowgreen,
+			var(--light-green),
+			var(--green),
+			green);
 	width: fit-content;
-  color: white;
-  font-weight: 600;
-  border: none;
-  padding: 10px 30px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-align: center;
+	color: white;
+	font-weight: 600;
+	border: none;
+	padding: 10px 30px;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-align: center;
 }
 
 .PDetail-description .description {
@@ -159,15 +157,16 @@
 
 /* Thêm vào ProductDetail.css */
 .recipe-card {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(10px); /* Hiệu ứng mờ của Win11 */
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 12px;
-    padding: 16px;
-    transition: transform 0.2s ease;
+	background: rgba(255, 255, 255, 0.7);
+	backdrop-filter: blur(10px);
+	/* Hiệu ứng mờ của Win11 */
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	border-radius: 12px;
+	padding: 16px;
+	transition: transform 0.2s ease;
 }
 
 .recipe-card:hover {
-    transform: translateY(-4px);
-    background: rgba(255, 255, 255, 0.85);
+	transform: translateY(-4px);
+	background: rgba(255, 255, 255, 0.85);
 }
