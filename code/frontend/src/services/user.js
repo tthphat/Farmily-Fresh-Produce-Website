@@ -316,7 +316,7 @@ export async function updateShippingInfo(token, shippingID, data) {
     if (!res.ok) {
         const body = await res.json();
         throw new Error(
-            body?.message || "Cập nhật thông tin giao hàng thất bại"
+            body?.message || body?.error || "Cập nhật thông tin giao hàng thất bại"
         );
     }
 }

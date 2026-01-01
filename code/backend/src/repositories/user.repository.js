@@ -296,6 +296,27 @@ export const UserRepository = {
 
   //Update shipping info
   async updateShippingInfo(userid, contactid, payload) {
+    const { data: checkIsDefault, error: checkIsDefaultError } = await supabase
+      .from("usercontact")
+      .select("contactid")
+      .eq("userid", userid)
+      .eq("contactid", contactid)
+      .eq("is_default", true)
+      .maybeSingle();
+
+    if (checkIsDefaultError) throw checkIsDefaultError;
+
+    if (!!checkIsDefault === false && payload.is_default === true) {
+      await supabase
+        .from("usercontact")
+        .update({ is_default: false })
+        .eq("userid", userid);
+    }
+
+    if (!!checkIsDefault === true && payload.is_default === false) {
+      throw new Error("Địa chỉ mặc định là bắt buộc")
+    }
+
     const { data, error } = await supabase
       .from("usercontact")
       .update(payload)

@@ -15,14 +15,18 @@ export const shippingInfoSchema = z.object({
         emptyToUndefined,
         z.string().min(1, "Tên không được để trống").optional()
     ),
+
     phonenumber: z.preprocess(
         emptyToUndefined,
         z.string().min(10, "Số điện thoại không hợp lệ").optional()
     ),
+
     address: z.preprocess(
         emptyToUndefined,
         z.string().min(1, "Địa chỉ không được để trống").optional()
     ),
+
+    is_default: z.boolean().optional(),
 });
 
 export const shippingInfoPatchSchema = shippingInfoSchema.partial();

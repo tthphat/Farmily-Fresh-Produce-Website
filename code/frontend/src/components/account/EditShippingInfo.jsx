@@ -46,7 +46,7 @@ function EditShippingInfo({ setIsAction, info }) {
                 return;
             }
             await updateShippingInfo(token, info.contactid, data);
-            setIsAction(false);
+            setIsAction(true);
             setOpen(false);
         } catch (error) {
             setError("receiver", { message: error.message });
@@ -81,6 +81,14 @@ function EditShippingInfo({ setIsAction, info }) {
                             <Label htmlFor="address">Địa chỉ</Label>
                             <Input id="address" type="text" {...register("address")} placeholder={info.address} />
                             {errors.address && <p className="text-red-500 text-sm">{errors.address.message}</p>}
+                        </div>
+                        <div className="flex items-center gap-2 mt-2">
+                            <input
+                                type="checkbox"
+                                id="isDefault"
+                                {...register("is_default")}
+                            />
+                            <Label htmlFor="isDefault">Đặt làm địa chỉ mặc định</Label>
                         </div>
                     </div>
                     <DialogFooter className="mt-4">
