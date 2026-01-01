@@ -9,5 +9,4 @@ function formatDateTime(dateString) {
         minute: "2-digit",
     }).format(new Date(dateString));
 }
-
 export default formatDateTime;

@@ -231,6 +231,85 @@ export async function updateUserStatus(userId, status, token) {
     return body;
 }
 
+// Thêm sản phẩm vào danh sách yêu thích
+export async function addFavorite(productId) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        const error = new Error("Bạn cần đăng nhập để thêm sản phẩm yêu thích");
+        error.code = 401;
+        throw error;
+    }
+
+    const res = await fetch("/api/users/favorite", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify({ productId }),
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        // Trường hợp sản phẩm đã có trong danh sách yêu thích
+        if (res.status === 409) {
+            return {
+                alreadyExists: true,
+                message: body?.message || body?.error || "Sản phẩm đã ở trong danh sách yêu thích",
+            };
+        }
+
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi thêm sản phẩm yêu thích";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return {
+        alreadyExists: false,
+        ...body,
+    };
+}
+
+// Xóa sản phẩm khỏi danh sách yêu thích
+export async function removeFavorite(productId) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        const error = new Error("Bạn cần đăng nhập để xóa sản phẩm yêu thích");
+        error.code = 401;
+        throw error;
+    }
+
+    const res = await fetch(`/api/users/favorite/${productId}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi xóa sản phẩm yêu thích";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return body;
+}
+
 // get user shipping info
 export async function getUserShippingInfo(token) {
     const res = await fetch("/api/users/shipping-info", {

@@ -72,4 +72,13 @@ export const UserService = {
     return await UserRepository.updateShippingInfo(userid, contactid, data);
   },
 
+  //Add favorite
+  async addFavorite(userid, productid) {
+    return await UserRepository.addFavorite(userid, productid);
+  },
+
+  //Remove favorite
+  async removeFavorite(userid, productid) {
+    return await UserRepository.removeFavorite(userid, productid);
+  }
 };

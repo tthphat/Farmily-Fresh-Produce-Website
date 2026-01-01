@@ -4,7 +4,7 @@
 
 .P-container {
 	margin: auto;
-	width: 1300px;
+	width: 70%;
 	display: flex;
 	flex-direction: column;
 	gap: 30px;
@@ -127,9 +127,10 @@
 	justify-content: flex-start;
 	gap: 15px;
 }
-.P-products-list.P-products-list--compact {
+.P-products-list .P-products-list--compact {
 	grid-template-columns: repeat(auto-fit, minmax(220px, 247px));
 	justify-content: flex-start;
+	gap: 15px;
 }
 
 /* Combos và News*/

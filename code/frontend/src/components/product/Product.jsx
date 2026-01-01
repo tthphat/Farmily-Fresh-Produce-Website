@@ -34,13 +34,10 @@ const PRODUCT_TYPE_FILTERS = [
 
 export function repeatProductDisplays(products = []) {
 	return products.map((product) => (
-		<Link
-			key={product.productid}
-			href={`/product/product-detail?id=${product.productid}`}
-			className="block"
-		>
 			<ProductDisplay
 				type='food-frame'
+				key = {product.productid}
+				productId={product.productid}
 				productName={product.productname}
 				productImage={product.productimage || '/images/RedApple.jpg'}
 				price={product.priceperunit || 0}
@@ -52,7 +49,6 @@ export function repeatProductDisplays(products = []) {
 				buyingCount={DEFAULT_BUYING_COUNT}
 				customerCount={1}
 			/>
-		</Link>
 	));
 }
 
@@ -180,6 +176,8 @@ export default function Product() {
 		: [];
 	const isLastComboPage = currentComboPage === totalComboPages;
 
+
+
 	return (
 		<div className='P-page'>
 			<PageIntro text='Cửa hàng sản phẩm'/>
@@ -206,10 +204,9 @@ export default function Product() {
 							{openMenu === 'arrange' && (
 								<div className="arrange-dropdown">
 									{PRODUCT_TYPE_FILTERS.map((type) => (
-										<div>
+										<div key={type.label}>
 											<button
 												type="button"
-												key={type.label}
 												className={`item ${selectedType === type.id ? 'item-active' : ''}`}
 												onClick={() => handleSelectType(type.id)}
 											>

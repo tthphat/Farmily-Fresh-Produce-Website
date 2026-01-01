@@ -9,10 +9,10 @@ import QuantityStepper from '@/components/QuantityStepper'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Loading from '@/components/Loading'
-import { useAuth } from '@/context/AuthContext'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
+import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
-
+import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
@@ -24,9 +24,8 @@ const DEFAULT_BUYING_COUNT = 0;
 const DEFAULT_CUSTOMER_COUNT = 1;
 
 export default function ProductDetail() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+	const router = useRouter();
+	const searchParams = useSearchParams();
 	const [product, setProduct] = useState(null);
 	const [otherProducts, setOtherProducts] = useState([]);
 	const [loadingProduct, setLoadingProduct] = useState(true);
@@ -34,16 +33,28 @@ export default function ProductDetail() {
 	const [ratings, setRatings] = useState([]);
 	const [averageRating, setAverageRating] = useState(0);
 	const [ratingCount, setRatingCount] = useState(0);
+	const [buyingQuantity, setBuyingQuantity] = useState(1);
+	const { addToCart } = useCart();
 
-	useEffect(() => {
-		if (!loading && !user) {
-			router.replace('/login');
+	const handleAddToCart = () => {
+		if (product) {
+			addToCart(product, buyingQuantity);
+			alert('Đã thêm sản phẩm vào giỏ hàng!');
 		}
-	}, [loading, user, router]);
+	};
 
-	// Load dữ liệu sản phẩm + rating từ backend (Supabase)
+	const handleBuyNow = () => {
+		if (product) {
+			router.push(`/checkout?productId=${product.productid}&quantity=${buyingQuantity}`);
+		}
+	};
+
+	const { recipes, loading, getRecipes, setRecipes} = useAiRecipe();
 	useEffect(() => {
 		const id = searchParams.get('id');
+		if (typeof setRecipes === 'function') {
+        setRecipes([]); 
+    	}
 		if (!id) {
 			setError('Không tìm thấy mã sản phẩm');
 			setLoadingProduct(false);
@@ -59,14 +70,12 @@ export default function ProductDetail() {
 				const data = await fetchProductById(id);
 				if (isMounted) setProduct(data);
 
-				// Lấy thêm một số sản phẩm khác để hiển thị dưới
 				const list = await fetchProducts();
 				if (isMounted) {
 					const others = (list || []).filter(p => p.productid !== data.productid).slice(0, 5);
 					setOtherProducts(others);
 				}
 
-				// Lấy danh sách đánh giá cho sản phẩm
 				const ratingResult = await fetchProductRatings(id);
 				if (isMounted && ratingResult) {
 					setRatings(ratingResult.ratings || []);
@@ -85,16 +94,7 @@ export default function ProductDetail() {
 		return () => {
 			isMounted = false;
 		};
-	}, [searchParams]);
-
-	if (loading) {
-		return <Loading />;
-	}
-
-	// Khi chưa có user (đang redirect) thì không render nội dung chi tiết
-	if (!user) {
-		return null;
-	}
+	}, [searchParams, setRecipes]);
 
 	if (loadingProduct) {
 		return <Loading />;
@@ -115,16 +115,16 @@ export default function ProductDetail() {
 		return null;
 	}
 
-  return (
-    <div className="PDetail-page">
-      <PageIntro text='Chi tiết sản phẩm' />
+	return (
+		<div className="PDetail-page">
+			<PageIntro text='Chi tiết sản phẩm' />
 
 			<div className="PDetail-container">
 				<section className="PDetail-product-info">
 					<div className="product-image">
 						<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
 					</div>
-					
+
 					<div className="PDetail-text">
 						<div className="product-title">
 							<div className="title">
@@ -138,11 +138,15 @@ export default function ProductDetail() {
 						</div>
 
 						<div className="buying-info">
-							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {DEFAULT_CUSTOMER_COUNT * (product.unitamount || 1)} {product.unit || 'kg'}</p>
-							<QuantityStepper number={DEFAULT_CUSTOMER_COUNT} />
+							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {buyingQuantity * (product.unitamount || 1)} {product.unit || 'kg'}</p>
+							<QuantityStepper
+								number={buyingQuantity}
+								onIncrease={() => setBuyingQuantity(q => q + 1)}
+								onDecrease={() => setBuyingQuantity(q => Math.max(1, q - 1))}
+							/>
 							<div>
 								<span id='strong' className='mr-[10px]'>Tổng tiền thanh toán:</span>
-								<span className='total-cost'>{DEFAULT_CUSTOMER_COUNT * (product.priceperunit || 0)}đ</span>
+								<span className='total-cost'>{(buyingQuantity * (product.priceperunit || 0)).toLocaleString('vi-VN')}đ</span>
 							</div>
 						</div>
 
@@ -152,31 +156,101 @@ export default function ProductDetail() {
 								{renderStars(averageRating || 0)}
 								<span className='ml-[10px]'>{(averageRating || 0).toFixed(1)}</span>
 							</div>
-							<p className='rating-score'>({ratingCount} lượt đánh giá) 
+							<p className='rating-score'>({ratingCount} lượt đánh giá)
 								<Link className='comment-anchor' href='#user-rating'>Xem chi tiết</Link>
 							</p>
 						</div>
 
 						<div className="buttons">
-							<button id="greenButtonDecor">Mua ngay</button>
-							<button id="greenOutlineButtonDecor"><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
+							<button id="greenButtonDecor" onClick={handleBuyNow}>Mua ngay</button>
+							<button id="greenOutlineButtonDecor" onClick={handleAddToCart}><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
 						</div>
 					</div>
-					
+
 				</section>
+
 				<div className="PDetail-description">
-					<button className='AI-button'>
+					<button 
+						className='AI-button' 
+						onClick={() => getRecipes(product.productid)}
+						disabled={loading}
+					>
 						<i className="bi bi-stars mr-[10px]"></i>
-						Gợi ý món ăn từ AI
+						{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
 					</button>
-					<SectionTextDecor text='Mô tả sản phẩm'/>
+
+					{/* Phần hiển thị kết quả AI trong ProductDetail.jsx */}
+					{recipes?.length > 0 && (
+					<div className="mt-8 space-y-6">
+						<h3 className="text-xl font-bold text-green-700 flex items-center">
+						<i className="bi bi-magic mr-2"></i> Gợi ý món ngon cho bạn
+						</h3>
+
+						{recipes.map((recipe, index) => (
+						<div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+							{/* 1. Tiêu đề món ăn */}
+							<h4 className="text-lg font-bold text-gray-800 mb-2">
+							{index + 1}. {recipe.title}
+							</h4>
+
+							{/* 2. Phần Chuẩn bị */}
+							<p className="text-sm text-gray-600 mb-4 italic">
+							- {recipe.preparation}
+							</p>
+
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							{/* 3. Danh sách nguyên liệu */}
+							<div>
+								<span className="text-sm font-bold text-green-600 uppercase tracking-wider">Nguyên liệu:</span>
+								<ul className="mt-2 space-y-1">
+									{recipe.ingredients.map((ing, i) => (
+										<li key={i} className="text-sm text-gray-700 flex items-center">
+											<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
+											
+											{/* Nếu AI trả về ID sản phẩm liên kết, dùng Link để chuyển trang */}
+											{ing.linkedProductId ? (
+												<Link 
+													href={`/product/product-detail?id=${ing.linkedProductId}`}
+													className="text-green-600 font-semibold hover:underline flex items-center"
+													onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+												>
+													{ing.name}
+													<i className="bi bi-arrow-right-short text-lg"></i>
+												</Link>
+											) : (
+												// Nếu không có sản phẩm trong shop, hiện text thường
+												<span>{ing.name || ing}</span> 
+											)}
+										</li>
+									))}
+								</ul>
+							</div>
+
+							{/* 4. Các bước thực hiện */}
+							<div>
+								<span className="text-sm font-bold text-orange-600 uppercase tracking-wider">Cách làm:</span>
+								<div className="mt-2 space-y-3">
+								{recipe.steps.map((step, i) => (
+									<div key={i} className="text-sm text-gray-700">
+									<span className="font-bold text-orange-400 mr-1">{i + 1}.</span> {step}
+									</div>
+								))}
+								</div>
+							</div>
+							</div>
+						</div>
+						))}
+					</div>
+					)}
+
+					<SectionTextDecor text='Mô tả sản phẩm' />
 					<div className='description'>
 						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
 					</div>
 				</div>
 
 				<section className="other-products">
-					<SectionTextDecor text='Một số sản phẩm khác'/>
+					<SectionTextDecor text='Một số sản phẩm khác' />
 					<Devider />
 					<div className="list">
 						{repeatProductDisplays(otherProducts)}
@@ -184,13 +258,13 @@ export default function ProductDetail() {
 				</section>
 
 				<section id='user-rating' className="user-rating">
-					<SectionTextDecor text='Đánh giá'/>
+					<SectionTextDecor text='Đánh giá' />
 					<RatingSection ratings={ratings} />
 				</section>
 
 				<NewsSection />
 			</div>
-				
-    </div>
-  )
+
+		</div>
+	)
 }

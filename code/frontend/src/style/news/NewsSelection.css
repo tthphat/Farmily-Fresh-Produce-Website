@@ -1,9 +1,19 @@
 /* Main Container */
 .news-container {
     width: 100%;
-    max-width: 1200px;
+    margin-bottom: 50px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.news-information {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
     margin: 0 auto;
-    padding: 20px 0;
 }
 
 /* Controls Header (Search + Sort) */
@@ -26,7 +36,7 @@
     overflow: hidden;
     background-color: #fff;
     width: 100%;
-    max-width: 300px;
+    max-width: 500px;
     /* Fixed width as per design intent */
 }
 
@@ -116,9 +126,8 @@
 /* Grid Layout */
 .news-selection {
     display: grid;
-    /* 3 Columns on Desktop */
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
     width: 100%;
 }
 
