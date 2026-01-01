@@ -8,7 +8,7 @@ export const ReceiptService = {
 
     async checkout(userId, checkoutData) {
         let {
-            contactNo,
+            contactId,
             receiver,
             address,
             phoneNumber,
@@ -21,8 +21,8 @@ export const ReceiptService = {
             details
         } = checkoutData;
 
-        // If no existing contactNo is provided, create a new contact
-        if (!contactNo && receiver && address && phoneNumber) {
+        // If no existing contactId is provided, create a new contact
+        if (!contactId && receiver && address && phoneNumber) {
             const newContact = await UserRepository.createUserContact({
                 userid: userId,
                 receiver,
@@ -30,23 +30,23 @@ export const ReceiptService = {
                 phonenumber: phoneNumber,
                 state: 'using'
             });
-            contactNo = newContact.contactid;
+            contactId = newContact.contactid;
         }
 
-        if (!contactNo) {
-            throw new Error("Missing delivery information (contactNo or address details)");
+        if (!contactId) {
+            throw new Error("Missing delivery information (contactId or address details)");
         }
 
         // 1. Create the Receipt
         const newReceipt = await ReceiptRepository.createReceipt({
             userid: userId,
-            contactid: contactNo,
+            contactid: contactId,
             shipcost: shipCost,
-            totalmoney: totalMoney, // This assumes the totalMoney is calculated and passed from FE or previously validated
-            usernote: userNote,
-            svoucherid: sVoucherId,
-            pvoucherid: pVoucherId,
-            payingmethod: payingMethod
+            totalmoney: totalMoney,
+            usernote: userNote || null,
+            shipvoucher: sVoucherId,
+            productvoucher: pVoucherId,
+            paymentmethod: payingMethod
             // createdate will be handled by default value in DB (NOW()) typically, but user schema has DEFAULT NOW()
         });
 

@@ -190,7 +190,7 @@ export default function CheckoutPage() {
 			userNote: formData.note,     // Map to backend expected field
 			shipCost: shippingFee,       // Add ship cost
 			totalMoney: finalTotal,      // Add total money
-			contactNo: selectedContactId,
+			contactId: selectedContactId,
 			sVoucherId: selectedShipVoucher?.voucherid || null,
 			pVoucherId: selectedProductVoucher?.voucherid || null,
 			items: checkoutItems.map(item => ({
@@ -198,7 +198,7 @@ export default function CheckoutPage() {
 				quantity: item.quantity,
 				price: item.product.priceperunit
 			})),
-			payingMethod: paymentMethod
+			payingMethod: paymentMethod === 'cod' ? 'Cash' : 'E-banking'
 		};
 
 		console.log("Submitting Order:", payload);

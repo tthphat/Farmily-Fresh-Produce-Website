@@ -5,7 +5,7 @@ export const ReceiptController = {
     try {
       const userId = req.user.userid; // Assumes verifyToken middleware adds user info to req.user
       const {
-        contactNo,
+        contactId,
         receiver,
         address,
         phone,
@@ -13,7 +13,9 @@ export const ReceiptController = {
         totalMoney,
         userNote,
         sVoucherId,
+        shipvoucher,
         pVoucherId,
+        productvoucher,
         payingMethod,
         items // Array of { productId, quantity, price }
       } = req.body;
@@ -25,23 +27,23 @@ export const ReceiptController = {
       if (!payingMethod) {
         throw new Error("Payment method is required");
       }
-      // Validate address info if contactNo is missing
-      if (!contactNo) {
+      // Validate address info if contactId is missing
+      if (!contactId) {
         if (!receiver || !address || !phone) {
           throw new Error("Delivery address information (name, address, phone) is required if no contact ID is provided.");
         }
       }
 
       const receipt = await ReceiptService.checkout(userId, {
-        contactNo,
+        contactId,
         receiver,
         address,
         phoneNumber: phone,
         shipCost,
         totalMoney,
         userNote,
-        sVoucherId,
-        pVoucherId,
+        sVoucherId: sVoucherId || shipvoucher,
+        pVoucherId: pVoucherId || productvoucher,
         payingMethod,
         details: items
       });
