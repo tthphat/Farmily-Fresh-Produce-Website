@@ -60,5 +60,10 @@ export const UserService = {
   //Remove favorite
   async removeFavorite(userid, productid) {
     return await UserRepository.removeFavorite(userid, productid);
+  },
+
+  // Get user contacts
+  async getUserContacts(userid) {
+    return await UserRepository.getUserContacts(userid);
   }
 };

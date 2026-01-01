@@ -58,21 +58,21 @@ export const UserRepository = {
     const { data, error } = await supabase
       .from("userfavorite")
       .select(`
-    adddate,
-    product:productid (
-      productid,
-      productname,
-      productimage,
-      productdescription,
-      unit,
-      unitamount,
-      priceperunit,
-      purchases,
-      rate,
-      rate_count,
-      rate_sum
-    )
-  `)
+        adddate,
+        product:productid (
+          productid,
+          productname,
+          productimage,
+          productdescription,
+          unit,
+          unitamount,
+          priceperunit,
+          purchases,
+          rate,
+          rate_count,
+          rate_sum
+        )
+      `)
       .eq("userid", userid)
       .order("adddate", { ascending: false })
       .range(offset, offset + limit - 1);
@@ -279,7 +279,23 @@ export const UserRepository = {
         totalItems: count
       }
     };
+  },
+
+  // Get User Contacts
+  async getUserContacts(userid) {
+    const { data, error } = await supabase
+      .from("usercontact")
+      .select("*")
+      .eq("userid", userid)
+      .eq("state", "using")
+      .eq("state", "using");
+
+    console.log(`[UserRepository] getUserContacts for ${userid}:`, data?.length || 0, "records found.");
+
+    if (error) throw new Error(error.message);
+    return data;
   }
+
 
 
 };

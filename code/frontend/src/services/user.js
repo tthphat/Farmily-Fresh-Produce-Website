@@ -309,3 +309,27 @@ export async function removeFavorite(productId) {
     }
     return body;
 }
+
+// Lấy danh sách địa chỉ nhận hàng của user
+export async function getUserContacts() {
+    const token = localStorage.getItem("token");
+    if (!token) return [];
+
+    const res = await fetch("/api/users/contacts", {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+
+    if (!res.ok) {
+        const errorText = await res.text();
+        console.error(`Failed to fetch user contacts: ${res.status} ${res.statusText}`, errorText);
+        return [];
+    }
+
+    try {
+        return await res.json();
+    } catch {
+        return [];
+    }
+}
