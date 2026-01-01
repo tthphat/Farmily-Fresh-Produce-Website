@@ -10,6 +10,7 @@ import { createOrder } from '@/services/receipt'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
+import formatMoney from '@/lib/formatPrice'
 
 export default function CheckoutPage() {
 	const searchParams = useSearchParams();
@@ -330,7 +331,7 @@ export default function CheckoutPage() {
 										<div className="Checkout-product-info">
 											<h4>{item.product.productname}</h4>
 											<p>Số lượng: {item.quantity * (item.product.unitamount || 1)} {item.product.unit || 'kg'}</p>
-											<p>{(item.product.priceperunit || 0).toLocaleString('vi-VN')}đ / {item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
+											<p>{formatMoney(item.product.priceperunit || 0)} / {item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
 										</div>
 									</div>
 								))}
@@ -341,7 +342,7 @@ export default function CheckoutPage() {
 
 						<div className="Checkout-summary-row mt-4 pt-4 border-t">
 							<span>Tạm tính</span>
-							<span>{totalProductPrice.toLocaleString('vi-VN')}đ</span>
+							<span>{formatMoney(totalProductPrice)}</span>
 						</div>
 
 						{/* Voucher Selection */}
@@ -363,7 +364,7 @@ export default function CheckoutPage() {
 												{selectedShipVoucher?.voucherid === v.voucherid && <span className="text-green-600 font-bold">✓</span>}
 											</div>
 											<p className="font-bold text-xs text-gray-800 line-clamp-1 mt-1">{v.vouchertitle}</p>
-											<p className="text-sm font-black text-green-600">{Number(v.discount).toLocaleString('vi-VN')}đ</p>
+											<p className="text-sm font-black text-green-600">{formatMoney(v.discount)}</p>
 											<p className="text-[10px] text-gray-400 italic">HSD: {v.enddate}</p>
 										</div>
 									))}
@@ -399,13 +400,13 @@ export default function CheckoutPage() {
 
 						<div className="Checkout-summary-row">
 							<span>Phí vận chuyển</span>
-							<span>{shippingFee.toLocaleString('vi-VN')}đ</span>
+							<span>{formatMoney(shippingFee)}</span>
 						</div>
 
 						{selectedShipVoucher && (
 							<div className="Checkout-summary-row text-green-600">
 								<span>Voucher Vận Chuyển</span>
-								<span>-{Number(selectedShipVoucher.discount).toLocaleString('vi-VN')}đ</span>
+								<span>-{formatMoney(selectedShipVoucher.discount)}</span>
 							</div>
 						)}
 						{selectedProductVoucher && (
@@ -426,8 +427,8 @@ export default function CheckoutPage() {
 												return acc;
 											}, 0);
 										}
-										return (eligibleTotal * (discountPercent / 100)).toLocaleString('vi-VN');
-									})()}đ
+										return formatMoney(eligibleTotal * (discountPercent / 100));
+									})()}
 								</span>
 							</div>
 						)}
@@ -463,8 +464,8 @@ export default function CheckoutPage() {
 									// Final Total
 									// Ensure non-negative
 									const final = Math.max(0, totalProductPrice - productDiscount + shippingFee - shipDiscount);
-									return final.toLocaleString('vi-VN');
-								})()}đ
+									return formatMoney(final);
+								})()}
 							</span>
 						</div>
 
