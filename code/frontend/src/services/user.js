@@ -333,3 +333,94 @@ export async function getUserContacts() {
         return [];
     }
 }
+
+export async function getUserShippingInfo(token) {
+    const res = await fetch("/api/users/shipping-info", {
+        headers: {
+            "Authorization": "Bearer " + token,
+        },
+    });
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+    
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return body;
+}
+
+// add shipping info
+export async function addShippingInfoApi(data, token) {
+    const res = await fetch("/api/users/shipping-info", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(data),
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi thêm thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+    return body;
+}
+
+// delete shipping info
+export async function deleteShippingInfoApi(token, shippingID) {
+    const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": "Bearer " + token,
+        }
+    });
+
+    if (!res.ok) {
+        const body = await res.json();
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi xóa thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+}
+
+// update shipping info
+export async function updateShippingInfo(token, shippingID, data) {
+    const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
+        method: "PATCH",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+        const body = await res.json();
+        const msg = body?.message || body?.error || "Có lỗi xảy ra khi cập nhật thông tin giao hàng";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+}

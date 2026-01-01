@@ -20,6 +20,10 @@ router.patch("/user", verifyToken, UserController.updateProfile);
 
 // Favorite products
 router.get("/favorite", verifyToken, UserController.getFavorites);
+router.get("/shipping-info", verifyToken, UserController.getUserShippingInfo);
+router.post("/shipping-info", verifyToken, UserController.addShippingInfo);
+router.delete("/shipping-info/:shippingID", verifyToken, UserController.deleteShippingInfo);
+router.patch("/shipping-info/:shippingID", verifyToken, UserController.updateShippingInfo);
 router.post("/favorite", verifyToken, UserController.addFavorite);
 router.delete("/favorite/:productId", verifyToken, UserController.removeFavorite);
 

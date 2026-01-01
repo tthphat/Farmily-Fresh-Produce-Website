@@ -294,8 +294,108 @@ export const UserRepository = {
 
     if (error) throw new Error(error.message);
     return data;
-  }
+  },
 
+  //Get shipping info
+  async getUserShippingInfo(userid) {
+    const { data, error } = await supabase
+      .from("usercontact")
+      .select("*")
+      .eq("userid", userid)
+      .eq("state", "using");
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  // Add shipping info
+  async addShippingInfo(userid, payload) {
+    if (payload.is_default === true) {
+      await supabase
+        .from("usercontact")
+        .update({ is_default: false })
+        .eq("userid", userid);
+    }
+
+    // 3. Insert new address
+    const { data, error } = await supabase
+      .from("usercontact")
+      .insert({
+        ...payload,
+        userid,
+        state: "using"
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  },
+
+  //Delete shipping info
+  async deleteShippingInfo(userid, contactid) {
+    const { data: checkIsDefault, error: checkIsDefaultError } = await supabase
+      .from("usercontact")
+      .select("contactid")
+      .eq("userid", userid)
+      .eq("contactid", contactid)
+      .eq("is_default", true)
+      .maybeSingle();
+
+    if (checkIsDefaultError) throw checkIsDefaultError;
+
+    if (!!checkIsDefault === true) {
+      throw new Error("Địa chỉ mặc định không thể xóa");
+    }
+
+    const { error } = await supabase
+      .from("usercontact")
+      .update({ state: "deleted" })
+      .eq("userid", userid)
+      .eq("contactid", contactid);
+
+    if (error) throw error;
+
+    return true;
+  },
+
+  //Update shipping info
+  async updateShippingInfo(userid, contactid, payload) {
+    const { data: checkIsDefault, error: checkIsDefaultError } = await supabase
+      .from("usercontact")
+      .select("contactid")
+      .eq("userid", userid)
+      .eq("contactid", contactid)
+      .eq("is_default", true)
+      .maybeSingle();
+
+    if (checkIsDefaultError) throw checkIsDefaultError;
+
+    if (!!checkIsDefault === false && payload.is_default === true) {
+      await supabase
+        .from("usercontact")
+        .update({ is_default: false })
+        .eq("userid", userid);
+    }
+
+    if (!!checkIsDefault === true && payload.is_default === false) {
+      throw new Error("Địa chỉ mặc định là bắt buộc")
+    }
+
+    const { data, error } = await supabase
+      .from("usercontact")
+      .update(payload)
+      .eq("userid", userid)
+      .eq("contactid", contactid)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return true;
+  },
 
 
 };

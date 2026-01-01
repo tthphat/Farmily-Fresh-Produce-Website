@@ -52,6 +52,26 @@ export const UserService = {
     return await UserRepository.getFavorites(userid, limit, offset);
   },
 
+  //Get shipping info
+  async getUserShippingInfo(userid) {
+    return await UserRepository.getUserShippingInfo(userid);
+  },
+
+  //Add shipping info
+  async addShippingInfo(userid, data) {
+    return await UserRepository.addShippingInfo(userid, data);
+  },
+
+  //Delete shipping info
+  async deleteShippingInfo(userid, contactid) {
+    return await UserRepository.deleteShippingInfo(userid, contactid);
+  },
+
+  //Update shipping info
+  async updateShippingInfo(userid, contactid, data) {
+    return await UserRepository.updateShippingInfo(userid, contactid, data);
+  },
+
   //Add favorite
   async addFavorite(userid, productid) {
     return await UserRepository.addFavorite(userid, productid);
