@@ -32,11 +32,6 @@ function EditShippingInfo({ setIsAction, info }) {
         setError } = useForm({
             resolver: zodResolver(shippingInfoPatchSchema),
             mode: "onSubmit",
-            // defaultValues: {
-            //     receiver: info.receiver,
-            //     phonenumber: info.phonenumber,
-            //     address: info.address,
-            // },
         });
 
     const onSubmit = async (data) => {

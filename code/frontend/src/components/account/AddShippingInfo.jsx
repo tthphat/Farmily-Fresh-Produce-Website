@@ -68,6 +68,14 @@ function AddShippingInfo({ setIsAction }) {
                             <Input id="address" type="text" {...register("address")} />
                             {errors.address && <p className="text-red-500 text-sm">{errors.address.message}</p>}
                         </div>
+                        <div className="flex items-center gap-2 mt-2">
+                            <input
+                                type="checkbox"
+                                id="isDefault"
+                                {...register("is_default")}
+                            />
+                            <Label htmlFor="isDefault">Địa chỉ mặc định</Label>
+                        </div>
                     </div>
                     <DialogFooter className="mt-4">
                         <DialogClose asChild>

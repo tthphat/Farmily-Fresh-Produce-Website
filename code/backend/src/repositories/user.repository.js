@@ -251,18 +251,12 @@ export const UserRepository = {
 
   // Add shipping info
   async addShippingInfo(userid, payload) {
-    // 1. Check default address
-    const { data: defaultAddress, error: checkError } = await supabase
-      .from("usercontact")
-      .select("contactid")
-      .eq("userid", userid)
-      .eq("is_default", true)
-      .maybeSingle();
-
-    if (checkError) throw checkError;
-
-    // 2. Decide is_default
-    const isDefault = defaultAddress ? false : true;
+    if (payload.is_default === true) {
+      await supabase
+        .from("usercontact")
+        .update({ is_default: false })
+        .eq("userid", userid);
+    }
 
     // 3. Insert new address
     const { data, error } = await supabase
@@ -270,7 +264,6 @@ export const UserRepository = {
       .insert({
         ...payload,
         userid,
-        is_default: isDefault,
         state: "using"
       })
       .select()

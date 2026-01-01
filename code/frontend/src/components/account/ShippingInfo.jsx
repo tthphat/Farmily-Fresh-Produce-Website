@@ -1,6 +1,5 @@
 "use client";
 
-import { useAccount } from "@/context/AccountContext";
 import { useState, useEffect } from "react";
 import { getUserShippingInfo } from "@/services/user";
 import { useAuth } from "@/context/AuthContext";
@@ -47,7 +46,7 @@ function ShippingInfo() {
                     </div>
                 </div>
             ))}
-            <AddShippingInfo setIsAdd={setIsAction} />
+            <AddShippingInfo setIsAction={setIsAction} />
         </div>
     );
 }
