@@ -179,7 +179,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 				className="PD-container"
 				href={`/product/product-detail?id=${productId}`}
 			>
-				<img src={productImage} alt='Red Apple'></img>
+				<img src={productImage} alt='Product picture'></img>
 
 				<div className="PD-information">
 					<div className="PD-title">

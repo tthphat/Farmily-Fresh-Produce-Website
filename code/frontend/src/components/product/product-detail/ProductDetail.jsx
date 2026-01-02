@@ -35,6 +35,37 @@ export default function ProductDetail() {
 	const [ratingCount, setRatingCount] = useState(0);
 	const [buyingQuantity, setBuyingQuantity] = useState(1);
 	const { addToCart } = useCart();
+	const [isZoomOpen, setIsZoomOpen] = useState(false);
+	const [zoomScale, setZoomScale] = useState(1);
+
+	useEffect(() => {
+		if (isZoomOpen) {
+			const prevOverflow = document.body.style.overflow;
+			document.body.style.overflow = 'hidden';
+			return () => {
+				document.body.style.overflow = prevOverflow;
+			};
+		}
+	}, [isZoomOpen]);
+
+	const handleCloseZoom = () => {
+		setIsZoomOpen(false);
+		setZoomScale(1);
+	};
+
+	const handleZoom = (delta) => {
+		setZoomScale(prev => {
+			const next = Math.min(4, Math.max(1, prev + delta));
+			return Number(next.toFixed(2));
+		});
+	};
+
+	const handleWheelZoom = (event) => {
+		// Ngăn cuộn trang khi đang zoom ảnh
+		event.preventDefault();
+		const delta = event.deltaY < 0 ? 0.25 : -0.25;
+		handleZoom(delta);
+	};
 
 	const handleAddToCart = () => {
 		if (product) {
@@ -122,7 +153,13 @@ export default function ProductDetail() {
 			<div className="PDetail-container">
 				<section className="PDetail-product-info">
 					<div className="product-image">
-						<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
+						<button
+							type="button"
+							className="product-image-button"
+							onClick={() => setIsZoomOpen(true)}
+						>
+							<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
+						</button>
 					</div>
 
 					<div className="PDetail-text">
@@ -168,6 +205,53 @@ export default function ProductDetail() {
 					</div>
 
 				</section>
+
+				{isZoomOpen && (
+					<div
+						className="image-zoom-overlay"
+						onClick={handleCloseZoom}
+					>
+						<div
+							className="image-zoom-content"
+							onClick={(e) => e.stopPropagation()}
+							onWheel={handleWheelZoom}
+						>
+							<button
+								type="button"
+								className="image-zoom-close"
+								onClick={handleCloseZoom}
+							>
+								×
+							</button>
+							<div className="image-zoom-toolbar">
+								<button
+									type="button"
+									className="zoom-btn"
+									onClick={() => handleZoom(-0.25)}
+									disabled={zoomScale <= 1}
+								>
+									-
+								</button>
+								<span className="zoom-percentage">{Math.round(zoomScale * 100)}%</span>
+								<button
+									type="button"
+									className="zoom-btn"
+									onClick={() => handleZoom(0.25)}
+									disabled={zoomScale >= 4}
+								>
+									+
+								</button>
+							</div>
+							<div className="image-zoom-img-wrapper">
+								<img
+									src={product.productimage || '/images/RedApple.jpg'}
+									alt="product zoom"
+									style={{ transform: `scale(${zoomScale})` }}
+								/>
+							</div>
+						</div>
+					</div>
+				)}
 
 				<div className="PDetail-description">
 					<button
