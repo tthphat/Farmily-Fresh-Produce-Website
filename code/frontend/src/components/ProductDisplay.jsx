@@ -1,9 +1,41 @@
 import React, { useEffect, useState } from 'react'
 import '../style/ProductDisplay.css'
 import QuantityStepper from './QuantityStepper'
-import { addFavorite, removeFavorite } from '@/services/user'
+import { addFavorite, removeFavorite, fetchFavorite } from '@/services/user'
 import Link from 'next/link'
 import { useCart } from '@/context/CartContext'
+import { useAuth } from '@/context/AuthContext'
+import { useRouter } from 'next/navigation'
+
+// Simple in-memory cache để không gọi API yêu thích cho từng sản phẩm
+let favoriteIdSet = null; // Set các productId đã yêu thích
+let favoriteLoadingPromise = null;
+
+async function loadFavoriteIdsOnce() {
+	// Nếu đã có cache thì dùng luôn
+	if (favoriteIdSet) return favoriteIdSet;
+	// Nếu đang có request đang chạy, dùng lại promise đó
+	if (favoriteLoadingPromise) return favoriteLoadingPromise;
+
+	favoriteLoadingPromise = (async () => {
+		try {
+			const res = await fetchFavorite(1, 100);
+			const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+			favoriteIdSet = new Set(
+				list.map((fav) => fav.productid || fav.product?.productid || fav.product_id)
+			);
+			return favoriteIdSet;
+		} catch (err) {
+			console.warn('Không tải được danh sách yêu thích', err);
+			favoriteIdSet = new Set();
+			return favoriteIdSet;
+		} finally {
+			favoriteLoadingPromise = null;
+		}
+	})();
+
+	return favoriteLoadingPromise;
+}
 
 // Reusable price display component
 export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
@@ -24,6 +56,8 @@ export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
 export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount }) {
 
 	const [isFavorite, setIsFavorite] = useState(false);
+	const { user } = useAuth();
+	const router = useRouter();
 
 	// Lập thông tin sản phẩm để thêm vào giỏ hàng
 	const [product, setProduct] = useState(null);
@@ -44,16 +78,44 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		});
 	}, [productId, productName, productImage, newPrice, price, unit, unitAmount]);
 
+	// Kiểm tra sản phẩm này có trong danh sách yêu thích ban đầu không
+	useEffect(() => {
+		if (!user || !productId) {
+			setIsFavorite(false);
+			return;
+		}
+
+		let isMounted = true;
+		const checkFavorite = async () => {
+			const idSet = await loadFavoriteIdsOnce();
+			if (!isMounted) return;
+			setIsFavorite(idSet.has(productId));
+		};
+
+		checkFavorite();
+
+		return () => {
+			isMounted = false;
+		};
+	}, [user, productId]);
+
 	const handleFavoriteClick = async (e) => {
 		e.preventDefault();
 		e.stopPropagation();
+		if (!user) {
+			router.push('/login');
+			return;
+		}
 		if (!productId) return;
 		try {
 			const result = await addFavorite(productId);
 			if (result?.alreadyExists) {
-				alert(result.message || 'Sản phẩm đã ở trong danh sách yêu thích');
+				alert(result.message || '! Sản phẩm đã ở trong danh sách yêu thích !');
 			} else {
 				setIsFavorite(true);
+				// Cập nhật cache để các component khác đồng bộ
+				if (!favoriteIdSet) favoriteIdSet = new Set();
+				favoriteIdSet.add(productId);
 				alert('Đã thêm sản phẩm vào yêu thích');
 			}
 		} catch (err) {
@@ -71,6 +133,10 @@ export default function ProductDisplay({ type, productId, productName, productIm
 			const result = await removeFavorite(productId);
 			if (result) {
 				alert('Đã xóa sản phẩm khỏi yêu thích');
+				setIsFavorite(false);
+				if (favoriteIdSet) {
+					favoriteIdSet.delete(productId);
+				}
 			}
 			// Reload trang sau khi xóa
 			window.location.reload();
@@ -82,14 +148,29 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	};
 
 	// Thêm sản phẩm vào giỏ hàng
-	const { addToCart } = useCart();
+	const { addToCart, cartItems } = useCart();
 	const handleAddToCart = (e) => {
 		e.preventDefault();
 		e.stopPropagation();
-		if (product) {
-			addToCart(product, 1);
-			alert('Đã thêm sản phẩm vào giỏ hàng!');
+		if (!user) {
+			router.push('/login');
+			return;
 		}
+		if (!product) return;
+
+		// Kiểm tra sản phẩm đã tồn tại trong giỏ chưa
+		const exists = cartItems.some((item) => {
+			const id = item.product.productid || item.product._id || item.product.id;
+			return id === product.productid;
+		});
+
+		if (exists) {
+			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
+			return;
+		}
+
+		addToCart(product, 1);
+		alert('Đã thêm sản phẩm vào giỏ hàng!');
 	};
 
 	if (type === 'food-frame') {
@@ -191,7 +272,10 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'combo') {
 		return (
-			<div className="PD-container4">
+			<Link 
+				href={`/product/product-detail?id=${productId}`}
+				className="PD-container4"
+			>
 				<div className="time-banner">
 					10-11-2025 → 20-11-2025
 				</div>
@@ -218,7 +302,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 						</div>
 					</div>
 				</div>
-			</div>
+			</Link>
 		)
 	}
 }

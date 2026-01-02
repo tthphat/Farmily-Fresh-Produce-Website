@@ -114,4 +114,32 @@ export const ProductController = {
       next(err);
     }
   },
+
+	async getHighestRatedProducts(req, res, next) {
+		try {
+			const limit = parseInt(req.query.limit);
+			const products = await ProductService.getHighestRatedProducts(limit);
+      res.json({
+        success: true,
+        data: products,
+      });
+		}
+		catch(error) {
+			next(error);
+		}
+	},
+
+	async getLimitedNewsProducts(req, res, next) {
+		try {
+			const limit = parseInt(req.query.limit);
+			const products = await ProductService.getLimitedNewsProducts(limit);
+      res.json({
+        success: true,
+        data: products,
+      });
+		}
+		catch(error) {
+			next(error);
+		}
+	},
 };

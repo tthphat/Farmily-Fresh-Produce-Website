@@ -34,21 +34,21 @@ const PRODUCT_TYPE_FILTERS = [
 
 export function repeatProductDisplays(products = []) {
 	return products.map((product) => (
-			<ProductDisplay
-				type='food-frame'
-				key = {product.productid}
-				productId={product.productid}
-				productName={product.productname}
-				productImage={product.productimage || '/images/RedApple.jpg'}
-				price={product.priceperunit || 0}
-				newPrice={0}
-				unit={product.unit || 'kg'}
-				unitAmount={product.unitamount || 1}
-				ratingScore={DEFAULT_RATING_SCORE}
-				ratingCount={DEFAULT_RATING_COUNT}
-				buyingCount={DEFAULT_BUYING_COUNT}
-				customerCount={1}
-			/>
+		<ProductDisplay
+			type='food-frame'
+			key = {product.productid}
+			productId={product.productid}
+			productName={product.productname}
+			productImage={product.productimage || '/images/RedApple.jpg'}
+			price={product.priceperunit || 0}
+			newPrice={0}
+			unit={product.unit || 'kg'}
+			unitAmount={product.unitamount || 1}
+			ratingScore={Math.floor(product.rate * 10) / 10}
+			ratingCount={product.rate_count}
+			buyingCount={product.purchases}
+			customerCount={1}
+		/>
 	));
 }
 
@@ -63,6 +63,9 @@ export default function Product() {
 	const [loadingCombos, setLoadingCombos] = useState(true);
 	const [comboError, setComboError] = useState(null);
 	const [selectedType, setSelectedType] = useState(null); // ptypeid hiện tại
+	const [searchInput, setSearchInput] = useState(""); // giá trị người dùng nhập
+	const [activeKeyword, setActiveKeyword] = useState(""); // từ khóa thực sự dùng để fetch
+	const [sortOption, setSortOption] = useState("none"); // cách sắp xếp hiện tại
 
 	// Tự động điều chỉnh current page nếu dữ liệu thay đổi
 	useEffect(() => {
@@ -86,7 +89,10 @@ export default function Product() {
 			setLoading(true);
 			setError(null);
 			try {
-				const data = await fetchProducts({ ptypeId: selectedType ?? undefined });
+				const data = await fetchProducts({
+					ptypeId: selectedType ?? undefined,
+					keyword: activeKeyword || undefined,
+				});
 				if (isMounted) setProducts(data || []);
 			} catch (err) {
 				console.error('Load products failed', err);
@@ -100,7 +106,7 @@ export default function Product() {
 		return () => {
 			isMounted = false;
 		};
-	}, [selectedType]);
+	}, [selectedType, activeKeyword]);
 
 	// Load combo từ backend (dựa trên bảng ProductCombo)
 	useEffect(() => {
@@ -156,10 +162,53 @@ export default function Product() {
 		setOpenMenu(null);
 	};
 
+	const handleSelectSort = (option) => {
+		setSortOption(option);
+		setCurrentProductPage(1);
+		setOpenMenu(null);
+	};
+
+	const handleSearch = () => {
+		// Chỉ khi bấm nút search mới áp dụng từ khóa
+		const keyword = searchInput.trim();
+		setActiveKeyword(keyword);
+		setCurrentProductPage(1);
+		setCurrentComboPage(1);
+	};
+
 	// Tính toán phân trang cho sản phẩm
 	const totalProductPages = Math.max(1, Math.ceil((products?.length || 0) / PRODUCTS_PER_PAGE) || 1);
+	const sortedProducts = React.useMemo(() => {
+		const arr = [...(products || [])];
+		const toNum = (v) => (typeof v === 'number' ? v : v ? Number(v) : 0);
+
+		switch (sortOption) {
+			case 'newest':
+				// ưu tiên createdate, fallback productid
+				return arr.sort((a, b) => {
+					const aTime = a.createdate ? new Date(a.createdate).getTime() : 0;
+					const bTime = b.createdate ? new Date(b.createdate).getTime() : 0;
+					if (aTime !== bTime) return bTime - aTime;
+					return toNum(b.productid) - toNum(a.productid);
+				});
+			case 'price_desc':
+				return arr.sort((a, b) => toNum(b.priceperunit) - toNum(a.priceperunit));
+			case 'price_asc':
+				return arr.sort((a, b) => toNum(a.priceperunit) - toNum(b.priceperunit));
+			case 'rating_desc':
+				return arr.sort((a, b) => toNum(b.rate) - toNum(a.rate));
+			case 'rating_asc':
+				return arr.sort((a, b) => toNum(a.rate) - toNum(b.rate));
+			case 'popular':
+				// nếu có trường purchases thì sort theo, nếu không giữ nguyên
+				return arr.sort((a, b) => toNum(b.purchases) - toNum(a.purchases));
+			default:
+				return arr;
+		}
+	}, [products, sortOption]);
+
 	const pagedProducts = !loading && !error
-		? products.slice(
+		? sortedProducts.slice(
 			(currentProductPage - 1) * PRODUCTS_PER_PAGE,
 			currentProductPage * PRODUCTS_PER_PAGE
 		)
@@ -187,8 +236,16 @@ export default function Product() {
 					
 					<div className="P-filters">
 						<div className="searching">
-							<input type="text" className="search-bar" name="search-input" placeholder="Tìm kiếm..." aria-label="Search Bar" />
-							<button className="search-icon">
+							<input
+								type="text"
+								className="search-bar"
+								name="search-input"
+								placeholder="Tìm kiếm..."
+								aria-label="Search Bar"
+								value={searchInput}
+								onChange={(e) => setSearchInput(e.target.value)}
+							/>
+							<button className="search-icon" type="button" onClick={handleSearch}>
 								<i className="bi bi-search"></i>
 							</button>
 						</div>
@@ -224,12 +281,48 @@ export default function Product() {
 							>Sắp xếp <i className="bi bi-sort-down"></i></p>
 							{openMenu === 'sort' && (
 								<div className="sort-dropdown">
-									<button type="button" className="item">Phổ biến</button>
-									<button type="button" className="item">Mới nhất</button>
-									<button type="button" className="item">Giá giảm dần</button>
-									<button type="button" className="item">Giá tăng dần</button>
-									<button type="button" className="item">Đánh giá giảm dần</button>
-									<button type="button" className="item">Đánh giá tăng dần</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'popular' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('popular')}
+									>
+										Phổ biến
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'newest' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('newest')}
+									>
+										Mới nhất
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'price_desc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('price_desc')}
+									>
+										Giá giảm dần
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'price_asc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('price_asc')}
+									>
+										Giá tăng dần
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'rating_desc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('rating_desc')}
+									>
+										Đánh giá giảm dần
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'rating_asc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('rating_asc')}
+									>
+										Đánh giá tăng dần
+									</button>
 								</div>
 							)}
 						</div>
@@ -256,7 +349,6 @@ export default function Product() {
 				
 				<section className="P-combo">
 					<SectionTextDecor text='Combo mặt hàng'/>
-					
 						<div className={`P-combo-info ${isLastComboPage ? 'P-combo-info--compact' : ''}`}>
 							{loadingCombos && (
 								<p className="text-center w-full">Đang tải combo...</p>
@@ -267,14 +359,11 @@ export default function Product() {
 							{!loadingCombos && !comboError && combos.length === 0 && (
 								<p className="text-center w-full">Hiện chưa có combo nào.</p>
 							)}
-							{!loadingCombos && !comboError && pagedCombos.map((combo, index) => (
-								<Link
-									key={`combo-${combo.productid}-${index}`}
-									href={`/product/product-detail?id=${combo.product?.productid || combo.productid}`}
-									className="block"
-								>
+							{!loadingCombos && !comboError && 
+								pagedCombos.map((combo) => (
 									<ProductDisplay
 										type='combo'
+										key={combo.productid}
 										productName={combo.product?.productname}
 										productImage={combo.product?.productimage || '/images/RedApple.jpg'}
 										price={combo.product?.priceperunit || 0}
@@ -286,8 +375,8 @@ export default function Product() {
 										buyingCount={DEFAULT_BUYING_COUNT}
 										customerCount={1}
 									/>
-								</Link>
-							))}
+								))
+							}
 						</div>
 				<PageNumber
 					currentPage={currentComboPage}
