@@ -8,6 +8,7 @@ import formatDateTime from '@/lib/formatDateTime';
 import EditableField from './EditableField';
 import { FullnameField, PhonenumberField, AddressField, DateOfBirthField, GenderField } from '@/lib/field.schema';
 import { updateProfile } from '@/services/user';
+import ShippingInfo from '@/components/account/ShippingInfo';
 
 const General = () => {
     const { user, loading, refetchUser } = useAccount();
@@ -154,32 +155,8 @@ const General = () => {
                         </div>
 
                         {/* Shipping Info */}
-                        <div className="flex flex-col">
-                            <h3 className="font-bold text-black text-lg mb-4">Thông tin nhận hàng</h3>
+                        <ShippingInfo />
 
-                            <div className="bg-gray-50 border border-gray-200 rounded-[var(--radius)] p-5 mb-4 relative hover:border-[var(--green)] transition-all">
-                                <div className="absolute top-3 right-3 flex gap-3 text-gray-400">
-                                    <button className="hover:text-[var(--green)]"><i className="bi bi-pencil text-lg"></i></button>
-                                    <button className="hover:text-red-500"><i className="bi bi-trash text-lg"></i></button>
-                                </div>
-                                <h4 className="font-bold text-gray-900 mb-3 text-base">Thông tin 1 (Mặc định)</h4>
-                                <div className="grid grid-cols-[110px_1fr] gap-x-2 gap-y-2 text-sm text-gray-600">
-                                    <span className="font-bold text-gray-800">Địa chỉ</span>
-                                    <span>{user?.address || "Chưa cập nhật"}</span>
-
-                                    <span className="font-bold text-gray-800">Số điện thoại</span>
-                                    <span>{user?.phonenumber || "Chưa cập nhật"}</span>
-
-                                    <span className="font-bold text-gray-800">Người nhận</span>
-                                    <span>{user?.fullname || "Chưa cập nhật"}</span>
-                                </div>
-                            </div>
-
-                            {/* TODO: chưa có chức năng */}
-                            <button className="w-full bg-[var(--green)] text-white font-bold py-3.5 rounded-[var(--radius)] hover:bg-[#4a9c24] transition-colors shadow-md mt-auto">
-                                Thêm thông tin mới
-                            </button>
-                        </div>
                     </div>
                 </section>
             </section>

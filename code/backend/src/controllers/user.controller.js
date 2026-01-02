@@ -228,4 +228,77 @@ export const UserController = {
     }
   },
 
+  // Get User Contacts
+  async getUserContacts(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      console.log(`[UserController] Getting contacts for userid: ${userid}`);
+      const contacts = await UserService.getUserContacts(userid);
+      console.log(`[UserController] Found ${contacts.length} contacts`);
+      res.json(contacts);
+    } catch (err) {
+      next(err);
+    }
+  },
+  //Get Shipping Info
+  async getUserShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const user = await UserService.getUserShippingInfo(userid);
+      res.json(user);
+    } catch (err) {
+      console.log("Error in getProfile:", err);
+      next(err);
+    }
+  },
+
+  //Add Shipping Info
+  async addShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const body = req.body;
+
+      const updated = await UserService.addShippingInfo(userid, body);
+      res.json({
+        message: "Thêm thông tin nhận hàng thành công",
+        user: updated,
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in addShippingInfo:", err);
+      next(err);
+    }
+  },
+
+  //Delete Shipping Info
+  async deleteShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const contactid = req.params.shippingID;
+
+      const deleted = await UserService.deleteShippingInfo(userid, contactid);
+      res.json({
+        message: "Xóa thông tin nhận hàng thành công",
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in deleteShippingInfo:", err);
+      next(err);
+    }
+  },
+
+  //Update Shipping Info
+  async updateShippingInfo(req, res, next) {
+    try {
+      const userid = req.user.userid;
+      const contactid = req.params.shippingID;
+      const body = req.body;
+
+      const updated = await UserService.updateShippingInfo(userid, contactid, body);
+      res.json({
+        message: "Cập nhật thông tin nhận hàng thành công",
+      });
+    } catch (err) {
+      console.log("Backend-user.controller Error in updateShippingInfo:", err);
+    }
+  },
+
 };

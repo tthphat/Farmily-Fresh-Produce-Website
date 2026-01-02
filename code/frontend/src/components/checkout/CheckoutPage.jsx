@@ -4,10 +4,13 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import '@/style/checkout/Checkout.css'
 import PageIntro from '@/components/PageIntro'
 import { fetchProductById } from '@/services/product'
-import { getUserInfo } from '@/services/user'
+import { getUserInfo, getUserContacts } from '@/services/user'
+import { getAvailableVouchers } from '@/services/voucher'
+import { createOrder } from '@/services/receipt'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
+import formatMoney from '@/lib/formatPrice'
 
 export default function CheckoutPage() {
 	const searchParams = useSearchParams();
@@ -19,7 +22,6 @@ export default function CheckoutPage() {
 	const [loading, setLoading] = useState(true);
 
 	// Shipping info state
-	const [isEditing, setIsEditing] = useState(false);
 	const [formData, setFormData] = useState({
 		fullName: '',
 		phone: '',
@@ -27,6 +29,15 @@ export default function CheckoutPage() {
 		note: ''
 	});
 	const [paymentMethod, setPaymentMethod] = useState('cod');
+
+	// Voucher & Contact State
+	const [userContacts, setUserContacts] = useState([]);
+	const [shipVouchers, setShipVouchers] = useState([]);
+	const [productVouchers, setProductVouchers] = useState([]);
+	const [selectedShipVoucher, setSelectedShipVoucher] = useState(null);
+	const [selectedProductVoucher, setSelectedProductVoucher] = useState(null);
+
+	const [selectedContactId, setSelectedContactId] = useState(null);
 
 	// Fetch User Info
 	useEffect(() => {
@@ -49,6 +60,24 @@ export default function CheckoutPage() {
 					address: user.address || ''
 				}));
 			});
+
+			// Fetch User Contacts
+			if (user.userid) {
+				getUserContacts() // Service uses token, no ID needed
+					.then(contacts => {
+						console.log("Fetched Contacts:", contacts);
+						// Filter to show ONLY default contact(s) as requested
+						const defaultContacts = contacts.filter(c => c.is_default === 'TRUE' || c.is_default === true);
+
+						// Set contacts to only default ones
+						setUserContacts(defaultContacts);
+
+						if (defaultContacts.length > 0) {
+							handleSelectContact(defaultContacts[0]);
+						}
+					})
+					.catch(e => console.error("Failed to fetch contacts", e));
+			}
 		}
 	}, [authLoading, user, token, router]);
 
@@ -57,16 +86,26 @@ export default function CheckoutPage() {
 		const productId = searchParams.get('productId');
 		const quantity = parseInt(searchParams.get('quantity') || '1');
 
+		const fetchVouchers = async (items) => {
+			if (user && items.length > 0) {
+				const voucherData = await getAvailableVouchers(items.map(i => ({ productId: i.product.productid, quantity: i.quantity })));
+				setShipVouchers(voucherData.shipVouchers || []);
+				setProductVouchers(voucherData.productVouchers || []);
+			}
+		};
+
 		if (productId) {
 			// Single Item Checkout (Buy Now)
 			setLoading(true);
 			fetchProductById(productId)
-				.then(data => {
+				.then(async data => {
 					if (data) {
-						setCheckoutItems([{
+						const items = [{
 							product: data,
 							quantity: quantity
-						}]);
+						}];
+						setCheckoutItems(items);
+						await fetchVouchers(items);
 					}
 				})
 				.catch(err => console.error(err))
@@ -75,37 +114,114 @@ export default function CheckoutPage() {
 			// Cart Checkout
 			const items = getSelectedItems();
 			if (items.length > 0) {
-				setCheckoutItems(items);
-				setLoading(false);
+				// Fetch fresh product data to ensure we have ptypeid and latest info
+				setLoading(true);
+				Promise.all(items.map(async (item) => {
+					try {
+						const id = item.product.productid || item.product._id || item.product.id;
+						const freshProduct = await fetchProductById(id);
+						if (freshProduct) {
+							return { ...item, product: freshProduct };
+						}
+						return item;
+					} catch (e) {
+						console.error("Failed to refresh item", item, e);
+						return item;
+					}
+				})).then(enrichedItems => {
+					console.log("Enriched Items:", enrichedItems);
+					setCheckoutItems(enrichedItems);
+					fetchVouchers(enrichedItems);
+				}).finally(() => setLoading(false));
 			} else {
-				// If accessed directly without items
 				setLoading(false);
 			}
 		}
-	}, [searchParams]);
+	}, [searchParams, user]);
+
+	const handleSelectContact = (contact) => {
+		setSelectedContactId(contact.contactid);
+		setFormData(prev => ({
+			...prev,
+			fullName: contact.receiver || '',
+			phone: contact.phonenumber || '',
+			address: contact.address || '',
+			note: ''
+		}));
+	};
 
 	const handleInputChange = (e) => {
 		const { name, value } = e.target;
 		setFormData(prev => ({ ...prev, [name]: value }));
+		// Do not clear selected contact when editing note
 	}
 
-	const toggleEdit = () => {
-		setIsEditing(!isEditing);
-	}
-
-	const handleSubmit = (e) => {
+	const handleSubmit = async (e) => {
 		e.preventDefault();
 
-		// TODO: Call API to create order using checkoutItems and formData
-
-		// After success order
-		const isCartCheckout = !searchParams.get('productId');
-		if (isCartCheckout) {
-			removeSelected(); // Clear bought items from cart
+		if (!selectedContactId) {
+			alert("Vui lòng chọn địa chỉ giao hàng từ danh sách.");
+			return;
 		}
 
-		alert('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
-		router.push('/');
+		// Recalculate totals for payload (safety)
+		let productDiscount = 0;
+		if (selectedProductVoucher) {
+			const discountPercent = Number(selectedProductVoucher.discount);
+			let eligibleTotal = 0;
+			if (selectedProductVoucher.ptypeid === null) {
+				eligibleTotal = totalProductPrice;
+			} else {
+				eligibleTotal = checkoutItems.reduce((acc, item) => {
+					if (item.product.ptypeid == selectedProductVoucher.ptypeid) {
+						return acc + (item.product.priceperunit * item.quantity);
+					}
+					return acc;
+				}, 0);
+			}
+			productDiscount = eligibleTotal * (discountPercent / 100);
+		}
+		const shipDiscount = selectedShipVoucher ? Number(selectedShipVoucher.discount) : 0;
+		const finalTotal = Math.max(0, totalProductPrice - productDiscount + shippingFee - shipDiscount);
+
+
+		const payload = {
+			...formData,
+			receiver: formData.fullName, // Map to backend expected field
+			userNote: formData.note,     // Map to backend expected field
+			shipCost: shippingFee,       // Add ship cost
+			totalMoney: finalTotal,      // Add total money
+			contactId: selectedContactId,
+			sVoucherId: selectedShipVoucher?.voucherid || null,
+			pVoucherId: selectedProductVoucher?.voucherid || null,
+			items: checkoutItems.map(item => ({
+				productId: item.product.productid,
+				quantity: item.quantity,
+				price: item.product.priceperunit
+			})),
+			payingMethod: paymentMethod === 'cod' ? 'Cash' : 'E-banking'
+		};
+
+		console.log("Submitting Order:", payload);
+
+		try {
+			setLoading(true);
+			const res = await createOrder(payload);
+
+			// After success order
+			const isCartCheckout = !searchParams.get('productId');
+			if (isCartCheckout) {
+				removeSelected(); // Clear bought items from cart
+			}
+
+			alert('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
+			router.push('/');
+		} catch (err) {
+			console.error(err);
+			alert(err.message || "Đặt hàng thất bại. Vui lòng thử lại.");
+		} finally {
+			setLoading(false);
+		}
 	}
 
 	if (authLoading || loading) return <Loading />;
@@ -127,69 +243,49 @@ export default function CheckoutPage() {
 					<div className="Checkout-section">
 						<div className="flex justify-between items-center mb-4 border-b pb-2">
 							<h3 className="Checkout-title !mb-0 !border-none">Thông tin giao hàng</h3>
-							<button type="button" className="text-green-600 font-medium text-sm hover:underline" onClick={toggleEdit}>
-								{isEditing ? 'Xong' : 'Thay đổi'}
-							</button>
 						</div>
 
-						{!isEditing ? (
-							<div className="shipping-summary text-gray-700">
-								<p className="font-bold text-lg mb-1">{formData.fullName || 'Chưa có tên'}</p>
-								<p className="mb-1">{formData.phone || 'Chưa có số điện thoại'}</p>
-								<p className="text-gray-600">{formData.address || 'Chưa có địa chỉ'}</p>
-								{formData.note && <p className="text-gray-500 italic mt-2">Ghi chú: {formData.note}</p>}
-							</div>
-						) : (
+						{/* Always show contact list as boxes */}
+						{(true) ? (
 							<>
-								<div className="Checkout-form-group">
-									<label>Họ và tên</label>
-									<input
-										type="text"
-										className="Checkout-input"
-										name="fullName"
-										placeholder="Nhập họ tên của bạn"
-										required
-										value={formData.fullName}
-										onChange={handleInputChange}
-									/>
-								</div>
-								<div className="Checkout-form-group">
-									<label>Số điện thoại</label>
-									<input
-										type="tel"
-										className="Checkout-input"
-										name="phone"
-										placeholder="Nhập số điện thoại"
-										required
-										value={formData.phone}
-										onChange={handleInputChange}
-									/>
-								</div>
-								<div className="Checkout-form-group">
-									<label>Địa chỉ nhận hàng</label>
-									<input
-										type="text"
-										className="Checkout-input"
-										name="address"
-										placeholder="Nhập địa chỉ nhận hàng"
-										required
-										value={formData.address}
-										onChange={handleInputChange}
-									/>
-								</div>
-								<div className="Checkout-form-group">
-									<label>Ghi chú (tùy chọn)</label>
+								{userContacts.length > 0 ? (
+									<div className="mb-4">
+										<p className="font-semibold mb-2">Địa chỉ mặc định:</p>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-1">
+											{userContacts.map(contact => (
+												<div
+													key={contact.contactid}
+													className={`border rounded-lg p-3 cursor-pointer transition-all relative ${selectedContactId === contact.contactid ? 'bg-green-50 border-green-500 shadow-md ring-1 ring-green-500' : 'bg-white border-gray-200 hover:border-green-300 hover:shadow-sm'}`}
+													onClick={() => handleSelectContact(contact)}
+												>
+													<div className="flex justify-between items-start mb-1">
+														<p className="font-bold text-sm text-gray-800">{contact.receiver}</p>
+														{selectedContactId === contact.contactid && <span className="text-green-600 bg-green-100 text-xs px-2 py-0.5 rounded-full font-bold">Đã chọn</span>}
+													</div>
+													<p className="text-sm font-medium text-gray-700 mb-1">{contact.phonenumber}</p>
+													<p className="text-xs text-gray-500 line-clamp-2" title={contact.address}>{contact.address}</p>
+												</div>
+											))}
+										</div>
+									</div>
+								) : (
+									<div className="mb-4 p-3 bg-yellow-50 text-yellow-800 rounded border border-yellow-200">
+										<p>Bạn chưa có địa chỉ mặc định. Vui lòng chọn địa chỉ giao hàng trong <a href="/account" className="text-green-600 underline font-medium">hồ sơ cá nhân</a>.</p>
+									</div>
+								)}
+								<div className="Checkout-form-group mt-4">
+									<label>Ghi chú</label>
 									<textarea
 										className="Checkout-input"
 										name="note"
-										rows="3"
-										placeholder="Ghi chú về đơn hàng, ví dụ: thời gian hay chỉ dẫn địa điểm giao hàng chi tiết hơn."
+										placeholder="Ghi chú cho đơn hàng (tùy chọn)"
 										value={formData.note}
 										onChange={handleInputChange}
-									></textarea>
+										rows={2}
+									/>
 								</div>
 							</>
-						)}
+						) : null}
 					</div>
 
 					<div className="Checkout-section">
@@ -235,7 +331,7 @@ export default function CheckoutPage() {
 										<div className="Checkout-product-info">
 											<h4>{item.product.productname}</h4>
 											<p>Số lượng: {item.quantity * (item.product.unitamount || 1)} {item.product.unit || 'kg'}</p>
-											<p>{(item.product.priceperunit || 0).toLocaleString('vi-VN')}đ / {item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
+											<p>{formatMoney(item.product.priceperunit || 0)} / {item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
 										</div>
 									</div>
 								))}
@@ -246,16 +342,131 @@ export default function CheckoutPage() {
 
 						<div className="Checkout-summary-row mt-4 pt-4 border-t">
 							<span>Tạm tính</span>
-							<span>{totalProductPrice.toLocaleString('vi-VN')}đ</span>
+							<span>{formatMoney(totalProductPrice)}</span>
 						</div>
+
+						{/* Voucher Selection */}
+						<div className="mt-4 border-t pt-4">
+							<h4 className="font-semibold mb-2 text-sm text-gray-700 font-bold">Voucher Vận Chuyển</h4>
+							{shipVouchers.length > 0 ? (
+								<div className="flex overflow-x-auto gap-3 pb-4 mb-2 custom-scrollbar no-scrollbar-y">
+									{shipVouchers.map(v => (
+										<div
+											key={v.voucherid}
+											className={`min-w-[160px] p-3 border-2 rounded-xl cursor-pointer flex flex-col justify-center gap-1 transition-all shadow-sm shrink-0 ${selectedShipVoucher?.voucherid === v.voucherid
+												? 'border-green-500 bg-green-50 scale-[1.02]'
+												: 'border-dashed border-gray-300 hover:border-green-300 bg-white'
+												}`}
+											onClick={() => setSelectedShipVoucher(selectedShipVoucher?.voucherid === v.voucherid ? null : v)}
+										>
+											<div className="flex justify-between items-start">
+												<span className="bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Ship</span>
+												{selectedShipVoucher?.voucherid === v.voucherid && <span className="text-green-600 font-bold">✓</span>}
+											</div>
+											<p className="font-bold text-xs text-gray-800 line-clamp-1 mt-1">{v.vouchertitle}</p>
+											<p className="text-sm font-black text-green-600">{formatMoney(v.discount)}</p>
+											<p className="text-[10px] text-gray-400 italic">HSD: {v.enddate}</p>
+										</div>
+									))}
+								</div>
+							) : <p className="text-xs text-gray-400 mb-4 italic px-2">Không có voucher vận chuyển phù hợp.</p>}
+
+							<h4 className="font-semibold mb-2 mt-2 text-sm text-gray-700 font-bold">Voucher Sản Phẩm</h4>
+							{productVouchers.length > 0 ? (
+								<div className="flex overflow-x-auto gap-3 pb-4 mb-2 custom-scrollbar no-scrollbar-y">
+									{productVouchers.map(v => (
+										<div
+											key={v.voucherid}
+											className={`min-w-[160px] p-3 border-2 rounded-xl cursor-pointer flex flex-col justify-center gap-1 transition-all shadow-sm shrink-0 ${selectedProductVoucher?.voucherid === v.voucherid
+												? 'border-green-500 bg-green-50 scale-[1.02]'
+												: 'border-dashed border-gray-300 hover:border-green-300 bg-white'
+												}`}
+											onClick={() => setSelectedProductVoucher(selectedProductVoucher?.voucherid === v.voucherid ? null : v)}
+										>
+											<div className="flex justify-between items-start">
+												<span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${v.producttype ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+													{v.producttype ? v.producttype.ptypename : 'All Products'}
+												</span>
+												{selectedProductVoucher?.voucherid === v.voucherid && <span className="text-green-600 font-bold">✓</span>}
+											</div>
+											<p className="font-bold text-xs text-gray-800 line-clamp-1 mt-1">{v.vouchertitle}</p>
+											<p className="text-sm font-black text-green-600">{Number(v.discount)}%</p>
+											<p className="text-[10px] text-gray-400 italic">HSD: {v.enddate}</p>
+										</div>
+									))}
+								</div>
+							) : <p className="text-xs text-gray-400 mb-4 italic px-2">Không có voucher sản phẩm phù hợp.</p>}
+						</div>
+
 						<div className="Checkout-summary-row">
 							<span>Phí vận chuyển</span>
-							<span>{shippingFee.toLocaleString('vi-VN')}đ</span>
+							<span>{formatMoney(shippingFee)}</span>
 						</div>
+
+						{selectedShipVoucher && (
+							<div className="Checkout-summary-row text-green-600">
+								<span>Voucher Vận Chuyển</span>
+								<span>-{formatMoney(selectedShipVoucher.discount)}</span>
+							</div>
+						)}
+						{selectedProductVoucher && (
+							<div className="Checkout-summary-row text-green-600">
+								<span>Voucher {selectedProductVoucher.producttype ? selectedProductVoucher.producttype.ptypename : 'Sản Phẩm'} (-{Number(selectedProductVoucher.discount)}%)</span>
+								<span>
+									-{(() => {
+										const discountPercent = Number(selectedProductVoucher.discount);
+										let eligibleTotal = 0;
+										if (selectedProductVoucher.ptypeid === null) {
+											eligibleTotal = totalProductPrice;
+										} else {
+											eligibleTotal = checkoutItems.reduce((acc, item) => {
+												// Use loose equality for safety between string/number IDs
+												if (item.product.ptypeid == selectedProductVoucher.ptypeid) {
+													return acc + (item.product.priceperunit * item.quantity);
+												}
+												return acc;
+											}, 0);
+										}
+										return formatMoney(eligibleTotal * (discountPercent / 100));
+									})()}
+								</span>
+							</div>
+						)}
 
 						<div className="Checkout-total">
 							<span>Tổng cộng</span>
-							<span>{finalTotal.toLocaleString('vi-VN')}đ</span>
+							<span>
+								{(() => {
+									// Calculate Product Discount
+									let productDiscount = 0;
+									if (selectedProductVoucher) {
+										const discountPercent = Number(selectedProductVoucher.discount); // Assuming discount is percentage (e.g., 10 for 10%)
+										let eligibleTotal = 0;
+
+										if (selectedProductVoucher.ptypeid === null) {
+											// Applies to all products
+											eligibleTotal = totalProductPrice;
+										} else {
+											// Applies to specific product type
+											eligibleTotal = checkoutItems.reduce((acc, item) => {
+												if (item.product.ptypeid == selectedProductVoucher.ptypeid) {
+													return acc + (item.product.priceperunit * item.quantity);
+												}
+												return acc;
+											}, 0);
+										}
+										productDiscount = eligibleTotal * (discountPercent / 100);
+									}
+
+									// Calculate Ship Discount (Fixed Amount)
+									const shipDiscount = selectedShipVoucher ? Number(selectedShipVoucher.discount) : 0;
+
+									// Final Total
+									// Ensure non-negative
+									const final = Math.max(0, totalProductPrice - productDiscount + shippingFee - shipDiscount);
+									return formatMoney(final);
+								})()}
+							</span>
 						</div>
 
 						<button className="Checkout-btn" type="submit" disabled={checkoutItems.length === 0}>

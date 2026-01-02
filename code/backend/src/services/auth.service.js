@@ -10,7 +10,7 @@ export const AuthService = {
   // Register
   // =========================
   async register({ email, password, fullname, phonenumber, address, gender, username, date_of_birth }) {
-    // 1️⃣ Check email trong bảng user
+    // Check email trong bảng user
     const { data: existed } = await supabase
       .from("user")
       .select("userid")
@@ -31,10 +31,10 @@ export const AuthService = {
       date_of_birth,
     });
 
-    // 2️⃣ Hash password
+    // Hash password
     const hashed = await bcrypt.hash(password, 10);
 
-    // 3️⃣ Insert user
+    // Insert user
     const { data, error } = await supabase
       .from("user")
       .insert({
@@ -54,21 +54,41 @@ export const AuthService = {
 
     if (error) throw error;
 
+    // Tạo JWT
+    const token = jwt.sign(
+      {
+        userid: data.userid,
+        role: data.role,
+        email: data.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+
+    // return {
+    //   userid: data.userid,
+    //   email: data.email,
+    //   role: data.role,
+    // };
     return {
-      userid: data.userid,
-      email: data.email,
-      role: data.role,
-    };
+      token,
+      user: {
+        userid: data.userid,
+        username: data.username,
+        email: data.email,
+        role: data.role,
+      },
+    }
   },
 
   // =========================
   // Login
   // =========================
   async login({ email, password }) {
-    // 1️⃣ Tìm user
+    // Tìm user
     const { data: user, error } = await AuthRepository.findUserByEmail(email);
 
-    // 🔒 CHỈ LOG THÔNG TIN CẦN THIẾT - KHÔNG LOG PASSWORD
+    // Chỉ log thông tin cần thiết - không log password
     if (process.env.NODE_ENV === 'development') {
       console.log("LOGIN ATTEMPT:", {
         email: email,
@@ -82,12 +102,12 @@ export const AuthService = {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
-    // 🔒 Check Status
+    // Check Status
     if (user.state === 'Lock') {
       throw new Error("Tài khoản của bạn đã bị khóa");
     }
 
-    // 🔑 LẤY ĐÚNG FIELD
+    // Lấy Đúng Field
     const hashedPassword = user.lockedpassword;
 
     if (!hashedPassword) {
@@ -96,7 +116,7 @@ export const AuthService = {
 
     let passwordMatch = false;
 
-    // 2️⃣ Kiểm tra password
+    // Kiểm tra password
     if (hashedPassword.length > 30) {
       // Đã hash
       passwordMatch = await bcrypt.compare(password, hashedPassword);
@@ -104,7 +124,7 @@ export const AuthService = {
       // Password cũ (chưa hash)
       passwordMatch = password === hashedPassword;
 
-      // 🔥 Hash lại sau khi login thành công
+      // Hash lại sau khi login thành công
       if (passwordMatch) {
         const newHash = await bcrypt.hash(password, 10);
         await supabase
@@ -118,7 +138,7 @@ export const AuthService = {
       throw new Error("Email hoặc mật khẩu không đúng");
     }
 
-    // 3️⃣ Tạo JWT
+    // Tạo JWT
     const token = jwt.sign(
       {
         userid: user.userid,
@@ -128,14 +148,6 @@ export const AuthService = {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
-
-    // // 3️⃣ Tạo JWT (dùng helper, expiresIn = "7d")
-    // const token = signToken({
-    //   userId: user.userid,
-    //   role: user.role,
-    //   email: user.email,
-    // });
-
 
     return {
       token,

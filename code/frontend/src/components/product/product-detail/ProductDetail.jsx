@@ -135,9 +135,9 @@ export default function ProductDetail() {
 		return (
 			<div className="PDetail-page">
 				<PageIntro text='Chi tiết sản phẩm' />
-				<div className="PDetail-container">
+				{/* <div className="PDetail-container">
 					<p className="text-center text-red-500 mt-4">{error}</p>
-				</div>
+				</div> */}
 			</div>
 		);
 	}
