@@ -35,6 +35,37 @@ export default function ProductDetail() {
 	const [ratingCount, setRatingCount] = useState(0);
 	const [buyingQuantity, setBuyingQuantity] = useState(1);
 	const { addToCart } = useCart();
+	const [isZoomOpen, setIsZoomOpen] = useState(false);
+	const [zoomScale, setZoomScale] = useState(1);
+
+	useEffect(() => {
+		if (isZoomOpen) {
+			const prevOverflow = document.body.style.overflow;
+			document.body.style.overflow = 'hidden';
+			return () => {
+				document.body.style.overflow = prevOverflow;
+			};
+		}
+	}, [isZoomOpen]);
+
+	const handleCloseZoom = () => {
+		setIsZoomOpen(false);
+		setZoomScale(1);
+	};
+
+	const handleZoom = (delta) => {
+		setZoomScale(prev => {
+			const next = Math.min(4, Math.max(1, prev + delta));
+			return Number(next.toFixed(2));
+		});
+	};
+
+	const handleWheelZoom = (event) => {
+		// Ngăn cuộn trang khi đang zoom ảnh
+		event.preventDefault();
+		const delta = event.deltaY < 0 ? 0.25 : -0.25;
+		handleZoom(delta);
+	};
 
 	const handleAddToCart = () => {
 		if (product) {
@@ -49,12 +80,12 @@ export default function ProductDetail() {
 		}
 	};
 
-	const { recipes, loading, getRecipes, setRecipes} = useAiRecipe();
+	const { recipes, loading, getRecipes, setRecipes } = useAiRecipe();
 	useEffect(() => {
 		const id = searchParams.get('id');
 		if (typeof setRecipes === 'function') {
-        setRecipes([]); 
-    	}
+			setRecipes([]);
+		}
 		if (!id) {
 			setError('Không tìm thấy mã sản phẩm');
 			setLoadingProduct(false);
@@ -122,7 +153,13 @@ export default function ProductDetail() {
 			<div className="PDetail-container">
 				<section className="PDetail-product-info">
 					<div className="product-image">
-						<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
+						<button
+							type="button"
+							className="product-image-button"
+							onClick={() => setIsZoomOpen(true)}
+						>
+							<img src={product.productimage || '/images/RedApple.jpg'} alt="product" />
+						</button>
 					</div>
 
 					<div className="PDetail-text">
@@ -169,9 +206,56 @@ export default function ProductDetail() {
 
 				</section>
 
+				{isZoomOpen && (
+					<div
+						className="image-zoom-overlay"
+						onClick={handleCloseZoom}
+					>
+						<div
+							className="image-zoom-content"
+							onClick={(e) => e.stopPropagation()}
+							onWheel={handleWheelZoom}
+						>
+							<button
+								type="button"
+								className="image-zoom-close"
+								onClick={handleCloseZoom}
+							>
+								×
+							</button>
+							<div className="image-zoom-toolbar">
+								<button
+									type="button"
+									className="zoom-btn"
+									onClick={() => handleZoom(-0.25)}
+									disabled={zoomScale <= 1}
+								>
+									-
+								</button>
+								<span className="zoom-percentage">{Math.round(zoomScale * 100)}%</span>
+								<button
+									type="button"
+									className="zoom-btn"
+									onClick={() => handleZoom(0.25)}
+									disabled={zoomScale >= 4}
+								>
+									+
+								</button>
+							</div>
+							<div className="image-zoom-img-wrapper">
+								<img
+									src={product.productimage || '/images/RedApple.jpg'}
+									alt="product zoom"
+									style={{ transform: `scale(${zoomScale})` }}
+								/>
+							</div>
+						</div>
+					</div>
+				)}
+
 				<div className="PDetail-description">
-					<button 
-						className='AI-button' 
+					<button
+						className='AI-button'
 						onClick={() => getRecipes(product.productid)}
 						disabled={loading}
 					>
@@ -181,66 +265,66 @@ export default function ProductDetail() {
 
 					{/* Phần hiển thị kết quả AI trong ProductDetail.jsx */}
 					{recipes?.length > 0 && (
-					<div className="mt-8 space-y-6">
-						<h3 className="text-xl font-bold text-green-700 flex items-center">
-						<i className="bi bi-magic mr-2"></i> Gợi ý món ngon cho bạn
-						</h3>
+						<div className="mt-8 space-y-6">
+							<h3 className="text-xl font-bold text-green-700 flex items-center">
+								<i className="bi bi-magic mr-2"></i> Gợi ý món ngon cho bạn
+							</h3>
 
-						{recipes.map((recipe, index) => (
-						<div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-							{/* 1. Tiêu đề món ăn */}
-							<h4 className="text-lg font-bold text-gray-800 mb-2">
-							{index + 1}. {recipe.title}
-							</h4>
+							{recipes.map((recipe, index) => (
+								<div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+									{/* 1. Tiêu đề món ăn */}
+									<h4 className="text-lg font-bold text-gray-800 mb-2">
+										{index + 1}. {recipe.title}
+									</h4>
 
-							{/* 2. Phần Chuẩn bị */}
-							<p className="text-sm text-gray-600 mb-4 italic">
-							- {recipe.preparation}
-							</p>
+									{/* 2. Phần Chuẩn bị */}
+									<p className="text-sm text-gray-600 mb-4 italic">
+										- {recipe.preparation}
+									</p>
 
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-							{/* 3. Danh sách nguyên liệu */}
-							<div>
-								<span className="text-sm font-bold text-green-600 uppercase tracking-wider">Nguyên liệu:</span>
-								<ul className="mt-2 space-y-1">
-									{recipe.ingredients.map((ing, i) => (
-										<li key={i} className="text-sm text-gray-700 flex items-center">
-											<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
-											
-											{/* Nếu AI trả về ID sản phẩm liên kết, dùng Link để chuyển trang */}
-											{ing.linkedProductId ? (
-												<Link 
-													href={`/product/product-detail?id=${ing.linkedProductId}`}
-													className="text-green-600 font-semibold hover:underline flex items-center"
-													onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-												>
-													{ing.name}
-													<i className="bi bi-arrow-right-short text-lg"></i>
-												</Link>
-											) : (
-												// Nếu không có sản phẩm trong shop, hiện text thường
-												<span>{ing.name || ing}</span> 
-											)}
-										</li>
-									))}
-								</ul>
-							</div>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+										{/* 3. Danh sách nguyên liệu */}
+										<div>
+											<span className="text-sm font-bold text-green-600 uppercase tracking-wider">Nguyên liệu:</span>
+											<ul className="mt-2 space-y-1">
+												{recipe.ingredients.map((ing, i) => (
+													<li key={i} className="text-sm text-gray-700 flex items-center">
+														<span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
 
-							{/* 4. Các bước thực hiện */}
-							<div>
-								<span className="text-sm font-bold text-orange-600 uppercase tracking-wider">Cách làm:</span>
-								<div className="mt-2 space-y-3">
-								{recipe.steps.map((step, i) => (
-									<div key={i} className="text-sm text-gray-700">
-									<span className="font-bold text-orange-400 mr-1">{i + 1}.</span> {step}
+														{/* Nếu AI trả về ID sản phẩm liên kết, dùng Link để chuyển trang */}
+														{ing.linkedProductId ? (
+															<Link
+																href={`/product/product-detail?id=${ing.linkedProductId}`}
+																className="text-green-600 font-semibold hover:underline flex items-center"
+																onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+															>
+																{ing.name}
+																<i className="bi bi-arrow-right-short text-lg"></i>
+															</Link>
+														) : (
+															// Nếu không có sản phẩm trong shop, hiện text thường
+															<span>{ing.name || ing}</span>
+														)}
+													</li>
+												))}
+											</ul>
+										</div>
+
+										{/* 4. Các bước thực hiện */}
+										<div>
+											<span className="text-sm font-bold text-orange-600 uppercase tracking-wider">Cách làm:</span>
+											<div className="mt-2 space-y-3">
+												{recipe.steps.map((step, i) => (
+													<div key={i} className="text-sm text-gray-700">
+														<span className="font-bold text-orange-400 mr-1">{i + 1}.</span> {step}
+													</div>
+												))}
+											</div>
+										</div>
 									</div>
-								))}
 								</div>
-							</div>
-							</div>
+							))}
 						</div>
-						))}
-					</div>
 					)}
 
 					<SectionTextDecor text='Mô tả sản phẩm' />
