@@ -2,6 +2,17 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { getAllNews, createNews, updateNews, deleteNews, uploadNewsImage } from '@/services/news';
+import { toast } from 'sonner';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const NewsManagement = () => {
     const { token } = useAuth();
@@ -20,6 +31,8 @@ const NewsManagement = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [currentId, setCurrentId] = useState(null);
     const [uploading, setUploading] = useState(false);
+    const [deleteId, setDeleteId] = useState(null);
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
     useEffect(() => {
         fetchNews();
@@ -95,7 +108,7 @@ const NewsManagement = () => {
                 try {
                     finalImageUrl = await uploadNewsImage(formData.imageFile, token);
                 } catch (uploadError) {
-                    alert("Image upload failed: " + uploadError.message);
+                    toast.error("Image upload failed: " + uploadError.message);
                     setUploading(false);
                     return;
                 }
@@ -110,26 +123,37 @@ const NewsManagement = () => {
 
             if (isEditing) {
                 await updateNews(currentId, payload, token);
+                toast.success("Article updated successfully!");
             } else {
                 await createNews(payload, token);
+                toast.success("Article created successfully!");
             }
             fetchNews();
             handleCloseModal();
         } catch (error) {
-            alert(error.message || "Something went wrong");
+            toast.error(error.message || "Something went wrong");
         } finally {
             setUploading(false);
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!confirm("Are you sure you want to delete this article?")) return;
+    const confirmDelete = async () => {
+        if (!deleteId) return;
         try {
-            await deleteNews(id, token);
+            await deleteNews(deleteId, token);
+            toast.success("Article deleted successfully!");
             fetchNews();
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
+        } finally {
+            setShowDeleteDialog(false);
+            setDeleteId(null);
         }
+    };
+
+    const handleDeleteClick = (id) => {
+        setDeleteId(id);
+        setShowDeleteDialog(true);
     };
 
     if (loading) return <div className="p-10 text-center text-gray-500">Loading news...</div>;
@@ -180,7 +204,7 @@ const NewsManagement = () => {
                                     Edit
                                 </button>
                                 <button
-                                    onClick={() => handleDelete(item.newsid)}
+                                    onClick={() => handleDeleteClick(item.newsid)}
                                     className="text-red-500 hover:text-red-700 font-bold text-sm"
                                 >
                                     Delete
@@ -278,6 +302,23 @@ const NewsManagement = () => {
                     </div>
                 </div>
             )}
+
+            <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the article.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmDelete} className="bg-red-600 hover:bg-red-700">
+                            Delete
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 };

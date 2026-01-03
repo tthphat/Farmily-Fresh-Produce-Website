@@ -2,6 +2,17 @@
 import React, { useEffect, useState } from 'react';
 import { fetchProducts, updateProduct, fetchProductTypes, addProduct, uploadProductImage, deleteProduct } from '@/services/product';
 import { useAuth } from '@/context/AuthContext';
+import { toast } from 'sonner';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const ProductManagement = () => {
     const { token } = useAuth();
@@ -21,6 +32,9 @@ const ProductManagement = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [totalProducts, setTotalProducts] = useState(0);
     const limit = 10;
+    const [deleteId, setDeleteId] = useState(null);
+    const [deleteName, setDeleteName] = useState('');
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
     useEffect(() => {
         loadProducts();
@@ -73,15 +87,24 @@ const ProductManagement = () => {
     };
 
     // DELETE HANDLER
-    const handleDeleteProduct = async (id, name) => {
-        if (!window.confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${name}"?`)) return;
+    const handleDeleteClick = (id, name) => {
+        setDeleteId(id);
+        setDeleteName(name);
+        setShowDeleteDialog(true);
+    };
 
+    const confirmDelete = async () => {
+        if (!deleteId) return;
         try {
-            await deleteProduct(id, token);
-            alert("Xóa sản phẩm thành công!");
+            await deleteProduct(deleteId, token);
+            toast.success("Xóa sản phẩm thành công!");
             loadProducts();
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
+        } finally {
+            setShowDeleteDialog(false);
+            setDeleteId(null);
+            setDeleteName('');
         }
     };
 
@@ -112,11 +135,11 @@ const ProductManagement = () => {
                 // you can add more fields if needed
             };
             await updateProduct(editingProduct.productid, updateData, token);
-            alert("Cập nhật sản phẩm thành công!");
+            toast.success("Cập nhật sản phẩm thành công!");
             setEditingProduct(null);
             loadProducts();
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
         } finally {
             setIsSaving(false);
         }
@@ -153,7 +176,7 @@ const ProductManagement = () => {
         e.preventDefault();
         if (!addingProduct) return;
         if (!addingProduct.imageFile) {
-            alert("Vui lòng chọn ảnh sản phẩm");
+            toast.warning("Vui lòng chọn ảnh sản phẩm");
             return;
         }
 
@@ -177,11 +200,11 @@ const ProductManagement = () => {
             };
 
             await addProduct(newProductData, token);
-            alert("Thêm sản phẩm thành công!");
+            toast.success("Thêm sản phẩm thành công!");
             setAddingProduct(null);
             loadProducts();
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
         } finally {
             setIsSaving(false);
             setUploading(false);
@@ -274,7 +297,7 @@ const ProductManagement = () => {
                                 Edit
                             </button>
                             <button
-                                onClick={() => handleDeleteProduct(item.productid || item.id, item.productname)}
+                                onClick={() => handleDeleteClick(item.productid || item.id, item.productname)}
                                 className="text-red-500 hover:underline font-medium"
                             >
                                 Delete
@@ -536,6 +559,23 @@ const ProductManagement = () => {
                     </div>
                 </div>
             )}
+
+            <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Xác nhận xóa sản phẩm</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Bạn có chắc muốn xóa sản phẩm <strong>{deleteName}</strong>? Hành động này không thể hoàn tác.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Hủy</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmDelete} className="bg-red-600 hover:bg-red-700">
+                            Xác nhận xóa
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 };
