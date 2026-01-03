@@ -10,6 +10,9 @@ export async function fetchProducts(params = {}) {
   if (params.maxPrice) query.set("maxPrice", params.maxPrice);
   if (params.sort) query.set("sort", params.sort);
 
+  if (params.page) query.set("page", params.page);
+  if (params.limit) query.set("limit", params.limit);
+
   const qs = query.toString();
   const url = `${BASE_URL}/api/products${qs ? `?${qs}` : ""}`;
 
