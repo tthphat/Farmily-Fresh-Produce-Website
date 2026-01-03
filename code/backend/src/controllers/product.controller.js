@@ -10,6 +10,8 @@ export const ProductController = {
         minPrice,
         maxPrice,
         sort,
+        page,
+        limit,
       } = req.query;
 
       const products = await ProductService.search({
@@ -18,6 +20,8 @@ export const ProductController = {
         minPrice,
         maxPrice,
         sort,
+        page: parseInt(page) || 1,
+        limit: parseInt(limit) || 10,
       });
 
       res.json(products);
