@@ -199,4 +199,28 @@ export const ProductService = {
       ratingCount,
     };
   },
+
+	async getHighestRatedProducts(limit) {
+		const {data, error} = await supabase
+			.from("product")
+			.select("*")
+			.eq("state", 1)
+			.limit(limit)
+			.order("rate", {ascending: false});
+
+		if(error) throw error;
+		return data;
+	},
+
+	async getLimitedNewsProducts(limit) {
+		const {data, error} = await supabase
+			.from("product")
+			.select("*")
+			.eq("state", 1)
+			.limit(limit)
+			.order("productid", {ascending: false});
+			
+		if(error) throw error;
+		return data;
+	},
 };

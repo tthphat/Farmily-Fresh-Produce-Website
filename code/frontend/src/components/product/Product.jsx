@@ -44,9 +44,9 @@ export function repeatProductDisplays(products = []) {
 			newPrice={0}
 			unit={product.unit || 'kg'}
 			unitAmount={product.unitamount || 1}
-			ratingScore={DEFAULT_RATING_SCORE}
-			ratingCount={DEFAULT_RATING_COUNT}
-			buyingCount={DEFAULT_BUYING_COUNT}
+			ratingScore={Math.floor(product.rate * 10) / 10}
+			ratingCount={product.rate_count}
+			buyingCount={product.purchases}
 			customerCount={1}
 		/>
 	));
@@ -65,6 +65,7 @@ export default function Product() {
 	const [selectedType, setSelectedType] = useState(null); // ptypeid hiện tại
 	const [searchTerm, setSearchTerm] = useState('');
 	const [totalProductPages, setTotalProductPages] = useState(1);
+	const [sortOption, setSortOption] = useState("none"); // cách sắp xếp hiện tại
 
 	// Tự động điều chỉnh current page nếu dữ liệu thay đổi cho combo (vì combo vẫn dùng client-side slice hoặc ít dữ liệu)
 	// useEffect(() => {
@@ -91,6 +92,7 @@ export default function Product() {
 				const data = await fetchProducts({
 					ptypeId: selectedType ?? undefined,
 					keyword: searchTerm || undefined,
+					sort: sortOption !== "none" ? sortOption : undefined,
 					page: currentProductPage,
 					limit: PRODUCTS_PER_PAGE
 				});
@@ -118,7 +120,7 @@ export default function Product() {
 			isMounted = false;
 			clearTimeout(timer);
 		};
-	}, [selectedType, searchTerm, currentProductPage]);
+	}, [selectedType, searchTerm, currentProductPage, sortOption]);
 
 	// Load combo từ backend (dựa trên bảng ProductCombo)
 	useEffect(() => {
@@ -174,7 +176,11 @@ export default function Product() {
 		setOpenMenu(null);
 	};
 
-	// Tính toán phân trang cho sản phẩm (Hiện tại đã server-side nên products chính là trang hiện tại)
+	const handleSelectSort = (option) => {
+		setSortOption(option);
+		setCurrentProductPage(1);
+		setOpenMenu(null);
+	};
 	const isLastProductPage = currentProductPage === totalProductPages;
 
 	// Tính toán phân trang cho combo
@@ -246,12 +252,48 @@ export default function Product() {
 							>Sắp xếp <i className="bi bi-sort-down"></i></p>
 							{openMenu === 'sort' && (
 								<div className="sort-dropdown">
-									<button type="button" className="item">Phổ biến</button>
-									<button type="button" className="item">Mới nhất</button>
-									<button type="button" className="item">Giá giảm dần</button>
-									<button type="button" className="item">Giá tăng dần</button>
-									<button type="button" className="item">Đánh giá giảm dần</button>
-									<button type="button" className="item">Đánh giá tăng dần</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'popular' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('popular')}
+									>
+										Phổ biến
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'newest' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('newest')}
+									>
+										Mới nhất
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'price_desc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('price_desc')}
+									>
+										Giá giảm dần
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'price_asc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('price_asc')}
+									>
+										Giá tăng dần
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'rating_desc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('rating_desc')}
+									>
+										Đánh giá giảm dần
+									</button>
+									<button
+										type="button"
+										className={`item ${sortOption === 'rating_asc' ? 'item-active' : ''}`}
+										onClick={() => handleSelectSort('rating_asc')}
+									>
+										Đánh giá tăng dần
+									</button>
 								</div>
 							)}
 						</div>

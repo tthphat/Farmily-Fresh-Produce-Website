@@ -1,0 +1,74 @@
+.HomeP-container {
+	margin-top: 10px;
+	display: flex;
+	flex-direction: row;
+	height: fit-content;
+	gap: 20px;
+	width: 100%;
+}
+.HomeP-container-flipped {
+	margin-top: 10px;
+	display: flex;
+	flex-direction: row-reverse;
+	height: fit-content;
+	gap: 20px;
+	width: 100%;
+}
+
+.HomeP-background {
+	background-color: rgb(11, 134, 11);
+}
+.HomeP-background-flipped {
+	background-color: orangered;
+}
+
+.HomeP-background, .HomeP-background-flipped {
+	width: 270px;
+	padding-top: 40px;
+	padding-left: 30px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	position: relative;
+
+	img {
+		position: absolute;
+		bottom: -20px;
+		left: 20px;
+		transform: scale(1.2);
+	}
+
+	.text {
+		color: white;
+		font-weight: bold;
+		margin-bottom: 20px;
+	}
+
+	button {
+		width: fit-content;
+		background-color: white;
+		padding: 10px 20px;
+		border: none;
+		border-radius: 10px;
+		font-weight: bold;
+		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+}
+
+.HomeP-background button:hover {
+	background-color: var(--light-green);
+	color: white;
+}
+
+.HomeP-background-flipped button:hover {
+	background-color: var(--orange);
+	color: white;
+}
+
+.HomeP-list {
+	flex: 3;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 15px;
+}

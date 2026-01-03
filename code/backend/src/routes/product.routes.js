@@ -15,6 +15,9 @@ router.get("/", ProductController.getAll);
 router.get("/:id/ratings", ProductController.getRatingsByProduct);
 router.get("/:id", ProductController.getById);
 
+//Home page
+router.get("/home/highest-rating", ProductController.getHighestRatedProducts);
+router.get("/home/newest", ProductController.getLimitedNewsProducts);
 
 // Admin only
 router.post("/upload-image", verifyToken, allowRoles("Admin"), upload.single("file"), ProductController.uploadImage);
