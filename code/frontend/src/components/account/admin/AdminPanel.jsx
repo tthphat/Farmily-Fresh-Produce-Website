@@ -8,9 +8,9 @@ const AdminPanel = () => {
     const [activeTab, setActiveTab] = useState('user'); // user, product, news
 
     const tabs = [
-        { id: 'user', label: 'User Management' },
-        { id: 'product', label: 'Product Management' },
-        { id: 'news', label: 'News Management' },
+        { id: 'user', label: 'Quản lý người dùng' },
+        { id: 'product', label: 'Quản lý sản phẩm' },
+        { id: 'news', label: 'Quản lý tin tức' },
     ];
 
     return (
