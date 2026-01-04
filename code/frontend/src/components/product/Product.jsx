@@ -345,14 +345,11 @@ export default function Product() {
 						{!loadingCombos && !comboError && combos.length === 0 && (
 							<p className="text-center w-full">Hiện chưa có combo nào.</p>
 						)}
-						{!loadingCombos && !comboError && pagedCombos.map((combo, index) => (
-							<Link
-								key={`combo-${combo.productid}-${index}`}
-								href={`/product/product-detail?id=${combo.product?.productid || combo.productid}`}
-								className="block"
-							>
+						{!loadingCombos && !comboError && pagedCombos.map((combo) => (
 								<ProductDisplay
 									type='combo'
+									key={combo.productid}
+									productId={combo.productid}
 									productName={combo.product?.productname}
 									productImage={combo.product?.productimage || '/images/RedApple.jpg'}
 									price={combo.product?.priceperunit || 0}
@@ -364,7 +361,6 @@ export default function Product() {
 									buyingCount={DEFAULT_BUYING_COUNT}
 									customerCount={1}
 								/>
-							</Link>
 						))}
 					</div>
 					<PageNumber
