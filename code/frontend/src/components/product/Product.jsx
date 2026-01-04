@@ -8,6 +8,7 @@ import ProductDisplay from '../ProductDisplay'
 import PageNumber from '../PageNumber'
 import NewsSection from '../NewsSection'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { fetchProducts, fetchCombos } from '@/services/product'
 
 // Tạm thời: rating/buying chưa có API riêng
@@ -53,6 +54,7 @@ export function repeatProductDisplays(products = []) {
 }
 
 export default function Product() {
+	const searchParams = useSearchParams();
 	const [currentProductPage, setCurrentProductPage] = useState(1);
 	const [currentComboPage, setCurrentComboPage] = useState(1);
 	const [openMenu, setOpenMenu] = useState(null);
@@ -66,6 +68,18 @@ export default function Product() {
 	const [searchInput, setSearchInput] = useState(""); // giá trị người dùng nhập
 	const [activeKeyword, setActiveKeyword] = useState(""); // từ khóa thực sự dùng để fetch
 	const [sortOption, setSortOption] = useState("none"); // cách sắp xếp hiện tại
+
+	// Đọc loại sản phẩm từ query ?ptype để đồng bộ với dropdown ở Header
+	useEffect(() => {
+		const ptypeParam = searchParams.get('ptype');
+		if (ptypeParam === null) {
+			setSelectedType(null);
+		} else {
+			const parsed = Number(ptypeParam);
+			setSelectedType(Number.isNaN(parsed) ? null : parsed);
+		}
+		setCurrentProductPage(1);
+	}, [searchParams]);
 
 	// Tự động điều chỉnh current page nếu dữ liệu thay đổi
 	useEffect(() => {
