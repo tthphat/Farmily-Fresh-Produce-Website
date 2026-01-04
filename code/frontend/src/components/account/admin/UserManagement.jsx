@@ -2,11 +2,24 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { getAllUsers, updateUserStatus } from '@/services/user';
+import { toast } from 'sonner';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const UserManagement = () => {
     const { token } = useAuth();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [showStatusDialog, setShowStatusDialog] = useState(false);
 
     useEffect(() => {
         if (token) {
@@ -25,15 +38,25 @@ const UserManagement = () => {
         }
     };
 
-    const handleToggleStatus = async (user) => {
+    const handleToggleStatusClick = (user) => {
+        setSelectedUser(user);
+        setShowStatusDialog(true);
+    };
+
+    const confirmToggleStatus = async () => {
+        if (!selectedUser) return;
+        const user = selectedUser;
         const newStatus = user.state === 'Active' ? 'Lock' : 'Active';
-        if (!confirm(`Bạn có chắc muốn ${newStatus === 'Lock' ? 'khóa' : 'mở khóa'} người dùng này?`)) return;
 
         try {
             await updateUserStatus(user.userid, newStatus, token);
             setUsers(prev => prev.map(u => u.userid === user.userid ? { ...u, state: newStatus } : u));
+            toast.success(`User ${newStatus === 'Lock' ? 'locked' : 'unlocked'} successfully!`);
         } catch (error) {
-            alert(error.message);
+            toast.error(error.message);
+        } finally {
+            setShowStatusDialog(false);
+            setSelectedUser(null);
         }
     };
 
@@ -75,7 +98,7 @@ const UserManagement = () => {
                         <div className="col-span-1 text-center">
                             {item.role !== 'Admin' && (
                                 <button
-                                    onClick={() => handleToggleStatus(item)}
+                                    onClick={() => handleToggleStatusClick(item)}
                                     className={`px-4 py-1.5 rounded-md text-white font-bold text-sm transition-colors ${item.state === 'Active'
                                         ? 'bg-red-600 hover:bg-red-700'
                                         : 'bg-green-600 hover:bg-green-700'
@@ -94,6 +117,23 @@ const UserManagement = () => {
                     </div>
                 )}
             </div>
+
+            <AlertDialog open={showStatusDialog} onOpenChange={setShowStatusDialog}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Xác nhận thay đổi trạng thái</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Bạn có chắc muốn {selectedUser?.state === 'Active' ? 'khóa' : 'mở khóa'} người dùng <strong>{selectedUser?.email}</strong>?
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Hủy</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmToggleStatus} className={selectedUser?.state === 'Active' ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}>
+                            {selectedUser?.state === 'Active' ? 'Khóa' : 'Mở khóa'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 };

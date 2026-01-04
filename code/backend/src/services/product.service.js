@@ -27,13 +27,11 @@ export const ProductService = {
     return data;
   },
 
-  async search({ ptypeId, keyword, minPrice, maxPrice, sort }) {
+  async search({ ptypeId, keyword, minPrice, maxPrice, sort, page = 1, limit = 10 }) {
     let query = supabase
       .from("product")
-      .select("*, producttype(ptypename)")
+      .select("*, producttype(ptypename)", { count: "exact" })
       .eq("state", 1);
-
-    // ... rest of the code is same until return data
 
     // 🟢 Filter theo loại
     if (ptypeId) {
@@ -58,16 +56,21 @@ export const ProductService = {
     // 🟢 Sort
     if (sort === "price_asc") {
       query = query.order("priceperunit", { ascending: true });
-    }
-
-    if (sort === "price_desc") {
+    } else if (sort === "price_desc") {
       query = query.order("priceperunit", { ascending: false });
+    } else {
+      query = query.order("productid", { ascending: false });
     }
 
-    const { data, error } = await query;
+    // 🟢 Pagination
+    const from = (page - 1) * limit;
+    const to = from + limit - 1;
+    query = query.range(from, to);
+
+    const { data, error, count } = await query;
 
     if (error) throw error;
-    return data;
+    return { products: data, total: count, page, limit };
   },
 
   // =========================

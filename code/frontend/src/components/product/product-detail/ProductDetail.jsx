@@ -101,9 +101,10 @@ export default function ProductDetail() {
 				const data = await fetchProductById(id);
 				if (isMounted) setProduct(data);
 
-				const list = await fetchProducts();
+				const listData = await fetchProducts();
 				if (isMounted) {
-					const others = (list || []).filter(p => p.productid !== data.productid).slice(0, 5);
+					const productList = Array.isArray(listData) ? listData : (listData.products || []);
+					const others = productList.filter(p => p.productid !== data.productid).slice(0, 5);
 					setOtherProducts(others);
 				}
 

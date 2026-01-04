@@ -37,7 +37,7 @@ export function repeatProductDisplays(products = []) {
 	return products.map((product) => (
 		<ProductDisplay
 			type='food-frame'
-			key = {product.productid}
+			key={product.productid}
 			productId={product.productid}
 			productName={product.productname}
 			productImage={product.productimage || '/images/RedApple.jpg'}
@@ -65,8 +65,8 @@ export default function Product() {
 	const [loadingCombos, setLoadingCombos] = useState(true);
 	const [comboError, setComboError] = useState(null);
 	const [selectedType, setSelectedType] = useState(null); // ptypeid hiện tại
-	const [searchInput, setSearchInput] = useState(""); // giá trị người dùng nhập
-	const [activeKeyword, setActiveKeyword] = useState(""); // từ khóa thực sự dùng để fetch
+	const [searchTerm, setSearchTerm] = useState('');
+	const [totalProductPages, setTotalProductPages] = useState(1);
 	const [sortOption, setSortOption] = useState("none"); // cách sắp xếp hiện tại
 
 	// Đọc loại sản phẩm từ query ?ptype để đồng bộ với dropdown ở Header
@@ -81,13 +81,13 @@ export default function Product() {
 		setCurrentProductPage(1);
 	}, [searchParams]);
 
-	// Tự động điều chỉnh current page nếu dữ liệu thay đổi
-	useEffect(() => {
-		const totalPages = Math.max(1, Math.ceil((products?.length || 0) / PRODUCTS_PER_PAGE) || 1);
-		if (currentProductPage > totalPages) {
-			setCurrentProductPage(totalPages);
-		}
-	}, [products, currentProductPage]);
+	// Tự động điều chỉnh current page nếu dữ liệu thay đổi cho combo (vì combo vẫn dùng client-side slice hoặc ít dữ liệu)
+	// useEffect(() => {
+	// 	const totalPages = Math.max(1, Math.ceil((products?.length || 0) / PRODUCTS_PER_PAGE) || 1);
+	// 	if (currentProductPage > totalPages) {
+	// 		setCurrentProductPage(totalPages);
+	// 	}
+	// }, [products, currentProductPage]);
 
 	useEffect(() => {
 		const totalPages = Math.max(1, Math.ceil((combos?.length || 0) / COMBOS_PER_PAGE) || 1);
@@ -105,9 +105,18 @@ export default function Product() {
 			try {
 				const data = await fetchProducts({
 					ptypeId: selectedType ?? undefined,
-					keyword: activeKeyword || undefined,
+					keyword: searchTerm || undefined,
+					sort: sortOption !== "none" ? sortOption : undefined,
+					page: currentProductPage,
+					limit: PRODUCTS_PER_PAGE
 				});
-				if (isMounted) setProducts(data || []);
+				if (isMounted) {
+					// Backend returns { products, total, page, limit }
+					const list = Array.isArray(data) ? data : (data.products || []);
+					const total = data.total || list.length;
+					setProducts(list);
+					setTotalProductPages(Math.ceil(total / PRODUCTS_PER_PAGE) || 1);
+				}
 			} catch (err) {
 				console.error('Load products failed', err);
 				if (isMounted) setError(err.message || 'Không thể tải sản phẩm');
@@ -116,11 +125,16 @@ export default function Product() {
 			}
 		}
 
-		load();
+		// Debounce search
+		const timer = setTimeout(() => {
+			load();
+		}, searchTerm ? 500 : 0);
+
 		return () => {
 			isMounted = false;
+			clearTimeout(timer);
 		};
-	}, [selectedType, activeKeyword]);
+	}, [selectedType, searchTerm, currentProductPage, sortOption]);
 
 	// Load combo từ backend (dựa trên bảng ProductCombo)
 	useEffect(() => {
@@ -155,7 +169,7 @@ export default function Product() {
 	};
 
 	const handleToggleArrange = () => {
-		if(openMenu === 'sort') {
+		if (openMenu === 'sort') {
 			setOpenMenu('arrange');
 			return;
 		}
@@ -163,7 +177,7 @@ export default function Product() {
 	};
 
 	const handleToggleSort = () => {
-		if(openMenu === 'arrange') {
+		if (openMenu === 'arrange') {
 			setOpenMenu('sort');
 			return;
 		}
@@ -181,52 +195,6 @@ export default function Product() {
 		setCurrentProductPage(1);
 		setOpenMenu(null);
 	};
-
-	const handleSearch = () => {
-		// Chỉ khi bấm nút search mới áp dụng từ khóa
-		const keyword = searchInput.trim();
-		setActiveKeyword(keyword);
-		setCurrentProductPage(1);
-		setCurrentComboPage(1);
-	};
-
-	// Tính toán phân trang cho sản phẩm
-	const totalProductPages = Math.max(1, Math.ceil((products?.length || 0) / PRODUCTS_PER_PAGE) || 1);
-	const sortedProducts = React.useMemo(() => {
-		const arr = [...(products || [])];
-		const toNum = (v) => (typeof v === 'number' ? v : v ? Number(v) : 0);
-
-		switch (sortOption) {
-			case 'newest':
-				// ưu tiên createdate, fallback productid
-				return arr.sort((a, b) => {
-					const aTime = a.createdate ? new Date(a.createdate).getTime() : 0;
-					const bTime = b.createdate ? new Date(b.createdate).getTime() : 0;
-					if (aTime !== bTime) return bTime - aTime;
-					return toNum(b.productid) - toNum(a.productid);
-				});
-			case 'price_desc':
-				return arr.sort((a, b) => toNum(b.priceperunit) - toNum(a.priceperunit));
-			case 'price_asc':
-				return arr.sort((a, b) => toNum(a.priceperunit) - toNum(b.priceperunit));
-			case 'rating_desc':
-				return arr.sort((a, b) => toNum(b.rate) - toNum(a.rate));
-			case 'rating_asc':
-				return arr.sort((a, b) => toNum(a.rate) - toNum(b.rate));
-			case 'popular':
-				// nếu có trường purchases thì sort theo, nếu không giữ nguyên
-				return arr.sort((a, b) => toNum(b.purchases) - toNum(a.purchases));
-			default:
-				return arr;
-		}
-	}, [products, sortOption]);
-
-	const pagedProducts = !loading && !error
-		? sortedProducts.slice(
-			(currentProductPage - 1) * PRODUCTS_PER_PAGE,
-			currentProductPage * PRODUCTS_PER_PAGE
-		)
-		: [];
 	const isLastProductPage = currentProductPage === totalProductPages;
 
 	// Tính toán phân trang cho combo
@@ -243,11 +211,11 @@ export default function Product() {
 
 	return (
 		<div className='P-page'>
-			<PageIntro text='Cửa hàng sản phẩm'/>
+			<PageIntro text='Cửa hàng sản phẩm' />
 			<div className='P-container'>
 				<section className="P-product">
-					<SectionTextDecor text='Các mặt hàng'/>
-					
+					<SectionTextDecor text='Các mặt hàng' />
+
 					<div className="P-filters">
 						<div className="searching">
 							<input
@@ -256,10 +224,13 @@ export default function Product() {
 								name="search-input"
 								placeholder="Tìm kiếm..."
 								aria-label="Search Bar"
-								value={searchInput}
-								onChange={(e) => setSearchInput(e.target.value)}
+								value={searchTerm}
+								onChange={(e) => {
+									setSearchTerm(e.target.value);
+									setCurrentProductPage(1);
+								}}
 							/>
-							<button className="search-icon" type="button" onClick={handleSearch}>
+							<button className="search-icon">
 								<i className="bi bi-search"></i>
 							</button>
 						</div>
@@ -288,7 +259,7 @@ export default function Product() {
 								</div>
 							)}
 
-							<p 
+							<p
 								className="sort"
 								type="button"
 								onClick={handleToggleSort}
@@ -350,53 +321,57 @@ export default function Product() {
 					)}
 					{!loading && !error && (
 						<div className={`P-products-list ${isLastProductPage ? 'P-products-list--compact' : ''}`}>
-							{repeatProductDisplays(pagedProducts)}
+							{repeatProductDisplays(products)}
 						</div>
 					)}
 
-					<PageNumber 
-						currentPage={currentProductPage} 
-						totalPages={totalProductPages} 
-						onPageChange={handleProductChange} 
+					<PageNumber
+						currentPage={currentProductPage}
+						totalPages={totalProductPages}
+						onPageChange={handleProductChange}
 					/>
 				</section>
-				
+
 				<section className="P-combo">
-					<SectionTextDecor text='Combo mặt hàng'/>
-						<div className={`P-combo-info ${isLastComboPage ? 'P-combo-info--compact' : ''}`}>
-							{loadingCombos && (
-								<p className="text-center w-full">Đang tải combo...</p>
-							)}
-							{comboError && !loadingCombos && (
-								<p className="text-center w-full text-red-500">{comboError}</p>
-							)}
-							{!loadingCombos && !comboError && combos.length === 0 && (
-								<p className="text-center w-full">Hiện chưa có combo nào.</p>
-							)}
-							{!loadingCombos && !comboError && 
-								pagedCombos.map((combo) => (
-									<ProductDisplay
-										type='combo'
-										key={combo.productid}
-										productName={combo.product?.productname}
-										productImage={combo.product?.productimage || '/images/RedApple.jpg'}
-										price={combo.product?.priceperunit || 0}
-										newPrice={0}
-										unit={combo.product?.unit || 'kg'}
-										unitAmount={combo.product?.unitamount || 1}
-										ratingScore={DEFAULT_RATING_SCORE}
-										ratingCount={DEFAULT_RATING_COUNT}
-										buyingCount={DEFAULT_BUYING_COUNT}
-										customerCount={1}
-									/>
-								))
-							}
-						</div>
-				<PageNumber
-					currentPage={currentComboPage}
-						totalPages={totalComboPages} 
-					onPageChange={handleComboChange} 
-				/>
+					<SectionTextDecor text='Combo mặt hàng' />
+
+					<div className={`P-combo-info ${isLastComboPage ? 'P-combo-info--compact' : ''}`}>
+						{loadingCombos && (
+							<p className="text-center w-full">Đang tải combo...</p>
+						)}
+						{comboError && !loadingCombos && (
+							<p className="text-center w-full text-red-500">{comboError}</p>
+						)}
+						{!loadingCombos && !comboError && combos.length === 0 && (
+							<p className="text-center w-full">Hiện chưa có combo nào.</p>
+						)}
+						{!loadingCombos && !comboError && pagedCombos.map((combo, index) => (
+							<Link
+								key={`combo-${combo.productid}-${index}`}
+								href={`/product/product-detail?id=${combo.product?.productid || combo.productid}`}
+								className="block"
+							>
+								<ProductDisplay
+									type='combo'
+									productName={combo.product?.productname}
+									productImage={combo.product?.productimage || '/images/RedApple.jpg'}
+									price={combo.product?.priceperunit || 0}
+									newPrice={0}
+									unit={combo.product?.unit || 'kg'}
+									unitAmount={combo.product?.unitamount || 1}
+									ratingScore={DEFAULT_RATING_SCORE}
+									ratingCount={DEFAULT_RATING_COUNT}
+									buyingCount={DEFAULT_BUYING_COUNT}
+									customerCount={1}
+								/>
+							</Link>
+						))}
+					</div>
+					<PageNumber
+						currentPage={currentComboPage}
+						totalPages={totalComboPages}
+						onPageChange={handleComboChange}
+					/>
 				</section>
 
 				<Devider />
@@ -404,6 +379,6 @@ export default function Product() {
 				<NewsSection />
 			</div>
 		</div>
-		
+
 	)
 }
