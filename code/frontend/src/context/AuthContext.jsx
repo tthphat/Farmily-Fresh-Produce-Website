@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginApi, registerApi, fetchProfileFromToken } from "@/services/auth";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const AuthContext = createContext({
   user: null,
@@ -27,6 +28,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(null);
+  const [ISLogout, setISLogout] = useState(false);
   const router = useRouter();
 
   // -------------------------------------------------------
@@ -121,11 +123,29 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("user");
     setToken(null);
     setUser(null);
+    setISLogout(true);
+
+    // Tự ẩn thông báo sau 3 giây
+    setTimeout(() => {
+      setISLogout(false);
+    }, 3000);
+
     router.push("/");
   };
 
   return (
     <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
+      {ISLogout && (
+        <div className="logout-success-alert">
+          <Alert className="logout-alert-message">
+						<i className="bi bi-check2-circle"></i>
+						<div>
+							<AlertTitle className='text-[var(--green)] text-[20px]'>Bạn đã thoát tài khoản</AlertTitle>
+							<AlertDescription>Hẹn gặp bạn lần sau</AlertDescription>
+						</div>
+          </Alert>
+        </div>
+      )}
       {children}
     </AuthContext.Provider>
   );

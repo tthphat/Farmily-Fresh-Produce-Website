@@ -41,7 +41,7 @@ const Sidebar = () => {
                 </div>
             </div>
 
-            <nav className="w-full space-y-2">
+            <nav className="w-full space-y-2 font-medium">
                 {/* Quản lý tài khoản */}
                 <Link
                     href="/account"
@@ -95,7 +95,7 @@ const Sidebar = () => {
                     </Link>
                 )}
 
-                <button className="w-full flex items-center gap-3 text-gray-500 font-medium p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors text-left"
+                <button className="cursor-pointer w-full flex items-center gap-3 text-gray-500 p-3 hover:text-[var(--green)] hover:bg-white/50 rounded-lg transition-colors text-left"
                     onClick={logout}
                 >
                     <i className="bi bi-box-arrow-right text-xl"></i>
