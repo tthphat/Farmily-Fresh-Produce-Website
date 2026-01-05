@@ -63,6 +63,7 @@ export default function Header() {
 								<input type="text" id="search-input" name="search-input" placeholder="Tìm kiếm..." aria-label="Search Bar" />
 								<button type="button" id="search-btn" aria-label="Search Button">Search<i className="bi bi-search"></i></button>
 							</div>
+							
 							<div className="user-utilities">
 								<Link href={user ? "/account" : "/login"}>
 									<i className={user ? "bi bi-person-circle text-[var(--green)]" : "bi bi-person-circle"}></i>

@@ -108,6 +108,7 @@
     font-size: 1rem;
     background-color: white;
     color: gray;
+		cursor: pointer;
 }
 
 .header .header-bottom .navbar .drop-down #drop-btn {
@@ -137,6 +138,7 @@
     display: flex;
     flex-direction: column;
     padding: 0 30px;
+		cursor: pointer;
 }
 
 .header .header-bottom .navbar .drop-down .menu-item button:last-child {
