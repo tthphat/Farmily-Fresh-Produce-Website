@@ -53,7 +53,7 @@ export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
 	)
 }
 
-export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount }) {
+export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount, storage = 1 }) {
 
 	const [isFavorite, setIsFavorite] = useState(false);
 	const { user } = useAuth();
@@ -73,10 +73,11 @@ export default function ProductDisplay({ type, productId, productName, productIm
 			productimage: productImage,
 			// Ưu tiên giá khuyến mãi nếu có, không thì dùng price gốc
 			priceperunit: newPrice > 0 ? newPrice : price,
-			unit,
+			unit: unit,
 			unitamount: unitAmount,
+			storage: storage
 		});
-	}, [productId, productName, productImage, newPrice, price, unit, unitAmount]);
+	}, [productId, productName, productImage, newPrice, price, unit, unitAmount, storage]);
 
 	// Kiểm tra sản phẩm này có trong danh sách yêu thích ban đầu không
 	useEffect(() => {

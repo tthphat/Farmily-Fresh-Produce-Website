@@ -45,6 +45,7 @@ export function repeatProductDisplays(products = []) {
 			newPrice={0}
 			unit={product.unit || 'kg'}
 			unitAmount={product.unitamount || 1}
+			storage={product.storage}
 			ratingScore={Math.floor(product.rate * 10) / 10}
 			ratingCount={product.rate_count}
 			buyingCount={product.purchases}

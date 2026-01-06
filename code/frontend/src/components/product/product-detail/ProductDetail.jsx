@@ -191,6 +191,7 @@ export default function ProductDetail() {
 							<div className="info">
 								{getRightPrice({ price: product.priceperunit || 0, unitAmount: product.unitamount || 1, unit: product.unit || 'kg' })}
 								<p>Lượt mua: {DEFAULT_BUYING_COUNT}</p>
+								<p>Tồn kho: <span id="strong" className='text-[var(--green)]'>{product.storage}</span></p>
 							</div>
 						</div>
 
@@ -198,7 +199,13 @@ export default function ProductDetail() {
 							<p><span id='strong' className='mr-[10px]'>Số lượng cần mua:</span> {buyingQuantity * (product.unitamount || 1)} {product.unit || 'kg'}</p>
 							<QuantityStepper
 								number={buyingQuantity}
-								onIncrease={() => setBuyingQuantity(q => q + 1)}
+								onIncrease={() => {
+									if(buyingQuantity + 1 > product.storage) {
+										alert('Số lượng muốn chọn vượt quá tồn kho!')
+										return;
+									}
+									setBuyingQuantity(q => q + 1)
+								}}
 								onDecrease={() => {
 									if(buyingQuantity - 1 < 1) {
 										alert('Số lượng muốn chọn không hợp lệ!')

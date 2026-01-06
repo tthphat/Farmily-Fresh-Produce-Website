@@ -63,11 +63,15 @@ export function CartProvider({ children }) {
         }));
     };
 
-    const updateQuantity = (productId, newQuantity) => {
+    const updateQuantity = (productId, newQuantity, maxQuantity) => {
         if (newQuantity < 1) {
 					alert('Số lượng muốn chọn không hợp lệ!')
 					return;
-				} 
+				}
+				if (newQuantity > maxQuantity) {
+					alert('Số lượng vượt quá tồn kho!')
+					return;
+				}
         setCartItems(prev => prev.map(item => {
             const id = item.product.productid || item.product._id || item.product.id;
             return id === productId ? { ...item, quantity: newQuantity } : item;

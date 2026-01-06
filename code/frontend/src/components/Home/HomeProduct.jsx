@@ -21,6 +21,7 @@ function renderProductDisplay(product) {
 			price={product.priceperunit}
 			unit={product.unit}
 			unitAmount={product.unitamount}
+			storage={product.storage}
 			ratingScore={Math.floor(product.rate * 10) / 10}
 			ratingCount={product.rate_count}
 			buyingCount={product.purchases}

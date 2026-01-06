@@ -79,6 +79,7 @@ const Favorite = () => {
 								price={item.priceperunit} 
 								unit={item.unit} 
 								unitAmount={1} 
+								storage={item.storage}
 								ratingScore={Number(item.rate).toFixed(1)} 
 								ratingCount={item.rate_count} 
 								buyingCount={item.purchases} 

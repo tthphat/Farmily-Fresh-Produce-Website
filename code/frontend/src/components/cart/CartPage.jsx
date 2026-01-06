@@ -89,15 +89,16 @@ export default function CartPage() {
 									<div className="Cart-product-details">
 										<h4>{item.product.productname}</h4>
 										<p>{item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
+										<p>Tồn kho: <span id="strong" className='text-[var(--green)]'>{item.product.storage}</span></p>
 									</div>
 								</div>
 								<div style={{ width: '120px', textAlign: 'center' }} className="Cart-price">
 									{(item.product.priceperunit || 0).toLocaleString('vi-VN')}đ
 								</div>
 								<div className="Cart-quantity">
-									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity - 1)}>-</button>
+									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity - 1, item.product.storage)}>-</button>
 									<span>{item.quantity}</span>
-									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity + 1)}>+</button>
+									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity + 1, item.product.storage)}>+</button>
 								</div>
 								<div className="Cart-total-item">
 									{((item.product.priceperunit || 0) * item.quantity).toLocaleString('vi-VN')}đ
