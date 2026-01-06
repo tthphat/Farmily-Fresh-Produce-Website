@@ -64,7 +64,10 @@ export function CartProvider({ children }) {
     };
 
     const updateQuantity = (productId, newQuantity) => {
-        if (newQuantity < 1) return;
+        if (newQuantity < 1) {
+					alert('Số lượng muốn chọn không hợp lệ!')
+					return;
+				} 
         setCartItems(prev => prev.map(item => {
             const id = item.product.productid || item.product._id || item.product.id;
             return id === productId ? { ...item, quantity: newQuantity } : item;

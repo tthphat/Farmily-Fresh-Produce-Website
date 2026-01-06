@@ -199,7 +199,12 @@ export default function ProductDetail() {
 							<QuantityStepper
 								number={buyingQuantity}
 								onIncrease={() => setBuyingQuantity(q => q + 1)}
-								onDecrease={() => setBuyingQuantity(q => Math.max(1, q - 1))}
+								onDecrease={() => {
+									if(buyingQuantity - 1 < 1) {
+										alert('Số lượng muốn chọn không hợp lệ!')
+									}
+									setBuyingQuantity(q => Math.max(1, q - 1))
+								}}
 							/>
 							<div>
 								<span id='strong' className='mr-[10px]'>Tổng tiền thanh toán:</span>
