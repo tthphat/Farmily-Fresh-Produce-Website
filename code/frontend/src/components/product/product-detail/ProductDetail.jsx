@@ -16,7 +16,7 @@ import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
-
+import { useAuth } from '@/context/AuthContext'
 
 // Tạm thời: buying chưa có API riêng
 const DEFAULT_BUYING_COUNT = 0;
@@ -34,7 +34,8 @@ export default function ProductDetail() {
 	const [averageRating, setAverageRating] = useState(0);
 	const [ratingCount, setRatingCount] = useState(0);
 	const [buyingQuantity, setBuyingQuantity] = useState(1);
-	const { addToCart } = useCart();
+	const { addToCart, cartItems } = useCart();
+	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
 
@@ -67,16 +68,34 @@ export default function ProductDetail() {
 		handleZoom(delta);
 	};
 
-	const handleAddToCart = () => {
-		if (product) {
-			addToCart(product, buyingQuantity);
-			alert('Đã thêm sản phẩm vào giỏ hàng!');
+	// Thêm sản phẩm vào giỏ hàng
+	const handleAddToCart = (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (!user) {
+			router.push('/login');
+			return;
 		}
+		if (!product) return;
+
+		// Kiểm tra sản phẩm đã tồn tại trong giỏ chưa
+		const exists = cartItems.some((item) => {
+			const id = item.product.productid || item.product._id || item.product.id;
+			return id === product.productid;
+		});
+
+		if (exists) {
+			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
+			return;
+		}
+
+		addToCart(product, 1);
+		alert('Đã thêm sản phẩm vào giỏ hàng!');
 	};
 
 	const handleBuyNow = () => {
 		if (product) {
-			router.push(`/checkout?productId=${product.productid}&quantity=${buyingQuantity}`);
+			router.push(`/login`);
 		}
 	};
 

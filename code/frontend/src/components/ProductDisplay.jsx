@@ -110,7 +110,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		try {
 			const result = await addFavorite(productId);
 			if (result?.alreadyExists) {
-				alert(result.message || '! Sản phẩm đã ở trong danh sách yêu thích !');
+				alert('! Sản phẩm đã ở trong danh sách yêu thích !');
 			} else {
 				setIsFavorite(true);
 				// Cập nhật cache để các component khác đồng bộ
