@@ -97,19 +97,19 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const data = await registerApi(input);
-      localStorage.setItem("token", data.token);
+
       setUser(data.user);
       setToken(data.token);
 
-      localStorage.setItem("user", JSON.stringify(data.user));
       localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
 
       router.push("/");
     } catch (error) {
-      console.error("REGISTER ERROR:", err);
+      console.error("REGISTER ERROR:", error);
 
       // ném lại lỗi cho LoginForm xử lý UI
-      throw err;
+      throw error;
     } finally {
       setLoading(false);
     }
@@ -138,11 +138,11 @@ export function AuthProvider({ children }) {
       {ISLogout && (
         <div className="logout-success-alert">
           <Alert className="logout-alert-message">
-						<i className="bi bi-check2-circle"></i>
-						<div>
-							<AlertTitle className='text-[var(--green)] text-[20px]'>Bạn đã thoát tài khoản</AlertTitle>
-							<AlertDescription>Hẹn gặp bạn lần sau</AlertDescription>
-						</div>
+            <i className="bi bi-check2-circle"></i>
+            <div>
+              <AlertTitle className='text-[var(--green)] text-[20px]'>Bạn đã thoát tài khoản</AlertTitle>
+              <AlertDescription>Hẹn gặp bạn lần sau</AlertDescription>
+            </div>
           </Alert>
         </div>
       )}

@@ -34,6 +34,7 @@ export async function loginApi(email, password) {
 
 // Đăng ký
 export async function registerApi(input) {
+  console.log("Frontend-auth.js: Register input", input);
   const res = await fetch("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

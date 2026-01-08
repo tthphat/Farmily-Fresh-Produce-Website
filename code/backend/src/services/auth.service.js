@@ -65,11 +65,6 @@ export const AuthService = {
       { expiresIn: process.env.JWT_EXPIRES_IN }
     );
 
-    // return {
-    //   userid: data.userid,
-    //   email: data.email,
-    //   role: data.role,
-    // };
     return {
       token,
       user: {
