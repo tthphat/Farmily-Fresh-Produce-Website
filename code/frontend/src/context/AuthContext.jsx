@@ -27,33 +27,33 @@ export function AuthProvider({ children }) {
   // });
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(null);
+  // const [token, setToken] = useState(null);
   const [ISLogout, setISLogout] = useState(false);
   const router = useRouter();
 
   // -------------------------------------------------------
   // LẤY TOKEN TỪ LOCAL STORAGE KHI VỪA VÀO TRANG
   // -------------------------------------------------------
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    setToken(storedToken);
-    console.log("Frontend-AccountContext.jsx: token", storedToken);
-  }, []);
+  // useEffect(() => {
+  //   const storedToken = localStorage.getItem("token");
+  //   setToken(storedToken);
+  //   console.log("Frontend-AccountContext.jsx: token", storedToken);
+  // }, []);
 
 
   useEffect(() => {
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    // if (!token) {
+    //   setLoading(false);
+    //   return;
+    // }
 
     const fetchUser = async () => {
       try {
-        const data = await fetchProfileFromToken(token);
+        const data = await fetchProfileFromToken();
         setUser(data || null);
         console.log("Load profile thành công", data);
       } catch (err) {
-        setToken(null);
+        //setToken(null);
         setUser(null);
         console.log("Token sai", err);
       } finally {
@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
     };
 
     fetchUser();
-  }, [token]);
+  }, []);
 
 
   // -------------------------------------------------------
@@ -73,10 +73,10 @@ export function AuthProvider({ children }) {
     try {
       const data = await loginApi(email, password);
 
-      setToken(data.token);
+      // setToken(data.token);
       setUser(data.user);
 
-      localStorage.setItem("token", data.token);
+      // localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       router.push("/");
@@ -122,7 +122,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    setToken(null);
+    //setToken(null);
     setUser(null);
     setISLogout(true);
 
@@ -135,7 +135,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
       {ISLogout && (
         <div className="logout-success-alert">
           <Alert className="logout-alert-message">

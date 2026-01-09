@@ -81,9 +81,16 @@ export const AuthController = {
 
       const result = await AuthService.login({ email, password });
 
+
+      res.cookie("access_token", result.token, {
+        httpOnly: true,
+        secure: false,      // localhost
+        sameSite: "lax",
+      });
+
       res.json({
         message: "Đăng nhập thành công",
-        ...result,
+        user: result.user,
       });
     } catch (err) {
       next(err);
