@@ -38,6 +38,7 @@ export async function registerApi(input) {
   console.log("Frontend-auth.js: Register input", input);
   const res = await fetch("/api/auth/register", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
@@ -72,9 +73,6 @@ export async function registerApi(input) {
 // Lấy dữ liệu người dùng từ local strorage thông qua token
 export async function fetchProfileFromToken() {
   const res = await fetch("/api/users/me", {
-    // headers: {
-    //   "Authorization": "Bearer " + token,
-    // },
     credentials: "include",
   });
 

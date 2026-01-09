@@ -73,11 +73,8 @@ export function AuthProvider({ children }) {
     try {
       const data = await loginApi(email, password);
 
-      // setToken(data.token);
       setUser(data.user);
-
-      // localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      //localStorage.setItem("user", JSON.stringify(data.user));
 
       router.push("/");
     } catch (err) {
@@ -99,12 +96,8 @@ export function AuthProvider({ children }) {
       const data = await registerApi(input);
 
       setUser(data.user);
-      setToken(data.token);
+      //localStorage.setItem("user", JSON.stringify(data.user));
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      // router.push("/");
       return true
     } catch (error) {
       console.error("REGISTER ERROR:", error);
@@ -120,9 +113,8 @@ export function AuthProvider({ children }) {
   // LOGOUT
   // -------------------------------------------------------
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    //setToken(null);
+    //localStorage.removeItem("user");
+
     setUser(null);
     setISLogout(true);
 

@@ -41,7 +41,7 @@ export const AuthController = {
         date_of_birth,
       });
 
-      const user = await AuthService.register({
+      const result = await AuthService.register({
         email,
         password,
         username,
@@ -52,9 +52,15 @@ export const AuthController = {
         date_of_birth,
       });
 
+      res.cookie("access_token", result.token, {
+        httpOnly: true,
+        secure: false,      // localhost
+        sameSite: "lax",
+      });
+
       res.status(201).json({
         message: "Đăng ký thành công",
-        ...user,
+        user: result.user,
       });
     } catch (err) {
       if (err.message === "email đã tồn tại") {
@@ -80,7 +86,6 @@ export const AuthController = {
       }
 
       const result = await AuthService.login({ email, password });
-
 
       res.cookie("access_token", result.token, {
         httpOnly: true,
