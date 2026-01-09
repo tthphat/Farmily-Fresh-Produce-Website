@@ -54,7 +54,7 @@ export const AuthController = {
 
       res.status(201).json({
         message: "Đăng ký thành công",
-        user,
+        ...user,
       });
     } catch (err) {
       if (err.message === "email đã tồn tại") {
