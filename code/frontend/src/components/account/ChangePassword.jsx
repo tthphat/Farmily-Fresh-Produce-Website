@@ -21,7 +21,6 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 
 export function ChangePassword() {
-    const { token } = useAuth();
     const [open, setOpen] = useState(false);
 
     const { register,
@@ -34,7 +33,7 @@ export function ChangePassword() {
 
     const onSubmit = async (data) => {
         try {
-            const res = await changePasswordApi(data, token);
+            const res = await changePasswordApi(data);
             setOpen(false);
         } catch (error) {
             setError("oldPassword", {

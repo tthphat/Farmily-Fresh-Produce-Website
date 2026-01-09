@@ -2,25 +2,23 @@
 
 import { useState, useEffect } from "react";
 import { getUserShippingInfo } from "@/services/user";
-import { useAuth } from "@/context/AuthContext";
 import AddShippingInfo from "@/components/account/AddShippingInfo";
 import DeleteShippingInfo from "@/components/account/DeleteShippingInfo";
 import EditShippingInfo from "@/components/account/EditShippingInfo";
 
 function ShippingInfo() {
-    const { token } = useAuth();
     const [shippingInfo, setShippingInfo] = useState([]);
     const [isAction, setIsAction] = useState(false);
 
     const getShippingInfo = async () => {
-        const res = await getUserShippingInfo(token);
+        const res = await getUserShippingInfo();
         setShippingInfo(res);
     };
 
     useEffect(() => {
         getShippingInfo();
         setIsAction(false);
-    }, [token, isAction]);
+    }, [isAction]);
 
     return (
         <div className="flex flex-col">
