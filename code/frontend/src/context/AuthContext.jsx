@@ -104,7 +104,8 @@ export function AuthProvider({ children }) {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      router.push("/");
+      // router.push("/");
+      return true
     } catch (error) {
       console.error("REGISTER ERROR:", error);
 
