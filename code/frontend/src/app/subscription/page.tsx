@@ -88,12 +88,6 @@ export default function SubscriptionPage() {
     const selectedProducts = products.filter(p => p.buyamount > 0)
     const total = selectedProducts.reduce((s, p) => s + p.buyamount * p.productcost, 0) * 0.9 + (packageType === 'week' ? 50000 : 170000)
 
-    const token = localStorage.getItem('token'); // Lấy token từ localStorage
-    if (!token) {
-      alert('Bạn cần đăng nhập để thực hiện thao tác này.');
-      return;
-    }
-
     try {
       const res = await createSubscription({
         packageId,
@@ -105,7 +99,7 @@ export default function SubscriptionPage() {
           price: p.productcost
         })),
         paymentMethod // Include payment method in the request
-      }, token); // Truyền token vào hàm createSubscription
+      }); // Không cần truyền token nữa
       console.log('API Response:', res); // Thêm log để kiểm tra phản hồi từ API
       // if backend returns subscription id, keep it
       const id = res && res.data && (res.data.id || res.data.subscriptionId)
@@ -185,7 +179,7 @@ export default function SubscriptionPage() {
                   value="COD"
                   checked={paymentMethod === 'COD'}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  // style={{ accentColor: '#4caf50' }}
+                // style={{ accentColor: '#4caf50' }}
                 />
                 <span style={{ fontSize: '16px', color: '#555' }}>Thanh toán khi nhận hàng (COD)</span>
               </label>
@@ -200,21 +194,21 @@ export default function SubscriptionPage() {
                   value="BankTransfer"
                   checked={paymentMethod === 'BankTransfer'}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  // style={{ accentColor: '#4caf50' }}
+                // style={{ accentColor: '#4caf50' }}
                 />
                 <span style={{ fontSize: '16px', color: '#555' }}>Chuyển khoản</span>
               </label>
             </div>
           </div>
           <div style={{ marginTop: '16px' }}>
-            <textarea 
+            <textarea
               placeholder="Ghi chú cho đơn hàng của bạn..."
-              style={{ 
-                width: '100%', 
-                padding: '8px', 
-                border: '1px solid #ccc', 
-                borderRadius: '4px', 
-                marginBottom: '12px' 
+              style={{
+                width: '100%',
+                padding: '8px',
+                border: '1px solid #ccc',
+                borderRadius: '4px',
+                marginBottom: '12px'
               }}
               onChange={(e) => setShippingInfo({ ...shippingInfo, note: e.target.value })}
             />
@@ -226,14 +220,14 @@ export default function SubscriptionPage() {
             </div>
           </div>
           <div style={{ marginTop: '16px' }}>
-            <button 
+            <button
               onClick={handleSubmit}
-              style={{ 
-                padding: '8px 16px', 
-                backgroundColor: '#4CAF50', 
-                color: 'white', 
-                border: 'none', 
-                cursor: 'pointer' 
+              style={{
+                padding: '8px 16px',
+                backgroundColor: '#4CAF50',
+                color: 'white',
+                border: 'none',
+                cursor: 'pointer'
               }}
             >
               Đăng ký

@@ -1,14 +1,11 @@
-const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+// const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
 export async function createOrder(payload) {
-    const token = localStorage.getItem("token");
-    if (!token) throw new Error("Vui lòng đăng nhập để đặt hàng");
-
-    const res = await fetch(`${BASE_URL}/api/receipts`, {
+    const res = await fetch(`/api/receipts`, {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify(payload)
     });
