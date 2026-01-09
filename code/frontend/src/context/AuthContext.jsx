@@ -7,7 +7,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const AuthContext = createContext({
   user: null,
-  token: null,
   loading: true,
   login: async () => { },
   register: async () => { },
@@ -27,33 +26,25 @@ export function AuthProvider({ children }) {
   // });
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  // const [token, setToken] = useState(null);
   const [ISLogout, setISLogout] = useState(false);
   const router = useRouter();
 
   // -------------------------------------------------------
-  // LẤY TOKEN TỪ LOCAL STORAGE KHI VỪA VÀO TRANG
+  // FETCH PROFILE FROM TOKEN - COOKIE
   // -------------------------------------------------------
-  // useEffect(() => {
-  //   const storedToken = localStorage.getItem("token");
-  //   setToken(storedToken);
-  //   console.log("Frontend-AccountContext.jsx: token", storedToken);
-  // }, []);
-
-
   useEffect(() => {
-    // if (!token) {
-    //   setLoading(false);
-    //   return;
-    // }
-
     const fetchUser = async () => {
       try {
         const data = await fetchProfileFromToken();
+
+        if (!data) {
+          setUser(null);
+          return;
+        }
+
         setUser(data || null);
         console.log("Load profile thành công", data);
       } catch (err) {
-        //setToken(null);
         setUser(null);
         console.log("Token sai", err);
       } finally {

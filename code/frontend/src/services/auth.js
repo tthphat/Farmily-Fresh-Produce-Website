@@ -84,6 +84,10 @@ export async function fetchProfileFromToken() {
     body = {};
   }
 
+  if (res.status === 401) {
+    return;
+  }
+
   if (!res.ok) {
     const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
     const error = new Error(msg);
