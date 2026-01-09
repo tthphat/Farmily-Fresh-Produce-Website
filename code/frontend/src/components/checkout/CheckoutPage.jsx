@@ -15,7 +15,7 @@ import formatMoney from '@/lib/formatPrice'
 export default function CheckoutPage() {
 	const searchParams = useSearchParams();
 	const router = useRouter();
-	const { user, loading: authLoading, token } = useAuth();
+	const { user, loading: authLoading } = useAuth();
 	const { getSelectedItems, removeSelected } = useCart();
 
 	const [checkoutItems, setCheckoutItems] = useState([]);
@@ -43,8 +43,8 @@ export default function CheckoutPage() {
 	useEffect(() => {
 		if (!authLoading && !user) {
 			router.replace('/login');
-		} else if (user && token) {
-			getUserInfo(token).then(userInfo => {
+		} else if (user) {
+			getUserInfo().then(userInfo => {
 				setFormData(prev => ({
 					...prev,
 					fullName: userInfo.fullname || user.name || '',
@@ -79,7 +79,7 @@ export default function CheckoutPage() {
 					.catch(e => console.error("Failed to fetch contacts", e));
 			}
 		}
-	}, [authLoading, user, token, router]);
+	}, [authLoading, user, router]);
 
 	// Load Items (from Params or Cart)
 	useEffect(() => {
