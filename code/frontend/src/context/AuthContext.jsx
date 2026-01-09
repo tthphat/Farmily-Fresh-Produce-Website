@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi, registerApi, fetchProfileFromToken } from "@/services/auth";
+import { loginApi, registerApi, fetchProfileFromToken, LogoutApi } from "@/services/auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const AuthContext = createContext({
@@ -112,24 +112,28 @@ export function AuthProvider({ children }) {
   // -------------------------------------------------------
   // LOGOUT
   // -------------------------------------------------------
-  const logout = () => {
-    //localStorage.removeItem("user");
+  const logout = async () => {
+    try {
+      await LogoutApi();
+      setUser(null);
+      setISLogout(true);
 
-    setUser(null);
-    setISLogout(true);
+      // Tự ẩn thông báo sau 3 giây
+      setTimeout(() => {
+        setISLogout(false);
+      }, 3000);
 
-    // Tự ẩn thông báo sau 3 giây
-    setTimeout(() => {
-      setISLogout(false);
-    }, 3000);
-
-    router.push("/");
+      router.push("/");
+    } catch (error) {
+      console.error("LOGOUT ERROR:", error);
+      throw error;
+    }
   };
 
   return (
     <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
       {ISLogout && (
-        <div className="logout-success-alert">
+        <div className="fixed top-0 right-0 z-50 logout-success-alert">
           <Alert className="logout-alert-message">
             <i className="bi bi-check2-circle"></i>
             <div>

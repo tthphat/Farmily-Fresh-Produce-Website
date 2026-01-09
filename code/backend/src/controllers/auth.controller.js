@@ -101,4 +101,22 @@ export const AuthController = {
       next(err);
     }
   },
+
+  //logout
+  async logout(req, res, next) {
+    try {
+      res.clearCookie("access_token", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false, // true khi production
+      });
+
+      res.json({
+        message: "Đăng xuất thành công",
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
