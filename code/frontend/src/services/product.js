@@ -114,7 +114,7 @@ export async function fetchProductRatings(productId) {
 export async function rateProduct(productId, data, token) {
   if (!productId) throw new Error("Thiếu product id");
 
-  const url = `${BASE_URL}/api/products/${productId}/rating`;
+  const url = `/api/products/${productId}/rating`;
   const res = await fetch(url, {
     method: "POST",
     headers: {

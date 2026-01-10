@@ -12,7 +12,7 @@ export const RatingService = {
         // 2. Check confirmed purchase
         const purchased = await ReceiptRepository.hasPurchased(userId, productId);
         if (!purchased) {
-            throw new Error("You must purchase this product to rate it");
+            throw new Error("Bạn cần mua sản phẩm để đánh giá");
         }
 
         // 3. Upsert rating
