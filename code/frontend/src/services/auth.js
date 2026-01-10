@@ -127,7 +127,7 @@ export async function LogoutApi() {
 }
 
 // forgot password
-export async function forgotPasswordApi({ email }) {
+export async function forgotPasswordApi(email) {
   console.log("Frontend-auth.js: Forgot password input", email);
   const res = await fetch("/api/auth/forgot-password", {
     method: "POST",
@@ -154,12 +154,13 @@ export async function forgotPasswordApi({ email }) {
 }
 
 // verify OTP
-export async function verifyOtpApi({ otp }) {
+export async function verifyOtpApi(data) {
+  console.log("Frontend-auth.js: Verify OTP input", data);
   const res = await fetch("/api/auth/verify-otp", {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ otp }),
+    body: JSON.stringify(data),
   });
 
   let body = {};
