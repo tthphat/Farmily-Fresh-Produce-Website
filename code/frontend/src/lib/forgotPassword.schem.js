@@ -13,3 +13,19 @@ export const forgotPasswordSchema = z.object({
         .min(1, { message: "Mã xác nhận không được để trống" })
         .optional(),
 });
+
+export const resetPasswordSchema = z.object({
+    password: z
+        .string()
+        .trim()
+        .min(6, { message: "Mật khẩu ít nhất 6 ký tự" }),
+
+    confirmPassword: z
+        .string()
+        .trim()
+        .min(6, { message: "Mật khẩu ít nhất 6 ký tự" })
+
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Mật khẩu xác nhận không khớp",
+    path: ["confirmPassword"],
+});

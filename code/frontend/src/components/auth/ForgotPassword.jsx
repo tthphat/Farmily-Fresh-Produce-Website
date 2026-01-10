@@ -24,7 +24,8 @@ function ForgotPassword() {
     const onSubmit = async (data) => {
         try {
             if (success) {
-                await verifyOtpApi(data);
+                const resetToken = await verifyOtpApi(data);
+                sessionStorage.setItem("resetToken", resetToken);
                 router.push("/reset-password");
             } else {
                 console.log("Frontend-auth.js: Forgot password input", data.email);

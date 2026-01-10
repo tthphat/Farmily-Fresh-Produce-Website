@@ -151,6 +151,8 @@ export async function forgotPasswordApi(email) {
     error.details = body;
     throw error;
   }
+
+  return body;
 }
 
 // verify OTP
@@ -178,16 +180,18 @@ export async function verifyOtpApi(data) {
     error.details = body;
     throw error;
   }
+
+  return body.resetToken;
 }
 
 // reset password
-export async function resetPasswordApi(data) {
-  console.log("Frontend-auth.js: Reset password input", data);
+export async function resetPasswordApi(payload) {
+  console.log("Frontend-auth.js: Reset password input", payload);
   const res = await fetch("/api/auth/reset-password", {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
   });
 
   let body = {};

@@ -247,8 +247,15 @@ export const AuthService = {
       throw new Error("Lỗi khi cập nhật OTP");
     }
 
+    const resetToken = jwt.sign(
+      { email: user.email, purpose: "reset-password" },
+      process.env.JWT_SECRET,
+      { expiresIn: "10m" }
+    );
+
     return {
       message: "Xác nhận OTP thành công",
+      resetToken,
     };
   },
 
@@ -283,6 +290,40 @@ export const AuthService = {
       const err = await res.text();
       throw new Error("Brevo send mail failed: " + err);
     }
-  }
+  },
+
+  // =========================
+  // Reset Password
+  // =========================
+  async resetPassword({ resetToken, password }) {
+    const payload = jwt.verify(resetToken, process.env.JWT_SECRET);
+
+    if (payload.purpose !== "reset-password") {
+      throw new Error("Invalid token");
+    }
+
+    // Tìm user
+    const { data: user, error } = await AuthRepository.findUserByEmail(payload.email);
+
+    if (error || !user) {
+      throw new Error("Email không tồn tại");
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Cập nhật password
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      lockedpassword: hashedPassword,
+    });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật mật khẩu");
+    }
+
+    return {
+      message: "Đổi mật khẩu thành công",
+    };
+  },
 
 };

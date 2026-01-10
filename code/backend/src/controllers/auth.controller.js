@@ -154,7 +154,28 @@ export const AuthController = {
       const result = await AuthService.verifyOtp({ email, otp });
 
       res.json({
-        message: "Xác nhận OTP thành công",
+        ...result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // reset password
+  async resetPassword(req, res, next) {
+    try {
+      const { resetToken, password } = req.body;
+
+      if (!password) {
+        return res.status(400).json({
+          error: "Mật khẩu mới là bắt buộc",
+        });
+      }
+
+      await AuthService.resetPassword({ resetToken, password });
+
+      res.json({
+        message: "Đổi mật khẩu thành công",
       });
     } catch (err) {
       next(err);
