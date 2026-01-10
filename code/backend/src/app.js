@@ -11,6 +11,7 @@ import subscriptionRoutes from "./routes/subscription.routes.js";
 import productTypeRoutes from "./routes/product-type.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
 import voucherRoutes from "./routes/voucher.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
 
@@ -36,6 +37,7 @@ app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/product-types", productTypeRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/vouchers", voucherRoutes);
+app.use("/api/payment", paymentRoutes);
 app.use(errorHandler);
 
 export default app;
