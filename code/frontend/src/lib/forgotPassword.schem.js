@@ -5,5 +5,11 @@ export const forgotPasswordSchema = z.object({
         .string()
         .trim()
         .min(1, { message: "Email không được để trống" })
-        .email({ message: "Email không hợp lệ" }),
+        .email({ message: "Email không hợp lệ" })
+        .optional(),
+    otp: z
+        .string()
+        .trim()
+        .min(1, { message: "Mã xác nhận không được để trống" })
+        .optional(),
 });

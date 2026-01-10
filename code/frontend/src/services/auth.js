@@ -127,7 +127,8 @@ export async function LogoutApi() {
 }
 
 // forgot password
-export async function forgotPasswordApi(email) {
+export async function forgotPasswordApi({ email }) {
+  console.log("Frontend-auth.js: Forgot password input", email);
   const res = await fetch("/api/auth/forgot-password", {
     method: "POST",
     credentials: "include",
@@ -145,6 +146,32 @@ export async function forgotPasswordApi(email) {
 
   if (!res.ok) {
     const msg = body?.message || body?.error || "Có lỗi xảy ra khi quên mật khẩu";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+}
+
+// verify OTP
+export async function verifyOtpApi({ otp }) {
+  const res = await fetch("/api/auth/verify-otp", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ otp }),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi xác nhận OTP";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;

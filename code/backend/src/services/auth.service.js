@@ -200,4 +200,50 @@ export const AuthService = {
     };
   },
 
+  // =========================
+  // Verify OTP
+  // =========================
+  async verifyOtp({ otp }) {
+    // Tìm user
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
+
+    if (error || !user) {
+      throw new Error("Email không tồn tại");
+    }
+
+    // Kiểm tra OTP
+    if (user.otp_hash !== otp) {
+      throw new Error("OTP không đúng");
+    }
+
+    // Kiểm tra thời gian
+    if (user.otp_expires < Date.now()) {
+      throw new Error("OTP đã hết hạn");
+    }
+
+    // Kiểm tra số lần thử
+    if (user.otp_attempts >= 3) {
+      throw new Error("Quá số lần thử");
+    }
+
+    // Cập nhật OTP
+    user.otp_hash = null;
+    user.otp_expires = null;
+    user.otp_attempts = 0;
+
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      otp_hash: user.otp_hash,
+      otp_expires: user.otp_expires,
+      otp_attempts: user.otp_attempts,
+    });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật OTP");
+    }
+
+    return {
+      message: "Xác nhận OTP thành công",
+    };
+  },
+
 };

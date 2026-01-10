@@ -140,4 +140,25 @@ export const AuthController = {
     }
   },
 
+  // verify OTP
+  async verifyOtp(req, res, next) {
+    try {
+      const { otp } = req.body;
+
+      if (!otp) {
+        return res.status(400).json({
+          error: "OTP là bắt buộc",
+        });
+      }
+
+      const result = await AuthService.verifyOtp({ otp });
+
+      res.json({
+        message: "Xác nhận OTP thành công",
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
