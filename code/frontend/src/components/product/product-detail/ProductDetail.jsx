@@ -80,18 +80,9 @@ export default function ProductDetail() {
 		}
 		if (!product) return;
 
-		// Kiểm tra sản phẩm đã tồn tại trong giỏ chưa
-		const exists = cartItems.some((item) => {
-			const id = item.product.productid || item.product._id || item.product.id;
-			return id === product.productid;
-		});
-
-		if (exists) {
-			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
-			return;
-		}
-
-		addToCart(product, 1);
+		// Remove existence check to allow accumulation
+		// addToCart in context already handles accumulation
+		addToCart(product, buyingQuantity);
 
 		// Show Toast
 		setShowToast(true);
