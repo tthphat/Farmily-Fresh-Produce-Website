@@ -7,7 +7,7 @@ import { fetchProductById } from '@/services/product'
 import { getUserInfo, getUserContacts } from '@/services/user'
 import { getAvailableVouchers } from '@/services/voucher'
 import { createOrder } from '@/services/receipt'
-import { createPaymentLink } from '@/services/payment'
+import { createPaymentLink, getPaymentStatus } from '@/services/payment'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
@@ -45,7 +45,35 @@ export default function CheckoutPage() {
 
 	// PayOS State
 	const [showQRCode, setShowQRCode] = useState(false);
+	const [isPaid, setIsPaid] = useState(false);
 	const [payOSData, setPayOSData] = useState(null);
+
+	// Polling Payment Status
+	useEffect(() => {
+		let intervalId;
+		if (showQRCode && payOSData && payOSData.orderCode && !isPaid) {
+			console.log("Starting polling for payment status:", payOSData.orderCode);
+			intervalId = setInterval(async () => {
+				try {
+					const statusData = await getPaymentStatus(payOSData.orderCode);
+					console.log("Payment polling status:", statusData);
+
+					if (statusData.status === "PAID" || statusData.status === "đã thanh toán") {
+						clearInterval(intervalId);
+						setIsPaid(true); // Update state to show success UI
+					} else if (statusData.status === "CANCELLED") {
+						clearInterval(intervalId);
+						alert("Thanh toán đã bị hủy.");
+						setShowQRCode(false);
+					}
+				} catch (error) {
+					console.error("Polling error", error);
+				}
+			}, 3000);
+		}
+		return () => clearInterval(intervalId);
+	}, [showQRCode, payOSData, isPaid]);
+	const [isCheckingPayment, setIsCheckingPayment] = useState(false);
 
 	// Fetch User Info
 	useEffect(() => {
@@ -242,7 +270,7 @@ export default function CheckoutPage() {
 					};
 					const paymentRes = await createPaymentLink(paymentPayload);
 					console.log("PayOS Response", paymentRes);
-					setPayOSData(paymentRes);
+					setPayOSData({ ...paymentRes, orderCode: receiptId }); // Save orderCode for polling
 					setShowQRCode(true);
 				} else {
 					alert("Tạo đơn hàng thành công nhưng không lấy được mã đơn hàng để thanh toán.");
@@ -575,32 +603,50 @@ export default function CheckoutPage() {
 			{showQRCode && payOSData && (
 				<div className="Checkout-qr-overlay">
 					<div className="Checkout-qr-modal">
-						<h3 className="Checkout-qr-title">Quét mã để thanh toán</h3>
-						<div style={{ height: "auto", margin: "0 auto", maxWidth: 200, width: "100%" }}>
-							<QRCode
-								size={256}
-								style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-								value={payOSData.qrCode}
-								viewBox={`0 0 256 256`}
-							/>
-						</div>
-						<p className="mt-4 text-center text-gray-600">
-							Sử dụng ứng dụng ngân hàng của bạn để quét mã QR này.
-						</p>
-						<div className="Checkout-qr-actions">
-							<button
-								className="Checkout-qr-close"
-								onClick={() => setShowQRCode(false)}
-							>
-								Đóng
-							</button>
-							<button
-								className="Checkout-qr-success"
-								onClick={handleFinishPayment}
-							>
-								Đã thanh toán
-							</button>
-						</div>
+						{!isPaid ? (
+							<>
+								<h3 className="Checkout-qr-title">Quét mã để thanh toán</h3>
+								<div style={{ height: "auto", margin: "0 auto", maxWidth: 200, width: "100%" }}>
+									<QRCode
+										size={256}
+										style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+										value={payOSData.qrCode}
+										viewBox={`0 0 256 256`}
+									/>
+								</div>
+								<p className="mt-4 text-center text-gray-600">
+									Sử dụng ứng dụng ngân hàng của bạn để quét mã QR này.
+									<br />
+									<span className="text-sm italic text-green-600 font-bold animate-pulse">
+										Đang chờ thanh toán...
+									</span>
+								</p>
+								<div className="Checkout-qr-actions" style={{ justifyContent: 'center' }}>
+									<button
+										className="Checkout-qr-close"
+										onClick={() => setShowQRCode(false)}
+									>
+										Đóng
+									</button>
+								</div>
+							</>
+						) : (
+							<div className="flex flex-col items-center justify-center py-6">
+								<div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
+									<svg className="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+										<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path>
+									</svg>
+								</div>
+								<h3 className="text-xl font-bold text-gray-800 mb-2">Thanh toán thành công!</h3>
+								<p className="text-gray-600 text-center mb-6">Đơn hàng của bạn đã được xác nhận.</p>
+								<button
+									className="Checkout-btn !w-full"
+									onClick={() => router.push('/')}
+								>
+									Về trang chủ
+								</button>
+							</div>
+						)}
 					</div>
 				</div>
 			)}

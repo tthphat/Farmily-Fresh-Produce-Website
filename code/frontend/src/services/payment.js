@@ -24,3 +24,20 @@ export const createPaymentLink = async (paymentData) => {
         throw error;
     }
 };
+
+export const getPaymentStatus = async (orderCode) => {
+    try {
+        const response = await fetch(`${API_URL}/payment/${orderCode}`, {
+            method: 'GET',
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Failed to get payment status');
+        }
+
+        return await response.json();
+    } catch (error) {
+        throw error;
+    }
+};
