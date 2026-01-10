@@ -39,6 +39,7 @@ export default function ProductDetail() {
 	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
+	const [showToast, setShowToast] = useState(false);
 
 	useEffect(() => {
 		if (isZoomOpen) {
@@ -79,19 +80,13 @@ export default function ProductDetail() {
 		}
 		if (!product) return;
 
-		// Kiểm tra sản phẩm đã tồn tại trong giỏ chưa
-		const exists = cartItems.some((item) => {
-			const id = item.product.productid || item.product._id || item.product.id;
-			return id === product.productid;
-		});
+		// Remove existence check to allow accumulation
+		// addToCart in context already handles accumulation
+		addToCart(product, buyingQuantity);
 
-		if (exists) {
-			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
-			return;
-		}
-
-		addToCart(product, 1);
-		alert('Đã thêm sản phẩm vào giỏ hàng!');
+		// Show Toast
+		setShowToast(true);
+		setTimeout(() => setShowToast(false), 3000);
 	};
 
 	const handleBuyNow = () => {
