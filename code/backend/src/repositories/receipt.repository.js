@@ -5,7 +5,10 @@ export const ReceiptRepository = {
     async createReceipt(receiptData) {
         const { data, error } = await supabase
             .from("receipt")
-            .insert(receiptData)
+            .insert({
+                ...receiptData,
+                receipt_state: "đã đặt"  // Default state when creating receipt
+            })
             .select()
             .single();
 
@@ -45,5 +48,20 @@ export const ReceiptRepository = {
 
         if (error) throw new Error(error.message);
         return data;
+    },
+
+    // Check if user has purchased a product (only counts delivered orders)
+    async hasPurchased(userId, productId) {
+        // Query receiptdetail -> receipt to match userid and receipt_state
+        // Supabase allows filtering on joined tables
+        const { data, error, count } = await supabase
+            .from("receiptdetail")
+            .select("*, receipt!inner(userid, receipt_state)", { count: "exact", head: true })
+            .eq("productid", productId)
+            .eq("receipt.userid", userId)
+            .eq("receipt.receipt_state", "đã giao");
+
+        if (error) throw error;
+        return count > 0;
     }
 };

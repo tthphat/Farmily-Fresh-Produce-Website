@@ -12,6 +12,7 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
+import RatingForm from './RatingForm'
 import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
@@ -200,14 +201,14 @@ export default function ProductDetail() {
 							<QuantityStepper
 								number={buyingQuantity}
 								onIncrease={() => {
-									if(buyingQuantity + 1 > product.storage) {
+									if (buyingQuantity + 1 > product.storage) {
 										alert('Số lượng muốn chọn vượt quá tồn kho!')
 										return;
 									}
 									setBuyingQuantity(q => q + 1)
 								}}
 								onDecrease={() => {
-									if(buyingQuantity - 1 < 1) {
+									if (buyingQuantity - 1 < 1) {
 										alert('Số lượng muốn chọn không hợp lệ!')
 									}
 									setBuyingQuantity(q => Math.max(1, q - 1))
@@ -375,6 +376,18 @@ export default function ProductDetail() {
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
+					<RatingForm
+						productId={product.productid}
+						onRatingSuccess={async () => {
+							// Reload ratings
+							const ratingResult = await fetchProductRatings(product.productid);
+							if (ratingResult) {
+								setRatings(ratingResult.ratings || []);
+								setAverageRating(ratingResult.averageRating || 0);
+								setRatingCount(ratingResult.ratingCount || 0);
+							}
+						}}
+					/>
 					<RatingSection ratings={ratings} />
 				</section>
 

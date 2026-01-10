@@ -12,6 +12,7 @@ router.get("/combos/list", ProductController.getCombos);
 router.get("/", ProductController.getAll);
 
 // Dynamic routes usually go last
+router.post("/:id/rating", verifyToken, ProductController.rateProduct);
 router.get("/:id/ratings", ProductController.getRatingsByProduct);
 router.get("/:id", ProductController.getById);
 

@@ -1,0 +1,76 @@
+.rating-form-container {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #eee;
+}
+
+.rating-form-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: var(--green);
+}
+
+.rating-stars-input {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 5px;
+}
+
+.star-input {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #ccc;
+    transition: color 0.2s;
+}
+
+.star-input.active {
+    color: #FFD700; /* Gold */
+}
+
+.rating-comment-input textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.rating-submit-btn {
+    margin-top: 10px;
+    background-color: var(--green);
+    color: white;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+
+.rating-submit-btn:hover {
+    opacity: 0.9;
+}
+
+.rating-submit-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.rating-message {
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+
+.rating-message.success {
+    color: green;
+}
+
+.rating-message.error {
+    color: red;
+}

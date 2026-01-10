@@ -1,4 +1,5 @@
 import { ProductService } from "../services/product.service.js";
+import { RatingService } from "../services/rating.service.js";
 import { supabase } from "../config/supabase.js";
 
 export const ProductController = {
@@ -92,6 +93,19 @@ export const ProductController = {
     }
   },
 
+  async rateProduct(req, res, next) {
+    try {
+      const { id } = req.params; // Product ID
+      const { rating, comment } = req.body;
+      const { userid } = req.user; // From verifyToken middleware
+
+      const result = await RatingService.rateProduct(userid, id, rating, comment);
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async uploadImage(req, res, next) {
     try {
       const file = req.file;
@@ -119,31 +133,31 @@ export const ProductController = {
     }
   },
 
-	async getHighestRatedProducts(req, res, next) {
-		try {
-			const limit = parseInt(req.query.limit);
-			const products = await ProductService.getHighestRatedProducts(limit);
+  async getHighestRatedProducts(req, res, next) {
+    try {
+      const limit = parseInt(req.query.limit);
+      const products = await ProductService.getHighestRatedProducts(limit);
       res.json({
         success: true,
         data: products,
       });
-		}
-		catch(error) {
-			next(error);
-		}
-	},
+    }
+    catch (error) {
+      next(error);
+    }
+  },
 
-	async getLimitedNewsProducts(req, res, next) {
-		try {
-			const limit = parseInt(req.query.limit);
-			const products = await ProductService.getLimitedNewsProducts(limit);
+  async getLimitedNewsProducts(req, res, next) {
+    try {
+      const limit = parseInt(req.query.limit);
+      const products = await ProductService.getLimitedNewsProducts(limit);
       res.json({
         success: true,
         data: products,
       });
-		}
-		catch(error) {
-			next(error);
-		}
-	},
+    }
+    catch (error) {
+      next(error);
+    }
+  },
 };

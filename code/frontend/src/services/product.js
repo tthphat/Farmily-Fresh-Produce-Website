@@ -110,6 +110,38 @@ export async function fetchProductRatings(productId) {
   return body; // { ratings, averageRating, ratingCount }
 }
 
+// Đánh giá sản phẩm
+export async function rateProduct(productId, data, token) {
+  if (!productId) throw new Error("Thiếu product id");
+
+  const url = `/api/products/${productId}/rating`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể gửi đánh giá";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
+
 // Cập nhật sản phẩm (Admin)
 export async function updateProduct(id, data) {
   const url = `/api/products/${id}`;
