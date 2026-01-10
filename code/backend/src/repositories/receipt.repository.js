@@ -5,7 +5,10 @@ export const ReceiptRepository = {
     async createReceipt(receiptData) {
         const { data, error } = await supabase
             .from("receipt")
-            .insert(receiptData)
+            .insert({
+                ...receiptData,
+                receipt_state: "đã đặt"  // Default state when creating receipt
+            })
             .select()
             .single();
 
