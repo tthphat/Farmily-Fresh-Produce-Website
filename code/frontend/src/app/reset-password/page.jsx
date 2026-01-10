@@ -1,8 +1,9 @@
 import ResetPassword from "@/components/auth/ResetPassword";
 
-
-function ResetPassword() {
+function ResetPasswordPage() {
     return (
         <ResetPassword />
     )
-}   
+}
+
+export default ResetPasswordPage

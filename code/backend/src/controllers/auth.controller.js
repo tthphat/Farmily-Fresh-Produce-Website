@@ -143,7 +143,7 @@ export const AuthController = {
   // verify OTP
   async verifyOtp(req, res, next) {
     try {
-      const { otp } = req.body;
+      const { email, otp } = req.body;
 
       if (!otp) {
         return res.status(400).json({
@@ -151,7 +151,7 @@ export const AuthController = {
         });
       }
 
-      const result = await AuthService.verifyOtp({ otp });
+      const result = await AuthService.verifyOtp({ email, otp });
 
       res.json({
         message: "Xác nhận OTP thành công",

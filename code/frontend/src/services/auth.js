@@ -179,3 +179,30 @@ export async function verifyOtpApi(data) {
     throw error;
   }
 }
+
+// reset password
+export async function resetPasswordApi(data) {
+  console.log("Frontend-auth.js: Reset password input", data);
+  const res = await fetch("/api/auth/reset-password", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi reset mật khẩu";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+}

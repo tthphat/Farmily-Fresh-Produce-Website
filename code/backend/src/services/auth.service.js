@@ -6,6 +6,8 @@ import { UserRepository } from "../repositories/user.repository.js";
 import { signToken } from "../utils/jwt.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import dotenv from "dotenv";
+dotenv.config();
 
 export const AuthService = {
   // =========================
@@ -179,7 +181,7 @@ export const AuthService = {
       .digest("hex");
 
     user.otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
-    user.otp_attempts = 0;
+    user.otp_attempts++;
 
     const { error: updateError } = await UserRepository.updateUser(user.userid, {
       otp_hash: user.otp_hash,
@@ -192,8 +194,7 @@ export const AuthService = {
     }
 
     // Gửi email
-    // await sendForgotPasswordEmail(user.email, otp);
-    console.log("OTP:", otp);
+    await this.sendOtpEmail(user.email, otp);
 
     return {
       message: "Gửi email thành công",
@@ -203,7 +204,7 @@ export const AuthService = {
   // =========================
   // Verify OTP
   // =========================
-  async verifyOtp({ otp }) {
+  async verifyOtp({ email, otp }) {
     // Tìm user
     const { data: user, error } = await AuthRepository.findUserByEmail(email);
 
@@ -212,7 +213,12 @@ export const AuthService = {
     }
 
     // Kiểm tra OTP
-    if (user.otp_hash !== otp) {
+    const hashedOtp = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    if (hashedOtp !== user.otp_hash) {
       throw new Error("OTP không đúng");
     }
 
@@ -245,5 +251,38 @@ export const AuthService = {
       message: "Xác nhận OTP thành công",
     };
   },
+
+  // =========================
+  // Send OTP Email
+  // =========================
+  async sendOtpEmail(email, otp) {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": process.env.BREVO_API_KEY,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: {
+          name: process.env.BREVO_SENDER_NAME,
+          email: process.env.BREVO_SENDER_EMAIL,
+        },
+        to: [{ email }],
+        subject: "Mã xác nhận OTP",
+        htmlContent: `
+          <p>Bạn vừa yêu cầu đặt lại mật khẩu.</p>
+          <h2 style="letter-spacing:2px">${otp}</h2>
+          <p>Mã có hiệu lực trong <b>5 phút</b>.</p>
+          <p>Nếu không phải bạn, hãy bỏ qua email này.</p>
+        `,
+      }),
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error("Brevo send mail failed: " + err);
+    }
+  }
 
 };
