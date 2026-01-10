@@ -78,4 +78,36 @@ export const ReceiptController = {
     }
   },
 
+  // Admin: Get all receipts with optional state filter
+  async getAllReceipts(req, res, next) {
+    try {
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 10;
+      const offset = (page - 1) * limit;
+      const state = req.query.state || null; // Optional filter: "đã đặt", "đang giao", "đã giao"
+
+      const { data, pagination } = await ReceiptService.getAllReceipts(limit, offset, state);
+      res.json({ data, pagination });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // Admin: Update receipt state
+  async updateReceiptState(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { state } = req.body;
+
+      if (!state) {
+        return res.status(400).json({ error: "State is required" });
+      }
+
+      const updated = await ReceiptService.updateReceiptState(id, state);
+      res.json({ message: "Receipt state updated", data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
