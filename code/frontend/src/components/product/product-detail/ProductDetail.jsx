@@ -39,6 +39,7 @@ export default function ProductDetail() {
 	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
+	const [showToast, setShowToast] = useState(false);
 
 	useEffect(() => {
 		if (isZoomOpen) {
@@ -91,7 +92,10 @@ export default function ProductDetail() {
 		}
 
 		addToCart(product, 1);
-		alert('Đã thêm sản phẩm vào giỏ hàng!');
+
+		// Show Toast
+		setShowToast(true);
+		setTimeout(() => setShowToast(false), 3000);
 	};
 
 	const handleBuyNow = () => {

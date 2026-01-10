@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import "@/style/Header.css";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -10,6 +11,7 @@ export default function Header() {
 	const isActive = (path) => pathname === path;
 
 	const { user } = useAuth();
+	const { cartItems } = useCart();
 	const [isOpen, setIsOpen] = useState(false);
 	const [selectedOption, setSelectedOption] = useState('Menu sản phẩm');
 	const options = ["Trái cây", "Rau củ", "Thịt / Trứng", "Đồ uống", "Chế biến"]; // TODO: gọi api load catagories, Link đến các page catagories
@@ -63,14 +65,19 @@ export default function Header() {
 								<input type="text" id="search-input" name="search-input" placeholder="Tìm kiếm..." aria-label="Search Bar" />
 								<button type="button" id="search-btn" aria-label="Search Button">Search<i className="bi bi-search"></i></button>
 							</div>
-							
+
 							<div className="user-utilities">
 								<Link href={user ? "/account" : "/login"}>
 									<i className={user ? "bi bi-person-circle text-[var(--green)]" : "bi bi-person-circle"}></i>
 								</Link>
 
-								<Link href={user ? "/cart" : "/login"}>
+								<Link href={user ? "/cart" : "/login"} className="relative">
 									<i className="bi bi-cart3"></i>
+									{user && cartItems.length > 0 && (
+										<span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+											{cartItems.reduce((acc, item) => acc + item.quantity, 0)}
+										</span>
+									)}
 								</Link>
 
 								<Link href={user ? "/account/favorite" : "/login"}>
