@@ -12,7 +12,8 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
-import RatingForm from './RatingForm'
+import RatingSection from './RatingSection'
+// import RatingForm from './RatingForm'
 import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
@@ -371,18 +372,7 @@ export default function ProductDetail() {
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
-					<RatingForm
-						productId={product.productid}
-						onRatingSuccess={async () => {
-							// Reload ratings
-							const ratingResult = await fetchProductRatings(product.productid);
-							if (ratingResult) {
-								setRatings(ratingResult.ratings || []);
-								setAverageRating(ratingResult.averageRating || 0);
-								setRatingCount(ratingResult.ratingCount || 0);
-							}
-						}}
-					/>
+					{/* Rating Form removed and moved to History page */}
 					<RatingSection ratings={ratings} />
 				</section>
 

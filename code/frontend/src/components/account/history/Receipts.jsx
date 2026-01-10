@@ -6,12 +6,17 @@ import { fetchReceipts } from '@/services/user';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import formatMoney from '@/lib/formatPrice';
+import RatingModal from '@/components/RatingModal'; // Import new modal
 
 function Receipts() {
     const [loading, setLoading] = useState(false);
     const [data, setData] = useState([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+
+    // Rating state
+    const [ratingOrder, setRatingOrder] = useState(null); // The order being rated (to select product)
+    const [selectedProductToRate, setSelectedProductToRate] = useState(null); // The specific product being rated
 
     const limit = 9;
 
@@ -67,8 +72,18 @@ function Receipts() {
 
                                 <Dialog>
                                     <DialogTrigger asChild>
-                                        <div>
-                                            <Button variant="outline" className="bg-[var(--green)] text-white">Xem chi tiết</Button>
+                                        <div className="flex gap-2">
+                                            <Button variant="outline" className="bg-[var(--green)] text-white hover:bg-green-700 hover:text-white">Xem chi tiết</Button>
+                                            <Button
+                                                variant="outline"
+                                                className="border-[var(--green)] text-[var(--green)] hover:bg-green-50"
+                                                onClick={(e) => {
+                                                    e.stopPropagation(); // Prevent trigger if nested
+                                                    setRatingOrder(item);
+                                                }}
+                                            >
+                                                Đánh giá
+                                            </Button>
                                         </div>
                                     </DialogTrigger>
                                     <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -154,7 +169,49 @@ function Receipts() {
                         ))}
                     </div>
                 )}
-        </section>
+            {/* Modal to Select Product to Rate */}
+            <Dialog open={!!ratingOrder} onOpenChange={(open) => !open && setRatingOrder(null)}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Chọn sản phẩm để đánh giá</DialogTitle>
+                        <DialogDescription>
+                            Đơn hàng ngày {ratingOrder && new Date(ratingOrder.createdat).toLocaleString("vi-VN")}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col gap-3 mt-4 max-h-[60vh] overflow-y-auto">
+                        {ratingOrder?.receiptdetail.map((detail) => (
+                            <div key={detail.product.productid} className="flex items-center gap-3 p-2 border rounded hover:bg-gray-50 cursor-pointer"
+                                onClick={() => {
+                                    setSelectedProductToRate(detail.product);
+                                    // Keep ratingOrder open? No, switch modals. 
+                                    // Actually, we can keep this open or close it. 
+                                    // Let's close this one and open the actual RatingModal via state change.
+                                    setRatingOrder(null);
+                                }}
+                            >
+                                <img src={detail.product.productimage} alt={detail.product.productname} className="w-12 h-12 object-cover rounded" />
+                                <div className="flex-1">
+                                    <p className="font-semibold text-sm">{detail.product.productname}</p>
+                                    <p className="text-xs text-gray-500">{formatMoney(detail.productcost)}</p>
+                                </div>
+                                <Button size="sm" variant="ghost" className="text-[var(--green)]">Chọn</Button>
+                            </div>
+                        ))}
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            {/* Actual Rating Form Modal */}
+            {
+                selectedProductToRate && (
+                    <RatingModal
+                        product={selectedProductToRate}
+                        isOpen={!!selectedProductToRate}
+                        onClose={() => setSelectedProductToRate(null)}
+                    />
+                )
+            }
+        </section >
     );
 }
 
