@@ -30,9 +30,9 @@ function ResetPassword() {
             setChangeSuccessfully(true);
             setTimeout(() => {
                 setChangeSuccessfully(false);
-            }, 10000)
-            sessionStorage.removeItem("resetToken");
-            router.replace("/login");
+                sessionStorage.removeItem("resetToken");
+                router.replace("/login");
+            }, 3000);
         } catch (err) {
             setError("password", {
                 type: "manual",

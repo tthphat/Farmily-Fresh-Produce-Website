@@ -1,11 +1,16 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordSchema } from "@/lib/forgotPassword.schem.js";
 import { forgotPasswordApi, verifyOtpApi } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+    InputOTP,
+    InputOTPGroup,
+    InputOTPSlot,
+} from "@/components/ui/input-otp"
 
 function ForgotPassword() {
     const router = useRouter();
@@ -16,6 +21,7 @@ function ForgotPassword() {
         handleSubmit,
         formState: { errors, isSubmitting },
         setError,
+        control,
     } = useForm({
         resolver: zodResolver(forgotPasswordSchema),
         shouldUnregister: true,
@@ -61,12 +67,24 @@ function ForgotPassword() {
 
                     {/* OTP */}
                     {success && (
-                        <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-700">OTP</label>
-                            <input type="text"
-                                inputMode="numeric"
-                                className="mt-1 p-2 border rounded w-full" autoComplete="one-time-code"
-                                {...register("otp")} />
+                        <div className="mb-4 flex flex-col items-center">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">OTP</label>
+                            <Controller
+                                control={control}
+                                name="otp"
+                                render={({ field }) => (
+                                    <InputOTP maxLength={6} {...field}>
+                                        <InputOTPGroup>
+                                            <InputOTPSlot index={0} />
+                                            <InputOTPSlot index={1} />
+                                            <InputOTPSlot index={2} />
+                                            <InputOTPSlot index={3} />
+                                            <InputOTPSlot index={4} />
+                                            <InputOTPSlot index={5} />
+                                        </InputOTPGroup>
+                                    </InputOTP>
+                                )}
+                            />
                             <p className="text-red-500 text-sm mt-1">{errors?.otp?.message}</p>
                         </div>
                     )}
