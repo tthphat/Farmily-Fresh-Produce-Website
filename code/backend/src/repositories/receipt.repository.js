@@ -47,15 +47,16 @@ export const ReceiptRepository = {
         return data;
     },
 
-    // Check if user has purchased a product
+    // Check if user has purchased a product (only counts delivered orders)
     async hasPurchased(userId, productId) {
-        // Query receiptdetail -> receipt to match userid
+        // Query receiptdetail -> receipt to match userid and receipt_state
         // Supabase allows filtering on joined tables
         const { data, error, count } = await supabase
             .from("receiptdetail")
-            .select("*, receipt!inner(userid)", { count: "exact", head: true })
+            .select("*, receipt!inner(userid, receipt_state)", { count: "exact", head: true })
             .eq("productid", productId)
-            .eq("receipt.userid", userId);
+            .eq("receipt.userid", userId)
+            .eq("receipt.receipt_state", "đã giao");
 
         if (error) throw error;
         return count > 0;
