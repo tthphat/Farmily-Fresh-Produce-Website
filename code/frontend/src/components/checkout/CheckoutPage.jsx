@@ -7,10 +7,12 @@ import { fetchProductById } from '@/services/product'
 import { getUserInfo, getUserContacts } from '@/services/user'
 import { getAvailableVouchers } from '@/services/voucher'
 import { createOrder } from '@/services/receipt'
+import { createPaymentLink } from '@/services/payment'
 import Loading from '@/components/Loading'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import formatMoney from '@/lib/formatPrice'
+import QRCode from "react-qr-code";
 
 export default function CheckoutPage() {
 	const searchParams = useSearchParams();
@@ -40,6 +42,10 @@ export default function CheckoutPage() {
 
 	const [selectedContactId, setSelectedContactId] = useState(null);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+	// PayOS State
+	const [showQRCode, setShowQRCode] = useState(false);
+	const [payOSData, setPayOSData] = useState(null);
 
 	// Fetch User Info
 	useEffect(() => {
@@ -217,8 +223,37 @@ export default function CheckoutPage() {
 				removeSelected(); // Clear bought items from cart
 			}
 
-			alert('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
-			router.push('/');
+			if (paymentMethod === 'banking') {
+				// If Banking, Create Payment Link
+				const receiptId = res.receiptId; // From Backend Response
+				if (receiptId) {
+					const paymentPayload = {
+						orderCode: receiptId,
+						amount: finalTotal,
+						description: `Thanh toan don hang ${receiptId}`,
+						buyerName: formData.fullName,
+						buyerPhone: formData.phone,
+						buyerAddress: formData.address,
+						items: checkoutItems.map(item => ({
+							name: item.product.productname,
+							quantity: item.quantity,
+							price: item.product.priceperunit
+						}))
+					};
+					const paymentRes = await createPaymentLink(paymentPayload);
+					console.log("PayOS Response", paymentRes);
+					setPayOSData(paymentRes);
+					setShowQRCode(true);
+				} else {
+					alert("Tạo đơn hàng thành công nhưng không lấy được mã đơn hàng để thanh toán.");
+					router.push('/');
+				}
+			} else {
+				// COD
+				alert('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
+				router.push('/');
+			}
+
 		} catch (err) {
 			console.error(err);
 			alert(err.message || "Đặt hàng thất bại. Vui lòng thử lại.");
@@ -226,6 +261,12 @@ export default function CheckoutPage() {
 			setLoading(false);
 		}
 	}
+
+	const handleFinishPayment = () => {
+		// Here we could verify payment status again if needed, or just redirect
+		// For better experience, we might want to poll status or just let user click "Completed"
+		router.push('/');
+	};
 
 	if (authLoading || loading) return <Loading />;
 
@@ -530,6 +571,39 @@ export default function CheckoutPage() {
 					</div>
 				</div>
 			</form>
+
+			{showQRCode && payOSData && (
+				<div className="Checkout-qr-overlay">
+					<div className="Checkout-qr-modal">
+						<h3 className="Checkout-qr-title">Quét mã để thanh toán</h3>
+						<div style={{ height: "auto", margin: "0 auto", maxWidth: 200, width: "100%" }}>
+							<QRCode
+								size={256}
+								style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+								value={payOSData.qrCode}
+								viewBox={`0 0 256 256`}
+							/>
+						</div>
+						<p className="mt-4 text-center text-gray-600">
+							Sử dụng ứng dụng ngân hàng của bạn để quét mã QR này.
+						</p>
+						<div className="Checkout-qr-actions">
+							<button
+								className="Checkout-qr-close"
+								onClick={() => setShowQRCode(false)}
+							>
+								Đóng
+							</button>
+							<button
+								className="Checkout-qr-success"
+								onClick={handleFinishPayment}
+							>
+								Đã thanh toán
+							</button>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	)
 }
