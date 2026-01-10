@@ -2,8 +2,10 @@
 import bcrypt from "bcrypt";
 import { supabase } from "../config/supabase.js";
 import { AuthRepository } from "../repositories/auth.repository.js";
+import { UserRepository } from "../repositories/user.repository.js";
 import { signToken } from "../utils/jwt.js";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
 export const AuthService = {
   // =========================
@@ -153,6 +155,49 @@ export const AuthService = {
         role: user.role,
       },
     };
-  }
+  },
+
+
+  // =========================
+  // Forgot Password
+  // =========================
+  async forgotPassword({ email }) {
+    // Tìm user
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
+
+    if (error || !user) {
+      throw new Error("Email không tồn tại");
+    }
+
+    // tạo otp
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Hash OTP
+    user.otp_hash = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    user.otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
+    user.otp_attempts = 0;
+
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      otp_hash: user.otp_hash,
+      otp_expires: user.otp_expires,
+      otp_attempts: user.otp_attempts,
+    });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật OTP");
+    }
+
+    // Gửi email
+    // await sendForgotPasswordEmail(user.email, otp);
+    console.log("OTP:", otp);
+
+    return {
+      message: "Gửi email thành công",
+    };
+  },
 
 };

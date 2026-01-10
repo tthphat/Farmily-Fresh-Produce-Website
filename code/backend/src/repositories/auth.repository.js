@@ -19,4 +19,5 @@ export const AuthRepository = {
       .single();
     return { data, error };
   },
+
 };

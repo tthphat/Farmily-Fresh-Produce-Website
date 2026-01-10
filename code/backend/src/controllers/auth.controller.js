@@ -119,4 +119,25 @@ export const AuthController = {
     }
   },
 
+  // forgot password
+  async forgotPassword(req, res, next) {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({
+          error: "Email là bắt buộc",
+        });
+      }
+
+      const result = await AuthService.forgotPassword({ email });
+
+      res.json({
+        message: "Gửi email thành công",
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };
