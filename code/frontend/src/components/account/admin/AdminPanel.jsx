@@ -3,15 +3,18 @@ import React, { useState } from 'react';
 import UserManagement from './UserManagement';
 import ProductManagement from './ProductManagement';
 import NewsManagement from './NewsManagement';
+import OrderManagement from './OrderManagement';
 
 const AdminPanel = () => {
-    const [activeTab, setActiveTab] = useState('user'); // user, product, news
+    const [activeTab, setActiveTab] = useState('user'); // user, product, news, order
 
     const tabs = [
         { id: 'user', label: 'Quản lý người dùng' },
         { id: 'product', label: 'Quản lý sản phẩm' },
         { id: 'news', label: 'Quản lý tin tức' },
+        { id: 'order', label: 'Quản lý đơn hàng' },
     ];
+
 
     return (
         <section className="flex-1 p-10 bg-white min-h-screen">
@@ -41,6 +44,7 @@ const AdminPanel = () => {
                 {activeTab === 'user' && <UserManagement />}
                 {activeTab === 'product' && <ProductManagement />}
                 {activeTab === 'news' && <NewsManagement />}
+                {activeTab === 'order' && <OrderManagement />}
             </div>
         </section>
     );
