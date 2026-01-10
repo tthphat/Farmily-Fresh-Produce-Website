@@ -2,6 +2,7 @@ export async function loginApi(email, password) {
   // Đăng nhập
   const res = await fetch("/api/auth/login", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
@@ -37,6 +38,7 @@ export async function registerApi(input) {
   console.log("Frontend-auth.js: Register input", input);
   const res = await fetch("/api/auth/register", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
@@ -69,12 +71,9 @@ export async function registerApi(input) {
 }
 
 // Lấy dữ liệu người dùng từ local strorage thông qua token
-export async function fetchProfileFromToken(token) {
-  console.log("Frontend-auth.js: Load local storage token", token);
+export async function fetchProfileFromToken() {
   const res = await fetch("/api/users/me", {
-    headers: {
-      "Authorization": "Bearer " + token,
-    },
+    credentials: "include",
   });
 
   let body = {};
@@ -83,6 +82,10 @@ export async function fetchProfileFromToken(token) {
     body = await res.json();
   } catch {
     body = {};
+  }
+
+  if (res.status === 401) {
+    return;
   }
 
   if (!res.ok) {
@@ -98,3 +101,27 @@ export async function fetchProfileFromToken(token) {
   return body;
 }
 
+
+// logout
+export async function LogoutApi() {
+  const res = await fetch("/api/auth/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi đăng xuất";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+}

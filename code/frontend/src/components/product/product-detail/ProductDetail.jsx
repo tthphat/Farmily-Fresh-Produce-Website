@@ -96,7 +96,7 @@ export default function ProductDetail() {
 
 	const handleBuyNow = () => {
 		if (product) {
-			router.push(`/login`);
+			router.push(`/checkout?productId=${product.productid}&quantity=${buyingQuantity}`);
 		}
 	};
 

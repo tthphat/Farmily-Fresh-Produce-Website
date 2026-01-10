@@ -2,12 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi, registerApi, fetchProfileFromToken } from "@/services/auth";
+import { loginApi, registerApi, fetchProfileFromToken, LogoutApi } from "@/services/auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const AuthContext = createContext({
   user: null,
-  token: null,
   loading: true,
   login: async () => { },
   register: async () => { },
@@ -27,33 +26,25 @@ export function AuthProvider({ children }) {
   // });
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(null);
   const [ISLogout, setISLogout] = useState(false);
   const router = useRouter();
 
   // -------------------------------------------------------
-  // LẤY TOKEN TỪ LOCAL STORAGE KHI VỪA VÀO TRANG
+  // FETCH PROFILE FROM TOKEN - COOKIE
   // -------------------------------------------------------
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    setToken(storedToken);
-    console.log("Frontend-AccountContext.jsx: token", storedToken);
-  }, []);
-
-
-  useEffect(() => {
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
     const fetchUser = async () => {
       try {
-        const data = await fetchProfileFromToken(token);
+        const data = await fetchProfileFromToken();
+
+        if (!data) {
+          setUser(null);
+          return;
+        }
+
         setUser(data || null);
         console.log("Load profile thành công", data);
       } catch (err) {
-        setToken(null);
         setUser(null);
         console.log("Token sai", err);
       } finally {
@@ -62,7 +53,7 @@ export function AuthProvider({ children }) {
     };
 
     fetchUser();
-  }, [token]);
+  }, []);
 
 
   // -------------------------------------------------------
@@ -73,11 +64,8 @@ export function AuthProvider({ children }) {
     try {
       const data = await loginApi(email, password);
 
-      setToken(data.token);
       setUser(data.user);
-
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
+      //localStorage.setItem("user", JSON.stringify(data.user));
 
       router.push("/");
     } catch (err) {
@@ -99,12 +87,8 @@ export function AuthProvider({ children }) {
       const data = await registerApi(input);
 
       setUser(data.user);
-      setToken(data.token);
+      //localStorage.setItem("user", JSON.stringify(data.user));
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      // router.push("/");
       return true
     } catch (error) {
       console.error("REGISTER ERROR:", error);
@@ -119,25 +103,28 @@ export function AuthProvider({ children }) {
   // -------------------------------------------------------
   // LOGOUT
   // -------------------------------------------------------
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setToken(null);
-    setUser(null);
-    setISLogout(true);
+  const logout = async () => {
+    try {
+      await LogoutApi();
+      setUser(null);
+      setISLogout(true);
 
-    // Tự ẩn thông báo sau 3 giây
-    setTimeout(() => {
-      setISLogout(false);
-    }, 3000);
+      // Tự ẩn thông báo sau 3 giây
+      setTimeout(() => {
+        setISLogout(false);
+      }, 3000);
 
-    router.push("/");
+      router.push("/");
+    } catch (error) {
+      console.error("LOGOUT ERROR:", error);
+      throw error;
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
       {ISLogout && (
-        <div className="logout-success-alert">
+        <div className="fixed top-0 right-0 z-50 logout-success-alert">
           <Alert className="logout-alert-message">
             <i className="bi bi-check2-circle"></i>
             <div>

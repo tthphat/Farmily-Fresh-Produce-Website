@@ -1,4 +1,4 @@
-const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+// const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
 // Lấy danh sách sản phẩm với filter cơ bản (nếu cần)
 export async function fetchProducts(params = {}) {
@@ -14,7 +14,7 @@ export async function fetchProducts(params = {}) {
   if (params.limit) query.set("limit", params.limit);
 
   const qs = query.toString();
-  const url = `${BASE_URL}/api/products${qs ? `?${qs}` : ""}`;
+  const url = `/api/products${qs ? `?${qs}` : ""}`;
 
   const res = await fetch(url, { next: { revalidate: 0 } });
 
@@ -40,7 +40,7 @@ export async function fetchProducts(params = {}) {
 export async function fetchProductById(id) {
   if (!id) throw new Error("Thiếu product id");
 
-  const url = `${BASE_URL}/api/products/${id}`;
+  const url = `/api/products/${id}`;
   const res = await fetch(url, { next: { revalidate: 0 } });
 
   let body = {};
@@ -63,7 +63,7 @@ export async function fetchProductById(id) {
 
 // Lấy danh sách combo sản phẩm
 export async function fetchCombos() {
-  const url = `${BASE_URL}/api/products/combos/list`;
+  const url = `/api/products/combos/list`;
   const res = await fetch(url, { next: { revalidate: 0 } });
 
   let body = {};
@@ -88,7 +88,7 @@ export async function fetchCombos() {
 export async function fetchProductRatings(productId) {
   if (!productId) throw new Error("Thiếu product id");
 
-  const url = `${BASE_URL}/api/products/${productId}/ratings`;
+  const url = `/api/products/${productId}/ratings`;
   const res = await fetch(url, { next: { revalidate: 0 } });
 
   let body = {};
@@ -143,13 +143,13 @@ export async function rateProduct(productId, data, token) {
 }
 
 // Cập nhật sản phẩm (Admin)
-export async function updateProduct(id, data, token) {
-  const url = `${BASE_URL}/api/products/${id}`;
+export async function updateProduct(id, data) {
+  const url = `/api/products/${id}`;
   const res = await fetch(url, {
     method: "PUT",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify(data),
   });
@@ -174,7 +174,7 @@ export async function updateProduct(id, data, token) {
 
 // Lấy danh sách loại sản phẩm
 export async function fetchProductTypes() {
-  const url = `${BASE_URL}/api/product-types`;
+  const url = `/api/product-types`;
   const res = await fetch(url);
 
   let body = {};
@@ -196,13 +196,13 @@ export async function fetchProductTypes() {
 }
 
 // Thêm sản phẩm (Admin)
-export async function addProduct(data, token) {
-  const url = `${BASE_URL}/api/products`;
+export async function addProduct(data) {
+  const url = `/api/products`;
   const res = await fetch(url, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`
     },
     body: JSON.stringify(data),
   });
@@ -226,16 +226,14 @@ export async function addProduct(data, token) {
 }
 
 // Upload ảnh sản phẩm (qua Backend để bypass RLS)
-export async function uploadProductImage(file, token) {
-  const url = `${BASE_URL}/api/products/upload-image`;
+export async function uploadProductImage(file) {
+  const url = `/api/products/upload-image`;
   const formData = new FormData();
   formData.append("file", file);
 
   const res = await fetch(url, {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`
-    },
+    credentials: "include",
     body: formData,
   });
 
@@ -255,13 +253,11 @@ export async function uploadProductImage(file, token) {
 }
 
 // Xóa sản phẩm (Admin)
-export async function deleteProduct(id, token) {
-  const url = `${BASE_URL}/api/products/${id}`;
+export async function deleteProduct(id) {
+  const url = `/api/products/${id}`;
   const res = await fetch(url, {
     method: "DELETE",
-    headers: {
-      "Authorization": `Bearer ${token}`
-    }
+    credentials: "include",
   });
 
   let body = {};

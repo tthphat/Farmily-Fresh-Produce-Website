@@ -15,7 +15,7 @@ import formatMoney from '@/lib/formatPrice'
 export default function CheckoutPage() {
 	const searchParams = useSearchParams();
 	const router = useRouter();
-	const { user, loading: authLoading, token } = useAuth();
+	const { user, loading: authLoading } = useAuth();
 	const { getSelectedItems, removeSelected } = useCart();
 
 	const [checkoutItems, setCheckoutItems] = useState([]);
@@ -32,19 +32,21 @@ export default function CheckoutPage() {
 
 	// Voucher & Contact State
 	const [userContacts, setUserContacts] = useState([]);
+	const [defaultContact, setDefaultContact] = useState(null);
 	const [shipVouchers, setShipVouchers] = useState([]);
 	const [productVouchers, setProductVouchers] = useState([]);
 	const [selectedShipVoucher, setSelectedShipVoucher] = useState(null);
 	const [selectedProductVoucher, setSelectedProductVoucher] = useState(null);
 
 	const [selectedContactId, setSelectedContactId] = useState(null);
+	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
 	// Fetch User Info
 	useEffect(() => {
 		if (!authLoading && !user) {
 			router.replace('/login');
-		} else if (user && token) {
-			getUserInfo(token).then(userInfo => {
+		} else if (user) {
+			getUserInfo().then(userInfo => {
 				setFormData(prev => ({
 					...prev,
 					fullName: userInfo.fullname || user.name || '',
@@ -70,7 +72,8 @@ export default function CheckoutPage() {
 						const defaultContacts = contacts.filter(c => c.is_default === 'TRUE' || c.is_default === true);
 
 						// Set contacts to only default ones
-						setUserContacts(defaultContacts);
+						setUserContacts(contacts);
+						setDefaultContact(defaultContacts);
 
 						if (defaultContacts.length > 0) {
 							handleSelectContact(defaultContacts[0]);
@@ -79,7 +82,7 @@ export default function CheckoutPage() {
 					.catch(e => console.error("Failed to fetch contacts", e));
 			}
 		}
-	}, [authLoading, user, token, router]);
+	}, [authLoading, user, router]);
 
 	// Load Items (from Params or Cart)
 	useEffect(() => {
@@ -249,25 +252,77 @@ export default function CheckoutPage() {
 						{(true) ? (
 							<>
 								{userContacts.length > 0 ? (
-									<div className="mb-4">
-										<p className="font-semibold mb-2">Địa chỉ mặc định:</p>
-										<div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-60 overflow-y-auto p-1">
-											{userContacts.map(contact => (
-												<div
-													key={contact.contactid}
-													className={`border rounded-lg p-3 cursor-pointer transition-all relative ${selectedContactId === contact.contactid ? 'bg-green-50 border-green-500 shadow-md ring-1 ring-green-500' : 'bg-white border-gray-200 hover:border-green-300 hover:shadow-sm'}`}
-													onClick={() => handleSelectContact(contact)}
-												>
-													<div className="flex justify-between items-start mb-1">
-														<p className="font-bold text-sm text-gray-800">{contact.receiver}</p>
-														{selectedContactId === contact.contactid && <span className="text-green-600 bg-green-100 text-xs px-2 py-0.5 rounded-full font-bold">Đã chọn</span>}
-													</div>
-													<p className="text-sm font-medium text-gray-700 mb-1">{contact.phonenumber}</p>
-													<p className="text-xs text-gray-500 line-clamp-2" title={contact.address}>{contact.address}</p>
+									<>
+										{/* dropdown select shipping info */}
+										<div className="flex flex-col mb-4 relative">
+											<label className="text-sm font-medium text-gray-700 mb-1">Chọn địa chỉ giao hàng</label>
+
+											{/* Custom Dropdown Trigger */}
+											<div
+												className="Checkout-input flex justify-between items-center cursor-pointer bg-white"
+												onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+											>
+												<span className={`${selectedContactId ? 'text-gray-800' : 'text-gray-500'}`}>
+													{selectedContactId
+														? (() => {
+															const c = userContacts.find(x => x.contactid == selectedContactId);
+															return c ? `${c.receiver} - ${c.phonenumber}` : "-- Chọn địa chỉ --";
+														})()
+														: "-- Chọn địa chỉ --"
+													}
+												</span>
+												<svg className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+											</div>
+
+											{/* Custom Dropdown Options */}
+											{isDropdownOpen && (
+												<div className="absolute top-[70px] left-0 w-full bg-white border border-green-500 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+													{userContacts.map(contact => (
+														<div
+															key={contact.contactid}
+															className={`p-3 border-b border-gray-100 hover:bg-green-50 cursor-pointer flex flex-col gap-1 ${selectedContactId === contact.contactid ? 'bg-green-50' : ''}`}
+															onClick={() => {
+																handleSelectContact(contact);
+																setIsDropdownOpen(false);
+															}}
+														>
+															<div className="flex justify-between items-center">
+																<span className="font-bold text-gray-800">{contact.receiver}</span>
+																<span className="text-sm font-medium text-gray-600">{contact.phonenumber}</span>
+															</div>
+															<p className="text-xs text-gray-500 line-clamp-2">{contact.address}</p>
+														</div>
+													))}
 												</div>
-											))}
+											)}
 										</div>
-									</div>
+
+										{/* Display single selected/default contact box */}
+										{(() => {
+											// Find selected contact or use first default contact
+											const displayContact = selectedContactId
+												? userContacts.find(c => c.contactid == selectedContactId)
+												: defaultContact[0];
+
+											return displayContact ? (
+												<div className="mb-4">
+													<p className="font-semibold mb-2">Địa chỉ giao hàng đã chọn:</p>
+													<div className="border-2 border-green-500 bg-green-50 rounded-lg p-4 shadow-md">
+														<div className="flex justify-between items-start mb-2">
+															<p className="font-bold text-base text-gray-800">{displayContact.receiver}</p>
+															<span className="text-green-600 bg-green-100 text-xs px-2 py-0.5 rounded-full font-bold">Đã chọn</span>
+														</div>
+														<p className="text-sm font-medium text-gray-700 mb-2">
+															<span className="font-semibold">SĐT:</span> {displayContact.phonenumber}
+														</p>
+														<p className="text-sm text-gray-600">
+															<span className="font-semibold">Địa chỉ:</span> {displayContact.address}
+														</p>
+													</div>
+												</div>
+											) : null;
+										})()}
+									</>
 								) : (
 									<div className="mb-4 p-3 bg-yellow-50 text-yellow-800 rounded border border-yellow-200">
 										<p>Bạn chưa có địa chỉ mặc định. Vui lòng chọn địa chỉ giao hàng trong <a href="/account" className="text-green-600 underline font-medium">hồ sơ cá nhân</a>.</p>
