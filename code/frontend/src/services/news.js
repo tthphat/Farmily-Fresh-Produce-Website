@@ -125,3 +125,45 @@ export const uploadNewsImage = async (file) => {
 
     return body.url;
 };
+
+export const fetchLatestNews = async () => {
+    const res = await fetch(`${API_URL}/latest3`);
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Failed to fetch latest news";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+
+    return body; // Expected: { success: true, data: [...] }
+};
+
+export const fetchNewsById = async (id) => {
+    const res = await fetch(`${API_URL}/${id}`);
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Failed to fetch news detail";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+
+    return body; // Expected: { success: true, data: { ... } }
+};
