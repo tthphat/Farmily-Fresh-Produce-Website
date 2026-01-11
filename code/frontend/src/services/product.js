@@ -12,7 +12,8 @@ export async function fetchProducts(params = {}) {
 
   if (params.page) query.set("page", params.page);
   if (params.limit) query.set("limit", params.limit);
-  if (params.excludeCombo) query.set("excludeCombo", params.excludeCombo);
+  // Default excludeCombo to true unless explicitly set to false
+  if (params.excludeCombo !== false) query.set("excludeCombo", "true");
 
   const qs = query.toString();
   const url = `/api/products${qs ? `?${qs}` : ""}`;
@@ -307,5 +308,46 @@ export async function deleteProduct(id) {
     throw error;
   }
 
+  return body;
+}
+
+// Lấy sản phẩm có đánh giá cao nhất (Home Page)
+export async function fetchHighestRatedProducts(limit = 8) {
+  const url = `/api/products/home/highest-rating?limit=${limit}`;
+  const res = await fetch(url, { next: { revalidate: 0 } });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    console.error("fetchHighestRatedProducts error", body);
+    return []; // Return empty array or handle error as needed, existing component expects data field in success response but we can normalize here?
+    // Existing component expects: json.success && setProduct(json.data)
+    // Let's return the body as is or normalized?
+    // The component does: if (json.success) setProduct(json.data)
+  }
+  return body;
+}
+
+// Lấy sản phẩm mới nhất (Home Page)
+export async function fetchNewestProducts(limit = 8) {
+  const url = `/api/products/home/newest?limit=${limit}`;
+  const res = await fetch(url, { next: { revalidate: 0 } });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    console.error("fetchNewestProducts error", body);
+    return [];
+  }
   return body;
 }

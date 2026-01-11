@@ -346,10 +346,23 @@ export const ProductService = {
   },
 
   async getHighestRatedProducts(limit) {
-    const { data, error } = await supabase
+    // Exclude Combo
+    const { data: typeData } = await supabase
+      .from("producttype")
+      .select("ptypeid")
+      .ilike("ptypename", "Combo")
+      .single();
+
+    let query = supabase
       .from("product")
       .select("*")
-      .eq("state", 1)
+      .eq("state", 1);
+
+    if (typeData) {
+      query = query.neq("ptypeid", typeData.ptypeid);
+    }
+
+    const { data, error } = await query
       .limit(limit)
       .order("rate", { ascending: false });
 
@@ -358,10 +371,23 @@ export const ProductService = {
   },
 
   async getLimitedNewsProducts(limit) {
-    const { data, error } = await supabase
+    // Exclude Combo
+    const { data: typeData } = await supabase
+      .from("producttype")
+      .select("ptypeid")
+      .ilike("ptypename", "Combo")
+      .single();
+
+    let query = supabase
       .from("product")
       .select("*")
-      .eq("state", 1)
+      .eq("state", 1);
+
+    if (typeData) {
+      query = query.neq("ptypeid", typeData.ptypeid);
+    }
+
+    const { data, error } = await query
       .limit(limit)
       .order("productid", { ascending: false });
 
