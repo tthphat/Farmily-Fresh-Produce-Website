@@ -53,7 +53,7 @@ export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
 	)
 }
 
-export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount, storage = 1 }) {
+export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount, storage = 1, className = "" }) {
 
 	const [isFavorite, setIsFavorite] = useState(false);
 	const { user } = useAuth();
@@ -176,8 +176,8 @@ export default function ProductDisplay({ type, productId, productName, productIm
 
 	if (type === 'food-frame') {
 		return (
-			<Link 
-				className="PD-container"
+			<Link
+				className={`PD-container ${className}`}
 				href={`/product/product-detail?id=${productId}`}
 			>
 				<img src={productImage} alt='Product picture'></img>
@@ -199,9 +199,9 @@ export default function ProductDisplay({ type, productId, productName, productIm
 						</div>
 
 						<div className="PD-icons">
-							<i 
+							<i
 								className="bi bi-cart2"
-								onClick={handleAddToCart}	
+								onClick={handleAddToCart}
 							></i>
 							<i
 								className={isFavorite ? "bi bi-heart-fill text-red-400" : "bi bi-heart"}
@@ -215,8 +215,8 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'favorite-food') {
 		return (
-			<Link 
-				className="PD-container2 overflow-hidden"
+			<Link
+				className={`PD-container2 overflow-hidden ${className}`}
 				href={`/product/product-detail?id=${productId}`}
 			>
 				<img src={productImage} alt='Red Apple'></img>
@@ -235,9 +235,9 @@ export default function ProductDisplay({ type, productId, productName, productIm
 					<p>Lượt mua: {buyingCount}</p>
 
 					<div className="PD-icons2 ">
-						<i 
+						<i
 							className="bi bi-cart2"
-							onClick={handleAddToCart}	
+							onClick={handleAddToCart}
 						></i>
 						<i
 							className={"bi bi-heartbreak"}
@@ -250,7 +250,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'food-cart') {
 		return (
-			<Link 
+			<Link
 				className="PD-container2 overflow-hidden"
 				href={`/product/product-detail?id=${productId}`}
 			>
@@ -273,7 +273,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'combo') {
 		return (
-			<Link 
+			<Link
 				href={`/product/product-detail?id=${productId}`}
 				className="PD-container4"
 			>

@@ -69,20 +69,21 @@ const Favorite = () => {
 				) : (
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 						{data.map((item) => (
-							<ProductDisplay 
-								key={item.productid} 
-								type="favorite-food" 
-								productId={item.productid} 
-								productName={item.productname} 
-								productImage={item.productimage} 
-								newPrice={item.newprice} 
-								price={item.priceperunit} 
-								unit={item.unit} 
-								unitAmount={1} 
+							<ProductDisplay
+								className="w-full h-full"
+								key={item.productid}
+								type="favorite-food"
+								productId={item.productid}
+								productName={item.productname}
+								productImage={item.productimage}
+								newPrice={item.newprice}
+								price={item.priceperunit}
+								unit={item.unit}
+								unitAmount={1}
 								storage={item.storage}
-								ratingScore={Number(item.rate).toFixed(1)} 
-								ratingCount={item.rate_count} 
-								buyingCount={item.purchases} 
+								ratingScore={Number(item.rate).toFixed(1)}
+								ratingCount={item.rate_count}
+								buyingCount={item.purchases}
 								customerCount={item.customer_count} />
 						))}
 					</div>
