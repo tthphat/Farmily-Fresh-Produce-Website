@@ -163,7 +163,7 @@ export async function fetchSubscriptionReceipts(page, limit) {
         console.log("Frontend-auth.js: Fetch receipts error", error);
         throw error;
     }
-    console.log("Frontend-auth.js: Fetch receipts successfully", body);
+    console.log("Frontend-auth.js: Fetch subscription receipts successfully", body);
     return body;
 }
 

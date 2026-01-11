@@ -26,7 +26,6 @@ function Receipts() {
             const res = await fetchReceipts(page, limit);
             setData(res.data);
             setTotalPages(res.pagination.totalPages);
-            console.log("Fontend-Receipts data", res);
         } catch (error) {
             console.log(error);
         } finally {
@@ -52,9 +51,16 @@ function Receipts() {
                         <h3 className="font-bold text-lg text-gray-800">Danh sách đơn hàng</h3>
                         {data.map((item) => (
                             <div key={item.receiptid} className='flex flex-col gap-3 border p-6 rounded shadow-lg'>
-                                <span><strong>Ngày giờ mua:</strong> {new Date(item.createdat).toLocaleString("vi-VN")}</span>
-                                <span><strong>Tổng tiền:</strong> {formatMoney(item.totalmoney)}</span>
-                                <span><strong>Sản phẩm:</strong> {item.receiptdetail.length}</span>
+                                <div className="flex justify-between">
+                                    <div className='flex flex-col gap-2'>
+                                        <span><strong>Ngày giờ mua:</strong> {new Date(item.createdat).toLocaleString("vi-VN")}</span>
+                                        <span><strong>Tổng tiền:</strong> {formatMoney(item.totalmoney)}</span>
+                                        <span><strong>Sản phẩm:</strong> {item.receiptdetail.length}</span>
+                                    </div>
+                                    <div className='p-3 border rounded bg-green-100 text-green-600 font-semibold self-start'>
+                                        <span>{item.receipt_state.toUpperCase()}</span>
+                                    </div>
+                                </div>
                                 <ul className="flex flex-col gap-2">
                                     {item.receiptdetail.map((productItem) => (
                                         <li key={productItem.product.productid} className="flex items-center gap-3 border px-2 rounded">
@@ -152,6 +158,10 @@ function Receipts() {
                                                 <div className="flex justify-between">
                                                     <span>Phương thức thanh toán</span>
                                                     <span className="font-semibold">{item.paymentmethod}</span>
+                                                </div>
+                                                <div className="flex justify-between">
+                                                    <span>Trạng thái</span>
+                                                    <span className="font-semibold">{item.paymentmethod === "E-banking" ? "Đã thanh toán" : "Thanh toán khi nhận hàng"}</span>
                                                 </div>
                                                 <div className="flex justify-between">
                                                     <span>Phí vận chuyển</span>

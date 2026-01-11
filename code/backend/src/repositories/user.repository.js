@@ -153,34 +153,35 @@ export const UserRepository = {
     const { data, error } = await supabase
       .from("receipt")
       .select(`
-    receiptid,
-    shipcost,
-    totalmoney,
-    createdat,
-    paymentmethod,
-    usercontact:contactid (
-      phonenumber,
-      address,
-      receiver
-    ),
-    receiptdetail (
-      product:productid (
-        productid,
-        productname,
-        productimage,
-        productdescription,
-        unit,
-        unitamount,
-        priceperunit,
-        purchases,
-        rate,
-        rate_count,
-        rate_sum
+      receiptid,
+      shipcost,
+      totalmoney,
+      createdat,
+      paymentmethod,
+      receipt_state,
+      usercontact:contactid (
+        phonenumber,
+        address,
+        receiver
       ),
-      buyamount,
-      productcost
-    )
-  `)
+      receiptdetail (
+        product:productid (
+          productid,
+          productname,
+          productimage,
+          productdescription,
+          unit,
+          unitamount,
+          priceperunit,
+          purchases,
+          rate,
+          rate_count,
+          rate_sum
+        ),
+        buyamount,
+        productcost
+      )
+    `)
       .eq("userid", userid)
       .order("createdat", { ascending: false })
       .range(offset, offset + limit - 1);
@@ -194,7 +195,7 @@ export const UserRepository = {
         totalmoney: f.totalmoney,
         createdat: f.createdat,
         paymentmethod: f.paymentmethod,
-
+        receipt_state: f.receipt_state,
         usercontact: f.usercontact,
 
         receiptdetail: f.receiptdetail.map(rd => ({
