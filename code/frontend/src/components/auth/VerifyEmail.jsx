@@ -1,10 +1,9 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { verifyEmailApi } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -14,13 +13,14 @@ import { useState } from "react";
 
 function VerifyEmail() {
     const router = useRouter();
-    const { user } = useAuth();
+    const { user, verifyEmail } = useAuth();
     const [showAlert, setShowAlert] = useState(false);
 
     const {
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
         control,
+        setError,
     } = useForm({
         resolver: zodResolver(z.object({
             otp: z
@@ -32,7 +32,7 @@ function VerifyEmail() {
 
     const onSubmit = async (data) => {
         try {
-            await verifyEmailApi({ email: user.email, otp: data.otp });
+            await verifyEmail(user.email, data.otp);
             setShowAlert(true);
             setTimeout(() => {
                 setShowAlert(false);

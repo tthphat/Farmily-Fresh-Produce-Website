@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginApi, registerApi, fetchProfileFromToken, LogoutApi } from "@/services/auth";
+import { loginApi, registerApi, fetchProfileFromToken, LogoutApi, verifyEmailApi } from "@/services/auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const AuthContext = createContext({
@@ -120,8 +120,29 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // -------------------------------------------------------
+  // VERIFY EMAIL
+  // -------------------------------------------------------
+  const verifyEmail = async (email, otp) => {
+    setLoading(true);
+    try {
+      const data = await verifyEmailApi(email, otp);
+
+      setUser(data.user);
+
+      return true
+    } catch (error) {
+      console.error("VERIFY EMAIL ERROR:", error);
+
+      // ném lại lỗi cho LoginForm xử lý UI
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, verifyEmail }}>
       {ISLogout && (
         <div className="fixed top-0 right-0 z-50 logout-success-alert">
           <Alert className="logout-alert-message">

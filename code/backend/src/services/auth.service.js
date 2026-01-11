@@ -15,11 +15,7 @@ export const AuthService = {
   // =========================
   async register({ email, password, fullname, phonenumber, address, gender, username, date_of_birth }) {
     // Check email trong bảng user
-    const { data: existed } = await supabase
-      .from("user")
-      .select("userid")
-      .eq("email", email)
-      .maybeSingle();
+    const { data: existed } = await AuthRepository.checkExistedUser(email);
 
     if (existed) {
       throw new Error("email đã tồn tại");
@@ -42,23 +38,13 @@ export const AuthService = {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
     // Hash OTP
-    user.otp_hash = crypto
+    const otp_hash = crypto
       .createHash("sha256")
       .update(otp)
       .digest("hex");
 
-    user.otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
-    user.otp_attempts++;
-
-    const { error: updateError } = await UserRepository.updateUser(user.userid, {
-      otp_hash: user.otp_hash,
-      otp_expires: user.otp_expires,
-      otp_attempts: user.otp_attempts,
-    });
-
-    if (updateError) {
-      throw new Error("Lỗi khi cập nhật OTP");
-    }
+    const otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
+    const otp_attempts = 0;
 
     // Insert user
     await AuthRepository.createUser({
@@ -72,13 +58,13 @@ export const AuthService = {
       lockedpassword: hashed,
       role: "User",
       state: "Active",
-      otp_hash: user.otp_hash,
-      otp_expires: user.otp_expires,
-      otp_attempts: user.otp_attempts,
+      otp_hash,
+      otp_expires,
+      otp_attempts,
     });
 
     // Gửi email
-    await this.sendOtpEmail(user.email, otp);
+    await this.sendOtpEmail(email, otp);
 
     // // Tạo JWT
     // const token = jwt.sign(
