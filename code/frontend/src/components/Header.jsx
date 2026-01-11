@@ -4,16 +4,37 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import "@/style/Header.css";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export default function Header() {
 	const pathname = usePathname();
+	const searchParams = useSearchParams();
 	const isActive = (path) => pathname === path;
 
 	const { user } = useAuth();
 	const { cartItems } = useCart();
 	const [isOpen, setIsOpen] = useState(false);
 	const [selectedOption, setSelectedOption] = useState('Menu sản phẩm');
+	const [keyword, setKeyword] = useState('');
+
+	useEffect(() => {
+		const k = searchParams.get('keyword');
+		setKeyword(k || '');
+	}, [searchParams]);
+
+	const handleSearch = () => {
+		if (keyword.trim()) {
+			router.push(`/product?keyword=${encodeURIComponent(keyword.trim())}`);
+		} else {
+			router.push('/product');
+		}
+	};
+
+	const handleClear = () => {
+		setKeyword('');
+		router.push('/product');
+	};
+
 	const options = ["Trái cây", "Rau củ", "Thịt / Trứng", "Đồ uống", "Chế biến"]; // TODO: gọi api load catagories, Link đến các page catagories
 
 	// Map text option -> ptypeid để đồng bộ với PRODUCT_TYPE_FILTERS ở trang sản phẩm
@@ -62,8 +83,36 @@ export default function Header() {
 								<img src="/images/logo.png" alt="logo-brand" />
 							</Link>
 							<div className="search-bar">
-								<input type="text" id="search-input" name="search-input" placeholder="Tìm kiếm..." aria-label="Search Bar" />
-								<button type="button" id="search-btn" aria-label="Search Button">Search<i className="bi bi-search"></i></button>
+								<div className="relative flex">
+									<input
+										type="text"
+										id="search-input"
+										name="search-input"
+										placeholder="Tìm kiếm..."
+										aria-label="Search Bar"
+										value={keyword}
+										onChange={(e) => setKeyword(e.target.value)}
+										onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+									/>
+									{keyword && (
+										<button
+											type="button"
+											className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500"
+											onClick={handleClear}
+											aria-label="Clear Search"
+										>
+											<i className="bi bi-x-circle-fill"></i>
+										</button>
+									)}
+								</div>
+								<button
+									type="button"
+									id="search-btn"
+									aria-label="Search Button"
+									onClick={handleSearch}
+								>
+									Search<i className="bi bi-search"></i>
+								</button>
 							</div>
 
 							<div className="user-utilities">
