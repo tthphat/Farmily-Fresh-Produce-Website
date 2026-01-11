@@ -12,6 +12,7 @@ export async function fetchProducts(params = {}) {
 
   if (params.page) query.set("page", params.page);
   if (params.limit) query.set("limit", params.limit);
+  if (params.excludeCombo) query.set("excludeCombo", params.excludeCombo);
 
   const qs = query.toString();
   const url = `/api/products${qs ? `?${qs}` : ""}`;
@@ -186,6 +187,37 @@ export async function fetchProductTypes() {
 
   if (!res.ok) {
     const msg = body?.message || body?.error || "Không thể tải danh sách loại sản phẩm";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
+
+// Tạo combo mới (Admin)
+export async function createCombo(data, token) {
+  const url = `/api/products/combos`;
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể tạo combo";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;

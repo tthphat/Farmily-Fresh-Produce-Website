@@ -13,6 +13,7 @@ export const ProductController = {
         sort,
         page,
         limit,
+        excludeCombo
       } = req.query;
 
       const products = await ProductService.search({
@@ -23,6 +24,7 @@ export const ProductController = {
         sort,
         page: parseInt(page) || 1,
         limit: parseInt(limit) || 10,
+        excludeCombo: excludeCombo === 'true'
       });
 
       res.json(products);
@@ -78,6 +80,15 @@ export const ProductController = {
     try {
       const combos = await ProductService.getCombos();
       res.json(combos);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async createCombo(req, res, next) {
+    try {
+      const combo = await ProductService.createCombo(req.body);
+      res.status(201).json(combo);
     } catch (err) {
       next(err);
     }

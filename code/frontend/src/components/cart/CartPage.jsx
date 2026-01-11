@@ -73,12 +73,12 @@ export default function CartPage() {
 						</div>
 
 						{cartItems.map((item) => (
-							<div key={item.product.productid || item.product._id} className="Cart-item">
+							<div key={`${item.product.productid || item.product._id}-${item.subscription_frequency || 'std'}`} className="Cart-item">
 								<input
 									type="checkbox"
 									className="Cart-checkbox"
 									checked={item.isSelected}
-									onChange={() => toggleSelection(item.product.productid || item.product._id)}
+									onChange={() => toggleSelection(item.product.productid || item.product._id, item.subscription_frequency)}
 								/>
 								<div className="Cart-product-info">
 									<img
@@ -88,6 +88,12 @@ export default function CartPage() {
 									/>
 									<div className="Cart-product-details">
 										<h4>{item.product.productname}</h4>
+										{item.is_subscription && (
+											<div className="text-sm text-green-600 font-medium mt-1 mb-1">
+												<i className="bi bi-arrow-repeat mr-1"></i>
+												Giao hàng định kỳ: {item.subscription_frequency}
+											</div>
+										)}
 										<p>{item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
 										<p>Tồn kho: <span id="strong" className='text-[var(--green)]'>{item.product.storage}</span></p>
 									</div>
@@ -96,9 +102,9 @@ export default function CartPage() {
 									{(item.product.priceperunit || 0).toLocaleString('vi-VN')}đ
 								</div>
 								<div className="Cart-quantity">
-									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity - 1, item.product.storage)}>-</button>
+									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity - 1, item.product.storage, item.subscription_frequency)}>-</button>
 									<span>{item.quantity}</span>
-									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity + 1, item.product.storage)}>+</button>
+									<button onClick={() => updateQuantity(item.product.productid || item.product._id, item.quantity + 1, item.product.storage, item.subscription_frequency)}>+</button>
 								</div>
 								<div className="Cart-total-item">
 									{((item.product.priceperunit || 0) * item.quantity).toLocaleString('vi-VN')}đ
@@ -106,7 +112,7 @@ export default function CartPage() {
 								<div className="Cart-actions">
 									<button
 										className="Cart-remove-btn"
-										onClick={() => removeFromCart(item.product.productid || item.product._id)}
+										onClick={() => removeFromCart(item.product.productid || item.product._id, item.subscription_frequency)}
 									>
 										<i className="bi bi-trash"></i>
 									</button>
