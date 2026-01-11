@@ -66,5 +66,15 @@ export const ReceiptService = {
         await ReceiptRepository.createReceiptDetails(receiptDetails);
 
         return newReceipt;
+    },
+
+    // Admin: Get all receipts with optional state filter
+    async getAllReceipts(limit, offset, state) {
+        return await ReceiptRepository.getAllReceipts(limit, offset, state);
+    },
+
+    // Admin: Update receipt state
+    async updateReceiptState(receiptId, newState) {
+        return await ReceiptRepository.updateReceiptState(receiptId, newState);
     }
 }

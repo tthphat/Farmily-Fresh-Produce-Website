@@ -8,4 +8,8 @@ const router = express.Router();
 router.post("/", verifyToken, allowRoles("User"), ReceiptController.checkout);
 router.get("/", verifyToken, allowRoles("User"), ReceiptController.getMyReceipts);
 
+// Admin routes
+router.get("/admin", verifyToken, allowRoles("Admin"), ReceiptController.getAllReceipts);
+router.patch("/admin/:id/state", verifyToken, allowRoles("Admin"), ReceiptController.updateReceiptState);
+
 export default router;

@@ -15,21 +15,19 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const UserManagement = () => {
-    const { token } = useAuth();
+    const { user } = useAuth();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedUser, setSelectedUser] = useState(null);
     const [showStatusDialog, setShowStatusDialog] = useState(false);
 
     useEffect(() => {
-        if (token) {
-            fetchUsers();
-        }
-    }, [token]);
+        fetchUsers();
+    }, []);
 
     const fetchUsers = async () => {
         try {
-            const data = await getAllUsers(token);
+            const data = await getAllUsers();
             setUsers(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error("Failed to fetch users:", error);
@@ -49,7 +47,7 @@ const UserManagement = () => {
         const newStatus = user.state === 'Active' ? 'Lock' : 'Active';
 
         try {
-            await updateUserStatus(user.userid, newStatus, token);
+            await updateUserStatus(user.userid, newStatus);
             setUsers(prev => prev.map(u => u.userid === user.userid ? { ...u, state: newStatus } : u));
             toast.success(`User ${newStatus === 'Lock' ? 'locked' : 'unlocked'} successfully!`);
         } catch (error) {
