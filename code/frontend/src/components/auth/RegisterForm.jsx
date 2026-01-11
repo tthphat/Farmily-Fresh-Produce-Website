@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CheckCircle2Icon } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Terms from "@/components/auth/Terms";
 
 export default function RegisterForm() {
     const { signup } = useAuth();
@@ -236,6 +237,11 @@ export default function RegisterForm() {
                             {errors.gender && (
                                 <p className={styles.error}>{errors.gender.message}</p>
                             )}
+                        </div>
+
+                        <div className="my-2 flex items-center gap-2">
+                            <input type="checkbox" />
+                            <Terms />
                         </div>
 
                         <button className={styles.button} disabled={isSubmitting}>
