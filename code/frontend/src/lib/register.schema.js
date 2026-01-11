@@ -46,10 +46,14 @@ export const RegisterSchema = z.object({
     confirmPassword: z
         .string()
         .min(1, { message: "Vui lòng nhập lại mật khẩu" }),
+
+    agreeTerms: z.boolean().refine(val => val === true, {
+        message: "Bạn phải đồng ý điều khoản để tiếp tục",
+    }),
 })
 
     .refine((data) => data.password === data.confirmPassword, {
         message: "Mật khẩu xác nhận không khớp",
         path: ["confirmPassword"],
-    });
+    })
 

@@ -239,9 +239,15 @@ export default function RegisterForm() {
                             )}
                         </div>
 
-                        <div className="my-2 flex items-center gap-2">
-                            <input type="checkbox" />
-                            <Terms />
+                        <div className="my-3 flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                                <input type="checkbox"
+                                    {...register("agreeTerms")} />
+                                <Terms />
+                            </div>
+                            {errors.agreeTerms && (
+                                <p className={styles.error}>{errors.agreeTerms.message}</p>
+                            )}
                         </div>
 
                         <button className={styles.button} disabled={isSubmitting}>
