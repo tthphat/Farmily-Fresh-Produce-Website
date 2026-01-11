@@ -93,8 +93,6 @@ export async function fetchProfileFromToken() {
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
-    console.log("Frontend-auth.js: Load local storage error", error);
-    console.log("Frontend-auth.js: Load local storage body", body);
     throw error;
   }
   console.log("Frontend-auth.js: Load local storage successfully", body);

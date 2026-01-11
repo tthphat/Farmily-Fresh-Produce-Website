@@ -119,6 +119,14 @@ export const AuthService = {
       throw new Error("Lỗi khi cập nhật OTP");
     }
 
+    // create default usercontact
+    await UserRepository.addShippingInfo(user.userid, {
+      phonenumber: user.phonenumber,
+      address: user.address,
+      receiver: user.fullname,
+      is_default: true,
+    });
+
     // Tạo JWT
     const token = jwt.sign(
       {
