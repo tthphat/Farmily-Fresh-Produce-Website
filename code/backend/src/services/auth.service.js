@@ -100,16 +100,34 @@ export const AuthService = {
       .update(otp)
       .digest("hex");
 
-    if (user.otp_hash !== hashedOtp) {
+    if (hashedOtp !== user.otp_hash) {
       throw new Error("OTP không đúng");
     }
 
-    // Cập nhật user
-    await AuthRepository.updateUser(user.userid, {
-      otp_hash: null,
-      otp_expires: null,
-      otp_attempts: 0,
+    // Kiểm tra thời gian
+    if (user.otp_expires < Date.now()) {
+      throw new Error("OTP đã hết hạn");
+    }
+
+    // Kiểm tra số lần thử
+    if (user.otp_attempts >= 3) {
+      throw new Error("Quá số lần thử");
+    }
+
+    // Cập nhật OTP
+    user.otp_hash = null;
+    user.otp_expires = null;
+    user.otp_attempts = 0;
+
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      otp_hash: user.otp_hash,
+      otp_expires: user.otp_expires,
+      otp_attempts: user.otp_attempts,
     });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật OTP");
+    }
 
     // Tạo JWT
     const token = jwt.sign(

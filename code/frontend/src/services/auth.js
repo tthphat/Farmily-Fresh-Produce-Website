@@ -236,4 +236,6 @@ export async function verifyEmailApi(payload) {
     error.details = body;
     throw error;
   }
+  console.log("Frontend-auth.js: Verify email successfully", body);
+  return body;
 }

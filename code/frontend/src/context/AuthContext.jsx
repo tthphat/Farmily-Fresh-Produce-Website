@@ -126,7 +126,7 @@ export function AuthProvider({ children }) {
   const verifyEmail = async (email, otp) => {
     setLoading(true);
     try {
-      const data = await verifyEmailApi(email, otp);
+      const data = await verifyEmailApi({ email, otp });
 
       setUser(data.user);
 
