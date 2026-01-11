@@ -45,7 +45,10 @@ export function CartProvider({ children }) {
 
             if (existingItemIndex > -1) {
                 const newCart = [...prev];
-                newCart[existingItemIndex].quantity += quantity;
+                newCart[existingItemIndex] = {
+                    ...newCart[existingItemIndex],
+                    quantity: newCart[existingItemIndex].quantity + quantity
+                };
                 return newCart;
             } else {
                 return [...prev, {
