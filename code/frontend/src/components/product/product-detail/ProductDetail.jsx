@@ -12,7 +12,6 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
-import RatingSection from './RatingSection'
 // import RatingForm from './RatingForm'
 import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'

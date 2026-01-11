@@ -46,7 +46,7 @@ function ResetPassword() {
             {changeSuccessfully && (
                 <Alert className="absolute max-w-[400px] top-0 right-0 border border-green-500">
                     <CheckCircle2Icon color="green" size={24} />
-                    <AlertTitle className="text-green-500"> Tài khoản đã được tạo thành công!</AlertTitle>
+                    <AlertTitle className="text-green-500"> Thay đổi mật khẩu thành công!</AlertTitle>
                 </Alert>
             )}
             <div className="w-[400px] p-6 bg-white rounded-lg shadow-md border border-2 border-[#43A047]">
