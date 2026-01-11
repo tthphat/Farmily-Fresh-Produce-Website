@@ -27,33 +27,46 @@ export const ProductService = {
     return data;
   },
 
-  async search({ ptypeId, keyword, minPrice, maxPrice, sort, page = 1, limit = 10 }) {
+  async search({ ptypeId, keyword, minPrice, maxPrice, sort, page = 1, limit = 10, excludeCombo = false }) {
     let query = supabase
       .from("product")
       .select("*, producttype(ptypename)", { count: "exact" })
       .eq("state", 1);
 
-    // 🟢 Filter theo loại
+    // Exclude Combo
+    if (excludeCombo) {
+      const { data: typeData } = await supabase
+        .from("producttype")
+        .select("ptypeid")
+        .ilike("ptypename", "Combo")
+        .single();
+
+      if (typeData) {
+        query = query.neq("ptypeid", typeData.ptypeid);
+      }
+    }
+
+    // Filter theo loại
     if (ptypeId) {
       query = query.eq("ptypeid", ptypeId);
     }
 
-    // 🟢 Search theo tên
+    // Search theo tên
     if (keyword) {
       query = query.ilike("productname", `%${keyword}%`);
     }
 
-    // 🟢 Giá tối thiểu
+    // Giá tối thiểu
     if (minPrice) {
       query = query.gte("priceperunit", minPrice);
     }
 
-    // 🟢 Giá tối đa
+    // Giá tối đa
     if (maxPrice) {
       query = query.lte("priceperunit", maxPrice);
     }
 
-    // 🟢 Sort
+    // Sort
     if (sort === "price_asc") {
       query = query.order("priceperunit", { ascending: true });
     } else if (sort === "price_desc") {
@@ -62,7 +75,7 @@ export const ProductService = {
       query = query.order("productid", { ascending: false });
     }
 
-    // 🟢 Pagination
+    //  Pagination
     const from = (page - 1) * limit;
     const to = from + limit - 1;
     query = query.range(from, to);
@@ -77,14 +90,46 @@ export const ProductService = {
   // Lấy sản phẩm theo ID
   // =========================
   async getById(id) {
-    const { data, error } = await supabase
+    const { data: product, error } = await supabase
       .from("product")
-      .select("*")
+      .select("*, producttype(ptypename)")
       .eq("productid", id)
       .single();
 
     if (error) throw error;
-    return data;
+
+    // Check if it's a combo
+    const isCombo = product.producttype?.ptypename?.toLowerCase() === 'combo';
+
+    if (isCombo) {
+      // Fetch items
+      const { data: comboItems, error: itemsError } = await supabase
+        .from("productcombo")
+        .select(`
+            amount,
+            product:productid (
+                productid,
+                productname,
+                productimage,
+                unit,
+                unitamount,
+                priceperunit
+            )
+        `)
+        .eq("comboid", id);
+
+      if (itemsError) throw itemsError;
+
+      return {
+        ...product,
+        items: comboItems.map(i => ({
+          amount: i.amount,
+          product: i.product
+        }))
+      };
+    }
+
+    return product;
   },
 
   // =========================
@@ -146,24 +191,124 @@ export const ProductService = {
   // Lấy danh sách combo sản phẩm
   // =========================
   async getCombos() {
-    // Mỗi combo: bản ghi từ bảng productcombo kèm thông tin sản phẩm
-    const { data, error } = await supabase
-      .from("productcombo")
-      .select(`
-        productid,
-        amount,
-        product:productid (
-          productid,
-          productname,
-          productimage,
-          unit,
-          unitamount,
-          priceperunit
-        )
-      `);
+    // 1. Get Combo Type ID
+    const { data: typeData, error: typeError } = await supabase
+      .from("producttype")
+      .select("ptypeid")
+      .ilike("ptypename", "Combo")
+      .single();
+
+    if (typeError || !typeData) {
+      console.error("Combo type not found or error:", typeError);
+      return [];
+    }
+
+    const comboTypeId = typeData.ptypeid;
+
+    // 2. Get Combo Products
+    const { data: products, error } = await supabase
+      .from("product")
+      .select("*")
+      .eq("ptypeid", comboTypeId)
+      .eq("state", 1);
 
     if (error) throw error;
-    return data;
+    if (!products || products.length === 0) return [];
+
+    // 3. Get Items for these combos
+    const comboIds = products.map(p => p.productid);
+    const { data: comboItems, error: itemsError } = await supabase
+      .from("productcombo")
+      .select(`
+        comboid,
+        amount,
+        product:productid (
+            productid,
+            productname,
+            productimage,
+            unit,
+            unitamount,
+            priceperunit
+        )
+      `)
+      .in("comboid", comboIds);
+
+    if (itemsError) throw itemsError;
+
+    // 4. Merge items into products
+    const result = products.map(p => {
+      const items = comboItems.filter(item => item.comboid === p.productid);
+      return {
+        ...p,
+        items: items.map(i => ({
+          amount: i.amount,
+          product: i.product
+        }))
+      };
+    });
+
+    return result;
+  },
+
+  // =========================
+  // Tạo Combo mới
+  // =========================
+  async createCombo(payload) {
+    // Payload should include:
+    // - productname, productimage, productdescription, priceperunit (total price), etc.
+    // - items: array of { productid, amount }
+
+    // 1. Get Combo Type ID
+    const { data: typeData, error: typeError } = await supabase
+      .from("producttype")
+      .select("ptypeid")
+      .ilike("ptypename", "Combo")
+      .single();
+
+    if (typeError || !typeData) throw new Error("Product Type 'Combo' not found.");
+
+    const comboTypeId = typeData.ptypeid;
+
+    // 2. Create the Combo Product Wrapper
+    const { data: comboProduct, error: createError } = await supabase
+      .from("product")
+      .insert({
+        productname: payload.productname,
+        productimage: payload.productimage,
+        productdescription: payload.productdescription,
+        unit: "combo",
+        unitamount: 1,
+        priceperunit: payload.priceperunit, // Total price of the combo
+        storage: payload.storage || 0,
+        // startselling: payload.startselling || new Date(), // Column does not exist
+        // endselling: payload.endselling, // Column does not exist
+        ptypeid: comboTypeId,
+        state: 1
+      })
+      .select()
+      .single();
+
+    if (createError) throw createError;
+    const comboId = comboProduct.productid;
+
+    // 3. Insert items into productcombo
+    if (payload.items && payload.items.length > 0) {
+      const comboItems = payload.items.map(item => ({
+        comboid: comboId,
+        productid: item.productid,
+        amount: item.amount
+      }));
+
+      const { error: itemsError } = await supabase
+        .from("productcombo")
+        .insert(comboItems);
+
+      if (itemsError) {
+        throw itemsError;
+      }
+    }
+
+    return comboProduct;
   },
 
   // =========================
@@ -200,27 +345,27 @@ export const ProductService = {
     };
   },
 
-	async getHighestRatedProducts(limit) {
-		const {data, error} = await supabase
-			.from("product")
-			.select("*")
-			.eq("state", 1)
-			.limit(limit)
-			.order("rate", {ascending: false});
+  async getHighestRatedProducts(limit) {
+    const { data, error } = await supabase
+      .from("product")
+      .select("*")
+      .eq("state", 1)
+      .limit(limit)
+      .order("rate", { ascending: false });
 
-		if(error) throw error;
-		return data;
-	},
+    if (error) throw error;
+    return data;
+  },
 
-	async getLimitedNewsProducts(limit) {
-		const {data, error} = await supabase
-			.from("product")
-			.select("*")
-			.eq("state", 1)
-			.limit(limit)
-			.order("productid", {ascending: false});
-			
-		if(error) throw error;
-		return data;
-	},
+  async getLimitedNewsProducts(limit) {
+    const { data, error } = await supabase
+      .from("product")
+      .select("*")
+      .eq("state", 1)
+      .limit(limit)
+      .order("productid", { ascending: false });
+
+    if (error) throw error;
+    return data;
+  },
 };

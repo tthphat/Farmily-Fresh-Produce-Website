@@ -404,6 +404,41 @@ export default function ProductDetail() {
 					<SectionTextDecor text='Mô tả sản phẩm' />
 					<div className='description'>
 						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
+
+						{/* 🔵 Combo Items Display */}
+						{product.items && product.items.length > 0 && (
+							<div className="mt-8 border-t pt-4">
+								<h6 className="font-bold text-green-700 text-lg mb-4">
+									<i className="bi bi-basket mr-2"></i>Sản phẩm trong combo này:
+								</h6>
+								<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+									{product.items.map((item, index) => (
+										<Link
+											key={index}
+											href={`/product/product-detail?id=${item.product?.productid}`}
+											className="flex flex-col items-center p-3 border rounded-xl hover:shadow-md transition-shadow bg-gray-50 group"
+										>
+											<div className="relative w-20 h-20 mb-2">
+												<img
+													src={item.product?.productimage || '/images/RedApple.jpg'}
+													alt={item.product?.productname}
+													className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform"
+												/>
+												<span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full shadow-sm border-2 border-white">
+													x{item.amount}
+												</span>
+											</div>
+											<span className="text-sm font-semibold text-center text-gray-800 line-clamp-2">
+												{item.product?.productname}
+											</span>
+											<span className="text-xs text-gray-500 mt-1">
+												({item.product?.unitamount} {item.product?.unit})
+											</span>
+										</Link>
+									))}
+								</div>
+							</div>
+						)}
 					</div>
 				</div>
 

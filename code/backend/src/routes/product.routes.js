@@ -21,6 +21,7 @@ router.get("/home/highest-rating", ProductController.getHighestRatedProducts);
 router.get("/home/newest", ProductController.getLimitedNewsProducts);
 
 // Admin only
+router.post("/combos", verifyToken, allowRoles("Admin"), ProductController.createCombo);
 router.post("/upload-image", verifyToken, allowRoles("Admin"), upload.single("file"), ProductController.uploadImage);
 router.post("/", verifyToken, allowRoles("Admin"), ProductController.create);
 router.put("/:id", verifyToken, allowRoles("Admin"), ProductController.update);
