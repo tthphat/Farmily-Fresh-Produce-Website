@@ -12,6 +12,7 @@ export async function fetchProducts(params = {}) {
 
   if (params.page) query.set("page", params.page);
   if (params.limit) query.set("limit", params.limit);
+  if (params.excludeCombo) query.set("excludeCombo", params.excludeCombo);
 
   const qs = query.toString();
   const url = `/api/products${qs ? `?${qs}` : ""}`;
