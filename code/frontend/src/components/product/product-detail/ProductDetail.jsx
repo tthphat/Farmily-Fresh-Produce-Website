@@ -12,7 +12,7 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
-import RatingForm from './RatingForm'
+// import RatingForm from './RatingForm'
 import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
@@ -39,6 +39,7 @@ export default function ProductDetail() {
 	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
+	const [showToast, setShowToast] = useState(false);
 
 	useEffect(() => {
 		if (isZoomOpen) {
@@ -79,19 +80,13 @@ export default function ProductDetail() {
 		}
 		if (!product) return;
 
-		// Kiểm tra sản phẩm đã tồn tại trong giỏ chưa
-		const exists = cartItems.some((item) => {
-			const id = item.product.productid || item.product._id || item.product.id;
-			return id === product.productid;
-		});
+		// Remove existence check to allow accumulation
+		// addToCart in context already handles accumulation
+		addToCart(product, buyingQuantity);
 
-		if (exists) {
-			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
-			return;
-		}
-
-		addToCart(product, 1);
-		alert('Đã thêm sản phẩm vào giỏ hàng!');
+		// Show Toast
+		setShowToast(true);
+		setTimeout(() => setShowToast(false), 3000);
 	};
 
 	const handleBuyNow = () => {
@@ -376,18 +371,7 @@ export default function ProductDetail() {
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
-					<RatingForm
-						productId={product.productid}
-						onRatingSuccess={async () => {
-							// Reload ratings
-							const ratingResult = await fetchProductRatings(product.productid);
-							if (ratingResult) {
-								setRatings(ratingResult.ratings || []);
-								setAverageRating(ratingResult.averageRating || 0);
-								setRatingCount(ratingResult.ratingCount || 0);
-							}
-						}}
-					/>
+					{/* Rating Form removed and moved to History page */}
 					<RatingSection ratings={ratings} />
 				</section>
 

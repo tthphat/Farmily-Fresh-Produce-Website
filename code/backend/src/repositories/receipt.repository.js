@@ -120,5 +120,16 @@ export const ReceiptRepository = {
 
         if (error) throw error;
         return data;
+    },
+    
+    async updateReceiptStatus(receiptId, status) {
+        const { data, error } = await supabase
+            .from("receipt")
+            .update({ receipt_state: status })
+            .eq("receiptid", receiptId)
+            .select();
+
+        if (error) throw new Error(error.message);
+        return data;
     }
 };
