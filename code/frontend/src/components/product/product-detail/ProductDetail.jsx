@@ -40,6 +40,22 @@ export default function ProductDetail() {
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
 	const [showToast, setShowToast] = useState(false);
+	const [subscriptionFrequency, setSubscriptionFrequency] = useState('Mỗi tháng');
+
+	const handleSubscribe = () => {
+		if (!user) {
+			router.push('/login');
+			return;
+		}
+		if (!product) return;
+
+		// Add to cart with frequency
+		addToCart(product, buyingQuantity, subscriptionFrequency);
+
+		// Show Toast
+		setShowToast(true);
+		setTimeout(() => setShowToast(false), 3000);
+	};
 
 	useEffect(() => {
 		if (isZoomOpen) {
@@ -229,6 +245,36 @@ export default function ProductDetail() {
 						<div className="buttons">
 							<button id="greenButtonDecor" onClick={handleBuyNow}>Mua ngay</button>
 							<button id="greenOutlineButtonDecor" onClick={handleAddToCart}><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
+						</div>
+
+						{/* Subscription Section */}
+						<div className="mt-4 pt-4 border-t border-dashed border-green-200">
+							<h4 className="font-bold text-green-800 text-sm mb-2 flex items-center">
+								<i className="bi bi-clock-history mr-2"></i>
+								Đăng ký giao hàng định kỳ
+							</h4>
+							<div className="flex flex-wrap gap-2 items-center">
+								<select
+									className="border border-green-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 bg-white"
+									value={subscriptionFrequency}
+									onChange={(e) => setSubscriptionFrequency(e.target.value)}
+								>
+									<option value="Mỗi 2 tuần">Mỗi 2 tuần</option>
+									<option value="Mỗi tháng">Mỗi tháng</option>
+									<option value="Mỗi 2 tháng">Mỗi 2 tháng</option>
+								</select>
+
+								<button
+									onClick={handleSubscribe}
+									className="flex-1 bg-green-50 hover:bg-green-100 text-green-800 border border-green-300 font-bold py-2 px-4 rounded transition-colors text-sm flex items-center justify-center gap-2"
+								>
+									<i className="bi bi-calendar-plus"></i>
+									Đăng ký ngay
+								</button>
+							</div>
+							<p className="text-xs text-gray-500 mt-2 italic">
+								* Sản phẩm sẽ được tự động thêm vào giỏ hàng và giao theo chu kỳ bạn chọn.
+							</p>
 						</div>
 					</div>
 

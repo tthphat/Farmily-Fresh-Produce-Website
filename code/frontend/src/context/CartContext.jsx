@@ -32,56 +32,68 @@ export function CartProvider({ children }) {
         localStorage.setItem("cartItems", JSON.stringify(cartItems));
     }, [cartItems]);
 
-    const addToCart = (product, quantity = 1) => {
+    const addToCart = (product, quantity = 1, subscriptionFrequency = null) => {
         setCartItems(prev => {
             const existingItemIndex = prev.findIndex(item => {
-                if (item.product.productid && product.productid) {
-                    return item.product.productid === product.productid;
-                }
-                if (item.product._id && product._id) {
-                    return item.product._id === product._id;
-                }
-                if (item.product.id && product.id) {
-                    return item.product.id === product.id;
-                }
-                return false;
+                const idMatch = (item.product.productid && product.productid && item.product.productid === product.productid) ||
+                    (item.product._id && product._id && item.product._id === product._id) ||
+                    (item.product.id && product.id && item.product.id === product.id);
+
+                const subMatch = (item.subscription_frequency || null) === (subscriptionFrequency || null);
+                return idMatch && subMatch;
             });
+
             if (existingItemIndex > -1) {
                 const newCart = [...prev];
                 newCart[existingItemIndex].quantity += quantity;
                 return newCart;
             } else {
-                return [...prev, { product, quantity, isSelected: true }];
+                return [...prev, {
+                    product,
+                    quantity,
+                    isSelected: true,
+                    is_subscription: !!subscriptionFrequency,
+                    subscription_frequency: subscriptionFrequency
+                }];
             }
         });
     };
 
-    const removeFromCart = (productId) => {
+    const removeFromCart = (productId, subscriptionFrequency = null) => {
         setCartItems(prev => prev.filter(item => {
             const id = item.product.productid || item.product._id || item.product.id;
-            return id !== productId;
+            const subFreq = item.subscription_frequency || null;
+            return !(id === productId && subFreq === (subscriptionFrequency || null));
         }));
     };
 
-    const updateQuantity = (productId, newQuantity, maxQuantity) => {
+    const updateQuantity = (productId, newQuantity, maxQuantity, subscriptionFrequency = null) => {
         if (newQuantity < 1) {
-					alert('Số lượng muốn chọn không hợp lệ!')
-					return;
-				}
-				if (newQuantity > maxQuantity) {
-					alert('Số lượng vượt quá tồn kho!')
-					return;
-				}
+            alert('Số lượng muốn chọn không hợp lệ!')
+            return;
+        }
+        if (newQuantity > maxQuantity) {
+            alert('Số lượng vượt quá tồn kho!')
+            return;
+        }
         setCartItems(prev => prev.map(item => {
             const id = item.product.productid || item.product._id || item.product.id;
-            return id === productId ? { ...item, quantity: newQuantity } : item;
+            const subFreq = item.subscription_frequency || null;
+            if (id === productId && subFreq === (subscriptionFrequency || null)) {
+                return { ...item, quantity: newQuantity };
+            }
+            return item;
         }));
     };
 
-    const toggleSelection = (productId) => {
+    const toggleSelection = (productId, subscriptionFrequency = null) => {
         setCartItems(prev => prev.map(item => {
             const id = item.product.productid || item.product._id || item.product.id;
-            return id === productId ? { ...item, isSelected: !item.isSelected } : item;
+            const subFreq = item.subscription_frequency || null;
+            if (id === productId && subFreq === (subscriptionFrequency || null)) {
+                return { ...item, isSelected: !item.isSelected };
+            }
+            return item;
         }));
     };
 

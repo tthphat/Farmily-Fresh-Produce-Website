@@ -454,6 +454,12 @@ export default function CheckoutPage() {
 										/>
 										<div className="Checkout-product-info">
 											<h4>{item.product.productname}</h4>
+											{item.is_subscription && (
+												<p className="text-xs text-green-600 font-bold mb-1">
+													<i className="bi bi-arrow-repeat mr-1"></i>
+													Giao định kỳ: {item.subscription_frequency}
+												</p>
+											)}
 											<p>Số lượng: {item.quantity * (item.product.unitamount || 1)} {item.product.unit || 'kg'}</p>
 											<p>{formatMoney(item.product.priceperunit || 0)} / {item.product.unitamount || 1} {item.product.unit || 'kg'}</p>
 										</div>
