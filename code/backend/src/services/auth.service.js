@@ -66,17 +66,6 @@ export const AuthService = {
     // Gửi email
     await this.sendOtpEmail(email, otp);
 
-    // // Tạo JWT
-    // const token = jwt.sign(
-    //   {
-    //     userid: data.userid,
-    //     role: data.role,
-    //     email: data.email,
-    //   },
-    //   process.env.JWT_SECRET,
-    //   { expiresIn: process.env.JWT_EXPIRES_IN }
-    // );
-
     return {
       user: {
         email,
@@ -84,7 +73,8 @@ export const AuthService = {
     }
   },
 
-  // verify email register
+  // =========================
+  // Verify Email Register
   // =========================
   async verifyEmail({ email, otp }) {
     // Tìm user
@@ -197,10 +187,9 @@ export const AuthService = {
       // Hash lại sau khi login thành công
       if (passwordMatch) {
         const newHash = await bcrypt.hash(password, 10);
-        await supabase
-          .from("user")
-          .update({ lockedpassword: newHash })
-          .eq("userid", user.userid);
+        await UserRepository.updateUser(user.userid, {
+          lockedpassword: newHash,
+        });
       }
     }
 
