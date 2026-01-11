@@ -33,7 +33,7 @@ export const ProductService = {
       .select("*, producttype(ptypename)", { count: "exact" })
       .eq("state", 1);
 
-    // 🟢 Exclude Combo
+    // Exclude Combo
     if (excludeCombo) {
       const { data: typeData } = await supabase
         .from("producttype")
@@ -46,27 +46,27 @@ export const ProductService = {
       }
     }
 
-    // 🟢 Filter theo loại
+    // Filter theo loại
     if (ptypeId) {
       query = query.eq("ptypeid", ptypeId);
     }
 
-    // 🟢 Search theo tên
+    // Search theo tên
     if (keyword) {
       query = query.ilike("productname", `%${keyword}%`);
     }
 
-    // 🟢 Giá tối thiểu
+    // Giá tối thiểu
     if (minPrice) {
       query = query.gte("priceperunit", minPrice);
     }
 
-    // 🟢 Giá tối đa
+    // Giá tối đa
     if (maxPrice) {
       query = query.lte("priceperunit", maxPrice);
     }
 
-    // 🟢 Sort
+    // Sort
     if (sort === "price_asc") {
       query = query.order("priceperunit", { ascending: true });
     } else if (sort === "price_desc") {
@@ -75,7 +75,7 @@ export const ProductService = {
       query = query.order("productid", { ascending: false });
     }
 
-    // 🟢 Pagination
+    //  Pagination
     const from = (page - 1) * limit;
     const to = from + limit - 1;
     query = query.range(from, to);
@@ -280,8 +280,8 @@ export const ProductService = {
         unitamount: 1,
         priceperunit: payload.priceperunit, // Total price of the combo
         storage: payload.storage || 0,
-        startselling: payload.startselling || new Date(),
-        endselling: payload.endselling,
+        // startselling: payload.startselling || new Date(), // Column does not exist
+        // endselling: payload.endselling, // Column does not exist
         ptypeid: comboTypeId,
         state: 1
       })

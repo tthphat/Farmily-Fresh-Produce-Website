@@ -196,6 +196,37 @@ export async function fetchProductTypes() {
   return body;
 }
 
+// Tạo combo mới (Admin)
+export async function createCombo(data, token) {
+  const url = `/api/products/combos`;
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Không thể tạo combo";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body;
+}
+
 // Thêm sản phẩm (Admin)
 export async function addProduct(data) {
   const url = `/api/products`;

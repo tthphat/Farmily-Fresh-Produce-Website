@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import UserManagement from './UserManagement';
 import ProductManagement from './ProductManagement';
+import ComboManagement from './ComboManagement';
 import NewsManagement from './NewsManagement';
 import OrderManagement from './OrderManagement';
 
@@ -11,6 +12,7 @@ const AdminPanel = () => {
     const tabs = [
         { id: 'user', label: 'Quản lý người dùng' },
         { id: 'product', label: 'Quản lý sản phẩm' },
+        { id: 'combo', label: 'Quản lý combo' },
         { id: 'news', label: 'Quản lý tin tức' },
         { id: 'order', label: 'Quản lý đơn hàng' },
     ];
@@ -43,6 +45,7 @@ const AdminPanel = () => {
             <div className="mt-6">
                 {activeTab === 'user' && <UserManagement />}
                 {activeTab === 'product' && <ProductManagement />}
+                {activeTab === 'combo' && <ComboManagement />}
                 {activeTab === 'news' && <NewsManagement />}
                 {activeTab === 'order' && <OrderManagement />}
             </div>

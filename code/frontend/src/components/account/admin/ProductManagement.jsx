@@ -63,7 +63,8 @@ const ProductManagement = () => {
                 keyword: searchTerm,
                 ptypeId: selectedType,
                 page: page,
-                limit: limit
+                limit: limit,
+                excludeCombo: true // Exclude Combo
             });
             const list = Array.isArray(data) ? data : (data.products || []);
             const total = data.total || list.length;
@@ -80,7 +81,8 @@ const ProductManagement = () => {
     const loadProductTypes = async () => {
         try {
             const types = await fetchProductTypes();
-            setProductTypes(types);
+            // Filter out "Combo" type
+            setProductTypes(types.filter(t => !t.ptypename.toLowerCase().includes('combo')));
         } catch (error) {
             console.error("Failed to fetch product types:", error);
         }
