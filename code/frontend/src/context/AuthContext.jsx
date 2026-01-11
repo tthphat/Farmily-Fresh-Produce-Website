@@ -43,10 +43,10 @@ export function AuthProvider({ children }) {
         }
 
         setUser(data || null);
-        console.log("Load profile thành công", data);
+        console.log("Frontend-AccountContext.jsx: Load profile thành công", data);
       } catch (err) {
         setUser(null);
-        console.log("Token sai", err);
+        console.log("Frontend-AccountContext.jsx: Load profile thất bại", err);
       } finally {
         setLoading(false);
       }
