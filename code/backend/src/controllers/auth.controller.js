@@ -9,15 +9,15 @@ export const AuthController = {
     try {
       const { email, password, fullname, phonenumber, address, gender, username, date_of_birth } = req.body;
 
-      console.log("Backend-auth.controller Register input:", {
-        email,
-        fullname,
-        phonenumber,
-        address,
-        gender,
-        username,
-        date_of_birth,
-      });
+      // console.log("Backend-auth.controller Register input:", {
+      //   email,
+      //   fullname,
+      //   phonenumber,
+      //   address,
+      //   gender,
+      //   username,
+      //   date_of_birth,
+      // });
 
       if (!email || !password) {
         return res.status(400).json({
@@ -31,15 +31,15 @@ export const AuthController = {
         });
       }
 
-      console.log("Backend-auth.controller Register attempt:", {
-        email,
-        fullname,
-        phonenumber,
-        address,
-        gender,
-        username,
-        date_of_birth,
-      });
+      // console.log("Backend-auth.controller Register attempt:", {
+      //   email,
+      //   fullname,
+      //   phonenumber,
+      //   address,
+      //   gender,
+      //   username,
+      //   date_of_birth,
+      // });
 
       const result = await AuthService.register({
         email,

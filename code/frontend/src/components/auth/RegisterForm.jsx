@@ -14,6 +14,7 @@ import Terms from "@/components/auth/Terms";
 export default function RegisterForm() {
     const { signup } = useAuth();
     const [showAlert, setShowAlert] = useState(false);
+    const [sucess, setSucess] = useState(false);
     const router = useRouter();
 
     const {
@@ -32,11 +33,7 @@ export default function RegisterForm() {
         console.log("Register: ", data);
         try {
             const result = await signup(data);
-            setShowAlert(true);
-            setTimeout(() => {
-                setShowAlert(false);
-                router.push("/");
-            }, 3000);
+            router.push("/verify-email");
         } catch (error) {
             const msg = error.message ?? "Không thể kết nối đến server";
             setError("email", {

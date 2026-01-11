@@ -86,8 +86,7 @@ export function AuthProvider({ children }) {
     try {
       const data = await registerApi(input);
 
-      setUser(data.user);
-      //localStorage.setItem("user", JSON.stringify(data.user));
+      setUser(data.email);
 
       return true
     } catch (error) {

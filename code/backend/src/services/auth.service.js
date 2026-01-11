@@ -38,45 +38,61 @@ export const AuthService = {
     // Hash password
     const hashed = await bcrypt.hash(password, 10);
 
+    // tạo otp
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Hash OTP
+    user.otp_hash = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    user.otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
+    user.otp_attempts++;
+
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      otp_hash: user.otp_hash,
+      otp_expires: user.otp_expires,
+      otp_attempts: user.otp_attempts,
+    });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật OTP");
+    }
+
     // Insert user
-    const { data, error } = await supabase
-      .from("user")
-      .insert({
-        email,
-        username,
-        fullname,
-        phonenumber,
-        address,
-        gender,
-        date_of_birth,
-        lockedpassword: hashed,
-        role: "User",
-        state: "Active",
-      })
-      .select()
-      .single();
+    await AuthRepository.createUser({
+      email,
+      username,
+      fullname,
+      phonenumber,
+      address,
+      gender,
+      date_of_birth,
+      lockedpassword: hashed,
+      role: "User",
+      state: "Active",
+      otp_hash: user.otp_hash,
+      otp_expires: user.otp_expires,
+      otp_attempts: user.otp_attempts,
+    });
 
-    if (error) throw error;
+    // Gửi email
+    await this.sendOtpEmail(user.email, otp);
 
-    // Tạo JWT
-    const token = jwt.sign(
-      {
-        userid: data.userid,
-        role: data.role,
-        email: data.email,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
-    );
+    // // Tạo JWT
+    // const token = jwt.sign(
+    //   {
+    //     userid: data.userid,
+    //     role: data.role,
+    //     email: data.email,
+    //   },
+    //   process.env.JWT_SECRET,
+    //   { expiresIn: process.env.JWT_EXPIRES_IN }
+    // );
 
     return {
-      token,
-      user: {
-        userid: data.userid,
-        username: data.username,
-        email: data.email,
-        role: data.role,
-      },
+      email,
     }
   },
 
@@ -200,6 +216,7 @@ export const AuthService = {
       message: "Gửi email thành công",
     };
   },
+
 
   // =========================
   // Verify OTP
