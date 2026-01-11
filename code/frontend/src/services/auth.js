@@ -210,3 +210,32 @@ export async function resetPasswordApi(payload) {
     throw error;
   }
 }
+
+// verify email register
+export async function verifyEmailApi(payload) {
+  console.log("Frontend-auth.js: Verify email input", payload);
+  const res = await fetch("/api/auth/verify-email", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi xác nhận email";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+  console.log("Frontend-auth.js: Verify email successfully", body);
+  return body;
+}

@@ -20,4 +20,13 @@ export const AuthRepository = {
     return { data, error };
   },
 
+  async checkExistedUser(email) {
+    const { data, error } = await supabase
+      .from("user")
+      .select("*")
+      .eq("email", email)
+      .single();
+    return { data, error };
+  },
+
 };

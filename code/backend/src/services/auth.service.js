@@ -15,11 +15,7 @@ export const AuthService = {
   // =========================
   async register({ email, password, fullname, phonenumber, address, gender, username, date_of_birth }) {
     // Check email trong bảng user
-    const { data: existed } = await supabase
-      .from("user")
-      .select("userid")
-      .eq("email", email)
-      .maybeSingle();
+    const { data: existed } = await AuthRepository.checkExistedUser(email);
 
     if (existed) {
       throw new Error("email đã tồn tại");
@@ -38,32 +34,97 @@ export const AuthService = {
     // Hash password
     const hashed = await bcrypt.hash(password, 10);
 
-    // Insert user
-    const { data, error } = await supabase
-      .from("user")
-      .insert({
-        email,
-        username,
-        fullname,
-        phonenumber,
-        address,
-        gender,
-        date_of_birth,
-        lockedpassword: hashed,
-        role: "User",
-        state: "Active",
-      })
-      .select()
-      .single();
+    // tạo otp
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    if (error) throw error;
+    // Hash OTP
+    const otp_hash = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    const otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
+    const otp_attempts = 0;
+
+    // Insert user
+    await AuthRepository.createUser({
+      email,
+      username,
+      fullname,
+      phonenumber,
+      address,
+      gender,
+      date_of_birth,
+      lockedpassword: hashed,
+      role: "User",
+      state: "Active",
+      otp_hash,
+      otp_expires,
+      otp_attempts,
+    });
+
+    // Gửi email
+    await this.sendOtpEmail(email, otp);
+
+    return {
+      user: {
+        email,
+      }
+    }
+  },
+
+  // =========================
+  // Verify Email Register
+  // =========================
+  async verifyEmail({ email, otp }) {
+    // Tìm user
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
+
+    if (error || !user) {
+      throw new Error("Email không tồn tại");
+    }
+
+    // Kiểm tra OTP
+    const hashedOtp = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    if (hashedOtp !== user.otp_hash) {
+      throw new Error("OTP không đúng");
+    }
+
+    // Kiểm tra thời gian
+    if (user.otp_expires < Date.now()) {
+      throw new Error("OTP đã hết hạn");
+    }
+
+    // Kiểm tra số lần thử
+    if (user.otp_attempts >= 3) {
+      throw new Error("Quá số lần thử");
+    }
+
+    // Cập nhật OTP
+    user.otp_hash = null;
+    user.otp_expires = null;
+    user.otp_attempts = 0;
+
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      otp_hash: user.otp_hash,
+      otp_expires: user.otp_expires,
+      otp_attempts: user.otp_attempts,
+    });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật OTP");
+    }
 
     // Tạo JWT
     const token = jwt.sign(
       {
-        userid: data.userid,
-        role: data.role,
-        email: data.email,
+        userid: user.userid,
+        role: user.role,
+        email: user.email,
       },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN }
@@ -72,12 +133,12 @@ export const AuthService = {
     return {
       token,
       user: {
-        userid: data.userid,
-        username: data.username,
-        email: data.email,
-        role: data.role,
+        userid: user.userid,
+        username: user.username,
+        email: user.email,
+        role: user.role,
       },
-    }
+    };
   },
 
   // =========================
@@ -126,10 +187,9 @@ export const AuthService = {
       // Hash lại sau khi login thành công
       if (passwordMatch) {
         const newHash = await bcrypt.hash(password, 10);
-        await supabase
-          .from("user")
-          .update({ lockedpassword: newHash })
-          .eq("userid", user.userid);
+        await UserRepository.updateUser(user.userid, {
+          lockedpassword: newHash,
+        });
       }
     }
 
@@ -200,6 +260,7 @@ export const AuthService = {
       message: "Gửi email thành công",
     };
   },
+
 
   // =========================
   // Verify OTP
