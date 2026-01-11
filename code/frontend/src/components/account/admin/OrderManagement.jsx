@@ -157,13 +157,16 @@ const OrderManagement = () => {
                             </span>
                         </div>
                         <div className="col-span-1 text-center">
-                            {item.receipt_state !== 'đã giao' && (
+                            {item.receipt_state === 'đã đặt' && (
                                 <button
                                     onClick={() => handleStateChange(item)}
                                     className="px-3 py-1.5 rounded-md bg-[var(--green)] text-white font-bold text-sm hover:opacity-90 transition-opacity"
                                 >
-                                    {item.receipt_state === 'đã đặt' ? 'Giao hàng' : 'Hoàn thành'}
+                                    Giao hàng
                                 </button>
+                            )}
+                            {item.receipt_state === 'đang giao' && (
+                                <span className="text-blue-600 text-sm italic">Đang giao hàng...</span>
                             )}
                             {item.receipt_state === 'đã giao' && (
                                 <span className="text-gray-400 text-sm">Đã hoàn thành</span>

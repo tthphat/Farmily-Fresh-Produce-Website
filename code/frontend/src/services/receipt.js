@@ -76,3 +76,29 @@ export async function updateReceiptState(receiptId, newState) {
 
     return body;
 }
+
+// User: Confirm order received
+export async function confirmOrderReceived(receiptId) {
+    const res = await fetch(`/api/receipts/${receiptId}/state`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ state: 'đã giao' })
+    });
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Không thể cập nhật trạng thái đơn hàng";
+        throw new Error(msg);
+    }
+
+    return body;
+}

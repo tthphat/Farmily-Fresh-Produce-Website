@@ -110,4 +110,21 @@ export const ReceiptController = {
     }
   },
 
+  // User: Confirm order received
+  async confirmOrderReceived(req, res, next) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.userid;
+
+      // Ensure body has state='đã giao' for consistency, though service forces it.
+      // Or just ignore body and treat this endpoint as "confirm received" action.
+      // The frontend sends { state: 'đã giao' } but we can ignore it and just trigger logic.
+
+      const updated = await ReceiptService.confirmOrderReceived(userId, id);
+      res.json({ message: "Order confirmed received", data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+
 };

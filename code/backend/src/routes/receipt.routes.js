@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.post("/", verifyToken, allowRoles("User"), ReceiptController.checkout);
 router.get("/", verifyToken, allowRoles("User"), ReceiptController.getMyReceipts);
+router.patch("/:id/state", verifyToken, allowRoles("User"), ReceiptController.confirmOrderReceived);
 
 // Admin routes
 router.get("/admin", verifyToken, allowRoles("Admin"), ReceiptController.getAllReceipts);

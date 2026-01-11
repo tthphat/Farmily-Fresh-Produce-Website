@@ -3,20 +3,33 @@
 import { useState, useEffect } from 'react';
 import Loading from '@/components/Loading';
 import { fetchReceipts } from '@/services/user';
+import { confirmOrderReceived } from '@/services/receipt';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import formatMoney from '@/lib/formatPrice';
-import RatingModal from '@/components/RatingModal'; // Import new modal
+import RatingModal from '@/components/RatingModal';
 
 function Receipts() {
     const [loading, setLoading] = useState(false);
     const [data, setData] = useState([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [confirmReceiptId, setConfirmReceiptId] = useState(null);
 
     // Rating state
-    const [ratingOrder, setRatingOrder] = useState(null); // The order being rated (to select product)
-    const [selectedProductToRate, setSelectedProductToRate] = useState(null); // The specific product being rated
+    const [ratingOrder, setRatingOrder] = useState(null);
+    const [selectedProductToRate, setSelectedProductToRate] = useState(null);
 
     const limit = 9;
 
@@ -30,6 +43,20 @@ function Receipts() {
             console.log(error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleConfirmReceived = async () => {
+        if (!confirmReceiptId) return;
+        try {
+            await confirmOrderReceived(confirmReceiptId);
+            toast.success("Đã xác nhận nhận hàng thành công!");
+            fetchReceiptsData(); // Refresh list
+        } catch (error) {
+            console.error(error);
+            toast.error(error.message || "Có lỗi xảy ra");
+        } finally {
+            setConfirmReceiptId(null);
         }
     };
 
@@ -57,8 +84,20 @@ function Receipts() {
                                         <span><strong>Tổng tiền:</strong> {formatMoney(item.totalmoney)}</span>
                                         <span><strong>Sản phẩm:</strong> {item.receiptdetail.length}</span>
                                     </div>
-                                    <div className='p-3 border rounded bg-green-100 text-green-600 font-semibold self-start'>
-                                        <span>{item.receipt_state.toUpperCase()}</span>
+                                    <div className="flex flex-col items-end gap-2">
+                                        <div className='p-3 border rounded bg-green-100 text-green-600 font-semibold'>
+                                            <span>{item.receipt_state.toUpperCase()}</span>
+                                        </div>
+                                        {/* Received Button for Users */}
+                                        {item.receipt_state === 'đang giao' && (
+                                            <Button
+                                                size="sm"
+                                                className="bg-[var(--green)] hover:bg-green-700 text-white"
+                                                onClick={() => setConfirmReceiptId(item.receiptid)}
+                                            >
+                                                <i className="bi bi-check-circle mr-1"></i> Đã nhận hàng
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
                                 <ul className="flex flex-col gap-2">
@@ -221,6 +260,25 @@ function Receipts() {
                     />
                 )
             }
+
+            {/* Confirmation Dialog for Order Received */}
+            <AlertDialog open={!!confirmReceiptId} onOpenChange={(open) => !open && setConfirmReceiptId(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Xác nhận đã nhận hàng</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Bạn xác nhận đã nhận được đơn hàng này và muốn hoàn tất đơn hàng?
+                            <br />Hành động này không thể hoàn tác.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Hủy</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirmReceived} className="bg-[var(--green)] hover:opacity-90">
+                            Xác nhận
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </section >
     );
 }
