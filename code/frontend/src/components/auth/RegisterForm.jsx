@@ -5,16 +5,11 @@ import { RegisterSchema } from '@/lib/register.schema.js';
 import { zodResolver } from "@hookform/resolvers/zod";
 import styles from "@/style/register/register.module.css";
 import { useAuth } from "@/context/AuthContext";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { CheckCircle2Icon } from "lucide-react";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Terms from "@/components/auth/Terms";
 
 export default function RegisterForm() {
     const { signup } = useAuth();
-    const [showAlert, setShowAlert] = useState(false);
-    const [sucess, setSucess] = useState(false);
     const router = useRouter();
 
     const {
@@ -45,14 +40,6 @@ export default function RegisterForm() {
 
     return (
         <div className={styles.container}>
-            {
-                showAlert && (
-                    <Alert className="absolute max-w-[400px] top-0 right-0 border border-green-500">
-                        <CheckCircle2Icon color="green" size={24} />
-                        <AlertTitle className="text-green-500"> Tài khoản đã được tạo thành công!</AlertTitle>
-                    </Alert>
-                )
-            }
             <div className={styles.modal}>
 
                 {/* CLOSE BUTTON */}

@@ -7,13 +7,17 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { verifyEmailApi } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { CheckCircle2Icon } from "lucide-react";
+import { useState } from "react";
+
 
 function VerifyEmail() {
     const router = useRouter();
     const { user } = useAuth();
+    const [showAlert, setShowAlert] = useState(false);
 
     const {
-        register,
         handleSubmit,
         formState: { errors },
         control,
@@ -28,8 +32,12 @@ function VerifyEmail() {
 
     const onSubmit = async (data) => {
         try {
-            await verifyEmailApi(data.otp);
-            router.push("/login");
+            await verifyEmailApi({ email: user.email, otp: data.otp });
+            setShowAlert(true);
+            setTimeout(() => {
+                setShowAlert(false);
+            }, 3000);
+            router.push("/");
         } catch (error) {
             setError("otp", {
                 type: "manual",
@@ -40,6 +48,12 @@ function VerifyEmail() {
 
     return (
         <div className="w-screen h-screen flex items-center justify-center bg-[#00000040]">
+            {showAlert && (
+                <Alert className="absolute max-w-[400px] top-0 right-0 border border-green-500">
+                    <CheckCircle2Icon color="green" size={24} />
+                    <AlertTitle className="text-green-500"> Tài khoản đã được tạo thành công!</AlertTitle>
+                </Alert>
+            )}
             <div className="w-[400px] p-6 bg-white rounded-lg shadow-md border border-2 border-[#43A047]">
                 <h2 className="font-bold mb-6 text-center">Nhập Mã Xác Nhận</h2>
                 <form onSubmit={handleSubmit(onSubmit)}>

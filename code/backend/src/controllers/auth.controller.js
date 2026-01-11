@@ -73,6 +73,36 @@ export const AuthController = {
   },
 
   // =========================
+  // Verify email register
+  // =========================
+  async verifyEmail(req, res, next) {
+    try {
+      const { email, otp } = req.body;
+
+      if (!email || !otp) {
+        return res.status(400).json({
+          error: "Email và OTP là bắt buộc",
+        });
+      }
+
+      const result = await AuthService.verifyEmail({ email, otp });
+
+      res.cookie("access_token", result.token, {
+        httpOnly: true,
+        secure: false,      // localhost
+        sameSite: "lax",
+      });
+
+      res.json({
+        message: "Đăng ký thành công",
+        user: result.user,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // =========================
   // Login
   // =========================
   async login(req, res, next) {
@@ -102,7 +132,9 @@ export const AuthController = {
     }
   },
 
-  //logout
+  // =========================
+  // Logout
+  // =========================
   async logout(req, res, next) {
     try {
       res.clearCookie("access_token", {
@@ -140,7 +172,9 @@ export const AuthController = {
     }
   },
 
-  // verify OTP
+  // =========================
+  // Verify OTP
+  // =========================
   async verifyOtp(req, res, next) {
     try {
       const { email, otp } = req.body;

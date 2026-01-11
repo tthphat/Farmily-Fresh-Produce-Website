@@ -92,8 +92,59 @@ export const AuthService = {
     // );
 
     return {
-      email,
+      user: {
+        email,
+      }
     }
+  },
+
+  // verify email register
+  // =========================
+  async verifyEmail({ email, otp }) {
+    // Tìm user
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
+
+    if (error || !user) {
+      throw new Error("Email không tồn tại");
+    }
+
+    // Kiểm tra OTP
+    const hashedOtp = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    if (user.otp_hash !== hashedOtp) {
+      throw new Error("OTP không đúng");
+    }
+
+    // Cập nhật user
+    await AuthRepository.updateUser(user.userid, {
+      otp_hash: null,
+      otp_expires: null,
+      otp_attempts: 0,
+    });
+
+    // Tạo JWT
+    const token = jwt.sign(
+      {
+        userid: user.userid,
+        role: user.role,
+        email: user.email,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+
+    return {
+      token,
+      user: {
+        userid: user.userid,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+      },
+    };
   },
 
   // =========================
