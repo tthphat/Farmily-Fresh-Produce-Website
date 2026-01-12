@@ -12,7 +12,7 @@ export default function UserComment({ userImage, userName, createDate, userScore
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 
 	return (
-		<div className={`UC-container relative ${isHidden ? 'opacity-75 bg-gray-50' : ''}`}>
+		<div className={`UC-container relative ${isHidden ? 'opacity-60 bg-gray-100' : ''}`}>
 			{/* Admin Badge */}
 			{isAdmin && isHidden && (
 				<div className="absolute top-2 right-2 bg-red-100 text-red-600 px-2 py-1 rounded text-xs font-bold border border-red-200">

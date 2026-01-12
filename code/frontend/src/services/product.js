@@ -91,7 +91,20 @@ export async function fetchProductRatings(productId) {
   if (!productId) throw new Error("Thiếu product id");
 
   const url = `/api/products/${productId}/ratings`;
-  const res = await fetch(url, { next: { revalidate: 0 } });
+  const headers = { "Content-Type": "application/json" };
+
+  // Try to get token from localStorage if available (client-side)
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  const res = await fetch(url, {
+    headers,
+    next: { revalidate: 0 }
+  });
 
   let body = {};
   try {
