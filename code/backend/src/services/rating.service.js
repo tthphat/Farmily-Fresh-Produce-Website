@@ -29,6 +29,7 @@ export const RatingService = {
             rating: parsedRating,
             comment: comment,
             image: image,
+            state: true
             // createdate: new Date() // If we send this, it updates createdate. If we want to keep original createdate, we shouldn't send it on update.
             // But upsert overwrites all columns provided.
             // If we want to preserve createdate on update, we might need to fetch first or use a smarter query.

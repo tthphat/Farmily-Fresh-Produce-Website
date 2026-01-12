@@ -450,37 +450,52 @@ export default function ProductDetail() {
 					</div>
 				</section>
 
-				<section id='user-rating' className="user-rating">
-					<SectionTextDecor text='Đánh giá' />
-					{/* Rating Form removed and moved to History page */}
+				{/* Admin Split View Logic */}
+				{user?.role === 'Admin' ? (
+					<>
+						{/* 1. Hidden Reviews (Only if there are any, or always show section for clarity?) -> Only if there are any makes sense, but user asked to allow seeing hidden. */}
+						{ratings.filter(r => !r.state).length > 0 && (
+							<section id='hidden-rating' className="user-rating mb-8 opacity-90 grayscale-[30%]">
+								<SectionTextDecor text='Đánh giá bị ẩn' />
+								<div className="bg-red-50 p-4 rounded-xl border border-red-100">
+									<RatingSection
+										ratings={ratings.filter(r => !r.state)}
+										isAdmin={true}
+										onToggleRefresh={async () => {
+											const id = searchParams.get('id');
+											if (id) {
+												const ratingResult = await fetchProductRatings(id);
+												if (ratingResult) setRatings(ratingResult.ratings || []);
+											}
+										}}
+									/>
+								</div>
+							</section>
+						)}
+
+						{/* 2. Visible Reviews */}
+						<section id='user-rating' className="user-rating">
+							<SectionTextDecor text='Đánh giá' />
+							<RatingSection
+								ratings={ratings.filter(r => r.state)}
+								isAdmin={true}
+								onToggleRefresh={async () => {
+									const id = searchParams.get('id');
+									if (id) {
+										const ratingResult = await fetchProductRatings(id);
+										if (ratingResult) setRatings(ratingResult.ratings || []);
+									}
+								}}
+							/>
+						</section>
+					</>
+				) : (
+					/* Regular User View (Visible Only) */
 					<section id='user-rating' className="user-rating">
 						<SectionTextDecor text='Đánh giá' />
-						{/* Rating Form removed and moved to History page */}
-						<RatingSection
-							ratings={ratings}
-							isAdmin={user?.role === 'Admin'}
-							// For now, no reload callback is easy without refactor. User can refresh page manually or we add a simple callback.
-							// Better: Refactor fetch logic.
-							// Let's rely on simple state update if we want optimistic UI? 
-							// Or just reload page?
-							// I'll add a `refresh` prop if I refactor.
-							// Let's refactor `fetchProductRatings` call slightly to be reusable?
-							// Or just pass `user` and let RatingSection handle internal state? No, ratings come from parent.
-							// I will pass a dummy handler or just nothing for refresh for now, and implement optimistic or simple reload.
-							// Wait, if I change state in child, parent `ratings` state is stale.
-							// I need to update parent state.
-							onToggleRefresh={async () => {
-								const id = searchParams.get('id');
-								if (id) {
-									const ratingResult = await fetchProductRatings(id);
-									if (ratingResult) {
-										setRatings(ratingResult.ratings || []);
-									}
-								}
-							}}
-						/>
+						<RatingSection ratings={ratings} />
 					</section>
-				</section>
+				)}
 
 				<NewsSection />
 			</div>
