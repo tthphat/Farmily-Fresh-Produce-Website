@@ -453,9 +453,25 @@ export default function ProductDetail() {
 				{/* Admin Split View Logic */}
 				{user?.role === 'Admin' ? (
 					<>
-						{/* 1. Hidden Reviews (Only if there are any, or always show section for clarity?) -> Only if there are any makes sense, but user asked to allow seeing hidden. */}
+						{/* 1. Visible Reviews (First) */}
+						<section id='user-rating' className="user-rating">
+							<SectionTextDecor text='Đánh giá' />
+							<RatingSection
+								ratings={ratings.filter(r => r.state)}
+								isAdmin={true}
+								onToggleRefresh={async () => {
+									const id = searchParams.get('id');
+									if (id) {
+										const ratingResult = await fetchProductRatings(id);
+										if (ratingResult) setRatings(ratingResult.ratings || []);
+									}
+								}}
+							/>
+						</section>
+
+						{/* 2. Hidden Reviews (Second) */}
 						{ratings.filter(r => !r.state).length > 0 && (
-							<section id='hidden-rating' className="user-rating mb-8 opacity-90 grayscale-[30%]">
+							<section id='hidden-rating' className="user-rating mt-8 opacity-90 grayscale-[30%]">
 								<SectionTextDecor text='Đánh giá bị ẩn' />
 								<div className="bg-red-50 p-4 rounded-xl border border-red-100">
 									<RatingSection
@@ -472,22 +488,6 @@ export default function ProductDetail() {
 								</div>
 							</section>
 						)}
-
-						{/* 2. Visible Reviews */}
-						<section id='user-rating' className="user-rating">
-							<SectionTextDecor text='Đánh giá' />
-							<RatingSection
-								ratings={ratings.filter(r => r.state)}
-								isAdmin={true}
-								onToggleRefresh={async () => {
-									const id = searchParams.get('id');
-									if (id) {
-										const ratingResult = await fetchProductRatings(id);
-										if (ratingResult) setRatings(ratingResult.ratings || []);
-									}
-								}}
-							/>
-						</section>
 					</>
 				) : (
 					/* Regular User View (Visible Only) */
