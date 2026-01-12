@@ -277,9 +277,9 @@ export default function ProductDisplay({ type, productId, productName, productIm
 				href={`/product/product-detail?id=${productId}`}
 				className="PD-container4"
 			>
-				<div className="time-banner">
+				{/* <div className="time-banner">
 					10-11-2025 → 20-11-2025
-				</div>
+				</div> */}
 				<img src={productImage} alt='Red Apple'></img>
 
 				<div className="PD-information">
