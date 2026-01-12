@@ -49,5 +49,17 @@ export const RatingService = {
         // Let's add timestamp for update checks if we had UpdateDate, but we removed it.
 
         return await RatingRepository.upsertRating(payload);
+    },
+
+    async toggleState(ratingId) {
+        // 1. Get current state
+        const current = await RatingRepository.getRatingById(ratingId);
+        if (!current) throw new Error("Rating not found");
+
+        const newState = !current.state;
+
+        // 2. Update
+        await RatingRepository.updateState(ratingId, newState);
+        return newState;
     }
 };

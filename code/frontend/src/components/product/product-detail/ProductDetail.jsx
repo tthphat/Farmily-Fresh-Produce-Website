@@ -453,7 +453,33 @@ export default function ProductDetail() {
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
 					{/* Rating Form removed and moved to History page */}
-					<RatingSection ratings={ratings} />
+					<section id='user-rating' className="user-rating">
+						<SectionTextDecor text='Đánh giá' />
+						{/* Rating Form removed and moved to History page */}
+						<RatingSection
+							ratings={ratings}
+							isAdmin={user?.role === 'Admin'}
+							// For now, no reload callback is easy without refactor. User can refresh page manually or we add a simple callback.
+							// Better: Refactor fetch logic.
+							// Let's rely on simple state update if we want optimistic UI? 
+							// Or just reload page?
+							// I'll add a `refresh` prop if I refactor.
+							// Let's refactor `fetchProductRatings` call slightly to be reusable?
+							// Or just pass `user` and let RatingSection handle internal state? No, ratings come from parent.
+							// I will pass a dummy handler or just nothing for refresh for now, and implement optimistic or simple reload.
+							// Wait, if I change state in child, parent `ratings` state is stale.
+							// I need to update parent state.
+							onToggleRefresh={async () => {
+								const id = searchParams.get('id');
+								if (id) {
+									const ratingResult = await fetchProductRatings(id);
+									if (ratingResult) {
+										setRatings(ratingResult.ratings || []);
+									}
+								}
+							}}
+						/>
+					</section>
 				</section>
 
 				<NewsSection />

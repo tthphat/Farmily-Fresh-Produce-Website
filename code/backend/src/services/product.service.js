@@ -314,9 +314,9 @@ export const ProductService = {
   // =========================
   // Lấy danh sách đánh giá cho 1 sản phẩm
   // =========================
-  async getRatingsForProduct(productId) {
+  async getRatingsForProduct(productId, isAdmin = false) {
     // Lấy tất cả bản ghi đánh giá theo productid, kèm thông tin user cơ bản
-    const { data, error } = await supabase
+    let query = supabase
       .from("productrating")
       .select(`
         *,
@@ -327,6 +327,14 @@ export const ProductService = {
       `)
       .eq("productid", productId)
       .order("createdate", { ascending: false });
+
+    if (!isAdmin) {
+      // If not admin, only show visible reviews (state = true)
+      query = query.eq("state", true);
+    }
+
+    // Execute query
+    const { data, error } = await query;
 
     if (error) throw error;
 

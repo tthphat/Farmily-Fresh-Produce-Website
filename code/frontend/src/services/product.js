@@ -340,6 +340,26 @@ export async function deleteProduct(id) {
   return body;
 }
 
+// Toggle trạng thái review (Admin)
+export async function toggleReviewState(ratingId, token) {
+  const url = `/api/products/ratings/${ratingId}/state`;
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  let body = {};
+  try { body = await res.json(); } catch { }
+
+  if (!res.ok) {
+    throw new Error(body?.error || body?.message || "Không thể thay đổi trạng thái");
+  }
+
+  return body;
+}
+
 // Lấy sản phẩm có đánh giá cao nhất (Home Page)
 export async function fetchHighestRatedProducts(limit = 8) {
   const url = `/api/products/home/highest-rating?limit=${limit}`;

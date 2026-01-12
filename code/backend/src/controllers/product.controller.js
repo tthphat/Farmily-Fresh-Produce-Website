@@ -1,6 +1,7 @@
 import { ProductService } from "../services/product.service.js";
 import { RatingService } from "../services/rating.service.js";
 import { supabase } from "../config/supabase.js";
+import jwt from "jsonwebtoken";
 
 export const ProductController = {
   async getAll(req, res, next) {
@@ -97,8 +98,56 @@ export const ProductController = {
   async getRatingsByProduct(req, res, next) {
     try {
       const { id } = req.params;
-      const result = await ProductService.getRatingsForProduct(id);
+
+      // Check for Admin role manually since this is a public route override
+      let isAdmin = false;
+      const authHeader = req.headers.authorization;
+      if (authHeader) {
+        // Simple check or full verify. Since middleware isn't used here, we depend on jwt verify if we want security.
+        // However, we can just try/catch the verify logic from middleware helper if exported?
+        // Or just import jwt.
+        // For now, let's assume we can use a helper or just check if the user "claims" to be admin? No, insecure.
+        // Let's rely on standard decoding if possible. 
+        // Better: Make it PUBLIC but if Token present, check role.
+        // I will import jsonwebtoken here to decode.
+        // Or use the `verifyToken` middleware behavior manually?
+        // Let's import `verifyToken` logic? No it's middleware.
+        // Let's just duplicate simple verify essential or import jwt.
+
+        // Actually, easiest way: 
+        // 1. Decode token. 2. Check role.
+        // But I need the secret. `process.env.JWT_SECRET`.
+      }
+
+      // WAIT. `verifyToken` middleware attaches `req.user`.
+      // If I use `router.get(..., verifyToken, ...)` it blocks guests.
+      // So I can't use `verifyToken` middleware for the guest path.
+
+      // Let's try to verify if header exists.
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        const token = authHeader.split(" ")[1];
+        try {
+          const decoded = jwt.verify(token, process.env.JWT_SECRET);
+          if (decoded.role === "Admin") isAdmin = true;
+        } catch (e) {
+          console.log("Token verification failed in getRatingsByProduct (treating as guest)", e.message);
+        }
+      }
+
+      // To avoid adding imports inside methods or messy code, I'll add import at top.
+
+      const result = await ProductService.getRatingsForProduct(id, isAdmin);
       res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async toggleRatingState(req, res, next) {
+    try {
+      const { ratingId } = req.params;
+      const newState = await RatingService.toggleState(ratingId);
+      res.json({ success: true, state: newState });
     } catch (err) {
       next(err);
     }
