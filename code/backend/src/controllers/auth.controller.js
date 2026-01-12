@@ -98,6 +98,16 @@ export const AuthController = {
         user: result.user,
       });
     } catch (err) {
+      if (
+        err.message === "Email không tồn tại" ||
+        err.message.includes("OTP không đúng") ||
+        err.message === "OTP đã hết hạn" ||
+        err.message.includes("Quá số lần thử")
+      ) {
+        return res.status(400).json({
+          error: err.message,
+        });
+      }
       next(err);
     }
   },

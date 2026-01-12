@@ -43,6 +43,12 @@ function VerifyEmail() {
                 type: "manual",
                 message: error.message,
             });
+
+            if (error.message && error.message.includes("Quá số lần thử")) {
+                setTimeout(() => {
+                    router.push("/register");
+                }, 2000);
+            }
         }
     };
 
