@@ -91,7 +91,20 @@ export async function fetchProductRatings(productId) {
   if (!productId) throw new Error("Thiếu product id");
 
   const url = `/api/products/${productId}/ratings`;
-  const res = await fetch(url, { next: { revalidate: 0 } });
+  const headers = { "Content-Type": "application/json" };
+
+  // Try to get token from localStorage if available (client-side)
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  const res = await fetch(url, {
+    headers,
+    next: { revalidate: 0 }
+  });
 
   let body = {};
   try {
@@ -285,6 +298,35 @@ export async function uploadProductImage(file) {
   return body.url;
 }
 
+// Upload ảnh đánh giá (bypass RLS via Backend)
+export async function uploadReviewImage(file, token) {
+  const url = `/api/products/rating/upload-image`;
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    },
+    body: formData,
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.error || body?.message || "Upload ảnh thất bại";
+    throw new Error(msg);
+  }
+
+  return body.url;
+}
+
 // Xóa sản phẩm (Admin)
 export async function deleteProduct(id) {
   const url = `/api/products/${id}`;
@@ -306,6 +348,26 @@ export async function deleteProduct(id) {
     error.code = res.status;
     error.details = body;
     throw error;
+  }
+
+  return body;
+}
+
+// Toggle trạng thái review (Admin)
+export async function toggleReviewState(ratingId, token) {
+  const url = `/api/products/ratings/${ratingId}/state`;
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  let body = {};
+  try { body = await res.json(); } catch { }
+
+  if (!res.ok) {
+    throw new Error(body?.error || body?.message || "Không thể thay đổi trạng thái");
   }
 
   return body;

@@ -2,7 +2,7 @@ import { RatingRepository } from "../repositories/rating.repository.js";
 import { ReceiptRepository } from "../repositories/receipt.repository.js";
 
 export const RatingService = {
-    async rateProduct(userId, productId, rating, comment) {
+    async rateProduct(userId, productId, rating, comment, image) {
         // 1. Validate input
         const parsedRating = parseInt(rating);
         if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
@@ -28,6 +28,8 @@ export const RatingService = {
             productid: productId,
             rating: parsedRating,
             comment: comment,
+            image: image,
+            state: true
             // createdate: new Date() // If we send this, it updates createdate. If we want to keep original createdate, we shouldn't send it on update.
             // But upsert overwrites all columns provided.
             // If we want to preserve createdate on update, we might need to fetch first or use a smarter query.
@@ -48,5 +50,17 @@ export const RatingService = {
         // Let's add timestamp for update checks if we had UpdateDate, but we removed it.
 
         return await RatingRepository.upsertRating(payload);
+    },
+
+    async toggleState(ratingId) {
+        // 1. Get current state
+        const current = await RatingRepository.getRatingById(ratingId);
+        if (!current) throw new Error("Rating not found");
+
+        const newState = !current.state;
+
+        // 2. Update
+        await RatingRepository.updateState(ratingId, newState);
+        return newState;
     }
 };

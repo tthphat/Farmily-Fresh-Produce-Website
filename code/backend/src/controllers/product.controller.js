@@ -1,6 +1,7 @@
 import { ProductService } from "../services/product.service.js";
 import { RatingService } from "../services/rating.service.js";
 import { supabase } from "../config/supabase.js";
+import jwt from "jsonwebtoken";
 
 export const ProductController = {
   async getAll(req, res, next) {
@@ -97,8 +98,36 @@ export const ProductController = {
   async getRatingsByProduct(req, res, next) {
     try {
       const { id } = req.params;
-      const result = await ProductService.getRatingsForProduct(id);
+
+      let isAdmin = false;
+      let token = req.cookies?.access_token;
+
+      // Fallback to Header if no cookie
+      if (!token && req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+        token = req.headers.authorization.split(" ")[1];
+      }
+
+      if (token) {
+        try {
+          const decoded = jwt.verify(token, process.env.JWT_SECRET);
+          if (decoded.role === "Admin") isAdmin = true;
+        } catch (e) {
+          // Token invalid, treat as guest
+        }
+      }
+
+      const result = await ProductService.getRatingsForProduct(id, isAdmin);
       res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async toggleRatingState(req, res, next) {
+    try {
+      const { ratingId } = req.params;
+      const newState = await RatingService.toggleState(ratingId);
+      res.json({ success: true, state: newState });
     } catch (err) {
       next(err);
     }
@@ -107,10 +136,10 @@ export const ProductController = {
   async rateProduct(req, res, next) {
     try {
       const { id } = req.params; // Product ID
-      const { rating, comment } = req.body;
+      const { rating, comment, image } = req.body;
       const { userid } = req.user; // From verifyToken middleware
 
-      const result = await RatingService.rateProduct(userid, id, rating, comment);
+      const result = await RatingService.rateProduct(userid, id, rating, comment, image);
       res.json({ success: true, data: result });
     } catch (err) {
       next(err);
@@ -136,6 +165,33 @@ export const ProductController = {
 
       const { data: urlData } = supabase.storage
         .from("product-images")
+        .getPublicUrl(fileName);
+
+      res.json({ url: urlData.publicUrl });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async uploadReviewImage(req, res, next) {
+    try {
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const fileName = `${Date.now()}-${file.originalname}`;
+
+      const { data, error } = await supabase.storage
+        .from("review-images")
+        .upload(fileName, file.buffer, {
+          contentType: file.mimetype,
+        });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("review-images")
         .getPublicUrl(fileName);
 
       res.json({ url: urlData.publicUrl });
