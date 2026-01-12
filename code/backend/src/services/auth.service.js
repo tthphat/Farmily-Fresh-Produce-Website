@@ -291,6 +291,11 @@ export const AuthService = {
       throw new Error("Email không tồn tại");
     }
 
+    // Kiểm tra số lần thử trước
+    if (user.otp_attempts >= 3) {
+      throw new Error("Quá số lần thử. Vui lòng thử lại sau.");
+    }
+
     // Kiểm tra OTP
     const hashedOtp = crypto
       .createHash("sha256")
@@ -298,17 +303,20 @@ export const AuthService = {
       .digest("hex");
 
     if (hashedOtp !== user.otp_hash) {
+      // Tăng số lần thử
+      const newAttempts = (user.otp_attempts || 0) + 1;
+      await UserRepository.updateUser(user.userid, { otp_attempts: newAttempts });
+
+      if (newAttempts >= 3) {
+        throw new Error("Quá số lần thử");
+      }
+
       throw new Error("OTP không đúng");
     }
 
     // Kiểm tra thời gian
     if (user.otp_expires < Date.now()) {
       throw new Error("OTP đã hết hạn");
-    }
-
-    // Kiểm tra số lần thử
-    if (user.otp_attempts >= 3) {
-      throw new Error("Quá số lần thử");
     }
 
     // Cập nhật OTP
