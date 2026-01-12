@@ -35,7 +35,7 @@ export default function UserComment({ userImage, userName, createDate, userScore
 						<img
 							src={props.image}
 							alt="Review"
-							className="max-w-[200px] max-h-[200px] rounded-md object-cover border"
+							className="w-24 h-24 rounded-lg object-cover border border-gray-200 shadow-sm"
 							onClick={() => window.open(props.image, '_blank')}
 							style={{ cursor: 'pointer' }}
 						/>
