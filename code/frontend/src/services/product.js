@@ -91,7 +91,20 @@ export async function fetchProductRatings(productId) {
   if (!productId) throw new Error("Thiếu product id");
 
   const url = `/api/products/${productId}/ratings`;
-  const res = await fetch(url, { next: { revalidate: 0 } });
+  const headers = { "Content-Type": "application/json" };
+
+  // Try to get token from localStorage if available (client-side)
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("token");
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  const res = await fetch(url, {
+    headers,
+    next: { revalidate: 0 }
+  });
 
   let body = {};
   try {
@@ -335,6 +348,26 @@ export async function deleteProduct(id) {
     error.code = res.status;
     error.details = body;
     throw error;
+  }
+
+  return body;
+}
+
+// Toggle trạng thái review (Admin)
+export async function toggleReviewState(ratingId, token) {
+  const url = `/api/products/ratings/${ratingId}/state`;
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  let body = {};
+  try { body = await res.json(); } catch { }
+
+  if (!res.ok) {
+    throw new Error(body?.error || body?.message || "Không thể thay đổi trạng thái");
   }
 
   return body;

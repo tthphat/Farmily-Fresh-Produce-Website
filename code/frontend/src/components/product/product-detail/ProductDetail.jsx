@@ -452,8 +452,17 @@ export default function ProductDetail() {
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
-					{/* Rating Form removed and moved to History page */}
-					<RatingSection ratings={ratings} />
+					<RatingSection
+						ratings={ratings}
+						isAdmin={user?.role === 'Admin'}
+						onToggleRefresh={async () => {
+							const id = searchParams.get('id');
+							if (id) {
+								const ratingResult = await fetchProductRatings(id);
+								if (ratingResult) setRatings(ratingResult.ratings || []);
+							}
+						}}
+					/>
 				</section>
 
 				<NewsSection />

@@ -1,6 +1,7 @@
 import { ProductService } from "../services/product.service.js";
 import { RatingService } from "../services/rating.service.js";
 import { supabase } from "../config/supabase.js";
+import jwt from "jsonwebtoken";
 
 export const ProductController = {
   async getAll(req, res, next) {
@@ -97,8 +98,36 @@ export const ProductController = {
   async getRatingsByProduct(req, res, next) {
     try {
       const { id } = req.params;
-      const result = await ProductService.getRatingsForProduct(id);
+
+      let isAdmin = false;
+      let token = req.cookies?.access_token;
+
+      // Fallback to Header if no cookie
+      if (!token && req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+        token = req.headers.authorization.split(" ")[1];
+      }
+
+      if (token) {
+        try {
+          const decoded = jwt.verify(token, process.env.JWT_SECRET);
+          if (decoded.role === "Admin") isAdmin = true;
+        } catch (e) {
+          // Token invalid, treat as guest
+        }
+      }
+
+      const result = await ProductService.getRatingsForProduct(id, isAdmin);
       res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async toggleRatingState(req, res, next) {
+    try {
+      const { ratingId } = req.params;
+      const newState = await RatingService.toggleState(ratingId);
+      res.json({ success: true, state: newState });
     } catch (err) {
       next(err);
     }
