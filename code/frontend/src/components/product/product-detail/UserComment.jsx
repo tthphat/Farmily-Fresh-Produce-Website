@@ -47,7 +47,7 @@ export default function UserComment({ userImage, userName, createDate, userScore
 								onClick={() => setIsZoomOpen(false)}
 							>
 								<div
-									className="relative max-w-4xl max-h-screen"
+									className="relative w-auto h-auto"
 									onClick={(e) => e.stopPropagation()}
 								>
 									<button
@@ -59,7 +59,7 @@ export default function UserComment({ userImage, userName, createDate, userScore
 									<img
 										src={props.image}
 										alt="Review Full"
-										className="max-w-full max-h-[90vh] object-contain rounded-md shadow-2xl"
+										className="max-w-[90vw] max-h-[90vh] object-contain rounded-md shadow-2xl"
 									/>
 								</div>
 							</div>
