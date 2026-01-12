@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
-import { rateProduct } from '@/services/product'
+import { rateProduct, uploadReviewImage } from '@/services/product'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import '@/style/product/product-detail/RatingForm.css'
@@ -10,8 +10,18 @@ export default function RatingModal({ product, isOpen, onClose }) {
     const { user, token } = useAuth();
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
+    const [file, setFile] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState(null);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
+
+    const handleImageChange = (e) => {
+        const selectedFile = e.target.files[0];
+        if (selectedFile) {
+            setFile(selectedFile);
+            setPreviewUrl(URL.createObjectURL(selectedFile));
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -19,9 +29,16 @@ export default function RatingModal({ product, isOpen, onClose }) {
         setMessage({ type: '', text: '' });
 
         try {
-            await rateProduct(product.productid, { rating, comment }, token);
+            let imageUrl = null;
+            if (file) {
+                imageUrl = await uploadReviewImage(file, token);
+            }
+
+            await rateProduct(product.productid, { rating, comment, image: imageUrl }, token);
             setMessage({ type: 'success', text: 'Đánh giá của bạn đã được gửi thành công!' });
             setComment('');
+            setFile(null);
+            setPreviewUrl(null);
             setTimeout(() => {
                 onClose();
                 setMessage({ type: '', text: '' });
@@ -53,6 +70,36 @@ export default function RatingModal({ product, isOpen, onClose }) {
                                 onClick={() => setRating(star)}
                             />
                         ))}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm font-medium text-gray-700">Hình ảnh sản phẩm (tùy chọn)</label>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageChange}
+                            className="block w-full text-sm text-gray-500
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-full file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-green-50 file:text-green-700
+                                hover:file:bg-green-100"
+                        />
+                        {previewUrl && (
+                            <div className="mt-2 relative w-20 h-20">
+                                <img src={previewUrl} alt="Preview" className="w-full h-full object-cover rounded-md border" />
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFile(null);
+                                        setPreviewUrl(null);
+                                    }}
+                                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow-md"
+                                >
+                                    ×
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     <textarea

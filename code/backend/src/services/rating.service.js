@@ -2,7 +2,7 @@ import { RatingRepository } from "../repositories/rating.repository.js";
 import { ReceiptRepository } from "../repositories/receipt.repository.js";
 
 export const RatingService = {
-    async rateProduct(userId, productId, rating, comment) {
+    async rateProduct(userId, productId, rating, comment, image) {
         // 1. Validate input
         const parsedRating = parseInt(rating);
         if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
@@ -28,6 +28,7 @@ export const RatingService = {
             productid: productId,
             rating: parsedRating,
             comment: comment,
+            image: image,
             // createdate: new Date() // If we send this, it updates createdate. If we want to keep original createdate, we shouldn't send it on update.
             // But upsert overwrites all columns provided.
             // If we want to preserve createdate on update, we might need to fetch first or use a smarter query.
