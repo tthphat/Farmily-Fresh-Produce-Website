@@ -18,7 +18,12 @@ export const AuthService = {
     const { data: existed } = await AuthRepository.checkExistedUser(email);
 
     if (existed) {
-      throw new Error("email đã tồn tại");
+      if (existed.state === 'Pending') {
+        // User created but not verified -> Overwrite (delete old & create new)
+        await UserRepository.deleteUser(existed.userid);
+      } else {
+        throw new Error("email đã tồn tại");
+      }
     }
 
     console.log("Backend-auth.service Register attempt:", {
@@ -57,7 +62,7 @@ export const AuthService = {
       date_of_birth,
       lockedpassword: hashed,
       role: "User",
-      state: "Active",
+      state: "Pending", // Default state is Pending
       otp_hash,
       otp_expires,
       otp_attempts,
@@ -123,6 +128,7 @@ export const AuthService = {
       otp_hash: user.otp_hash,
       otp_expires: user.otp_expires,
       otp_attempts: user.otp_attempts,
+      state: "Active", // Activate user
     });
 
     if (updateError) {
