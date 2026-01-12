@@ -1,24 +1,22 @@
 import React from 'react'
-import Link from 'next/link';
-import '../style/PageIntro.css';
+import Link from 'next/link'
+import '@/style/PageIntro.css'
 
-const introCarrot = './images/PageIntroCarrot.png';
-const introCarbage = './images/PageIntroCarbage.png';
+// use public/ images with absolute paths so they work on all routes
+const carrot = '/images/carrot.png'
+const carbage = '/images/carbage.png'
 
-const text = 'Cửa hàng nông sản'
-
-export default function PageIntro() {
+export default function PageIntro({ text }) {
 	return (
 		<div className='PI-container'>
 			<div className="images">
-				<img src={introCarrot} alt="Carrot" className='carrot'/>
-				<img src={introCarbage} alt="Carbage" className='carbage'/>
+				<img src={carrot} alt="carrot" />
+				<img src={carbage} alt="carbage" />
 			</div>
 			<div className="texts">
-				<h3>{text}</h3>
-				<Link className='return' href="#">Về trang chủ</Link>
+				<h2>{text}</h2>
+				<Link className='text-2' href='/'>Quay về trang chủ</Link>
 			</div>
-			
 		</div>
 	)
 }

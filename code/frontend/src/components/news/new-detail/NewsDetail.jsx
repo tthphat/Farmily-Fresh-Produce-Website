@@ -1,0 +1,62 @@
+'use client';
+import Image from 'next/image';
+import react, { useEffect, useState } from 'react';
+import '../../../style/news/new-detail/NewsDetail.css';
+import Link from 'next/link';
+import PageIntro from '@/components/PageIntro';
+import Loading from '@/components/Loading';
+import formatDateTime from '@/lib/formatDateTime';
+import { fetchNewsById } from '@/services/news';
+
+export default function NewsDetail({ id }) {
+  const [newsData, setNewsData] = useState();
+  useEffect(() => {
+    async function fetchNewsDetail() {
+      try {
+        const json = await fetchNewsById(id);
+        if (json.success) setNewsData(json.data);
+        else throw new Error(json.message || "Fetch news detail failed");
+      }
+      catch (error) {
+        console.error("Error fetching news detail:", error);
+      }
+    }
+    fetchNewsDetail();
+  }, [])
+
+  if (!newsData) {
+    return (<Loading />);
+  }
+
+  return (
+    <div className="NDetail-container">
+      <PageIntro text='Chi tiết bản tin' />
+
+      <div className="news-detail-wrapper">
+        <div className="news-detail-container">
+          <h1 className="news-title">{newsData.newtitle}</h1>
+          <div className="news-header">
+            <div className="news-image">
+              <img src={newsData.newsimage} alt={newsData.newtitle} width={800} height={500} style={{ objectFit: "contain", maxWidth: "100%", height: "auto" }} />
+            </div>
+            <div className="news-meta">
+              <p>By: {newsData.newsauthor}</p>
+              <p>Posted on: {formatDateTime(newsData.createdat)}</p>
+            </div>
+          </div>
+          <div className="news-content">
+            {Array.isArray(newsData.newscontent)
+              ? newsData.newscontent.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))
+              : <p>{newsData.newscontent}</p>}
+          </div>
+        </div>
+        <div className="news-actions">
+          <Link href="/news" id='greenButtonDecor'>Quay về</Link>
+        </div>
+      </div>
+    </div>
+
+  );
+}

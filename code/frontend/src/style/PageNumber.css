@@ -1,29 +1,52 @@
-.PN-container {
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	gap: 15px;
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Center pagination horizontally */
+  gap: 8px; /* Khoảng cách giữa các nút */
+  font-family: Arial, sans-serif;
+  margin-top: 20px;
 }
 
-.PN-container .bi {
-	color: var(--green);
-	cursor: pointer;
-	font-size: 1.5rem;
+
+/* Style chung cho các nút */
+.pageBtn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--word-gray);
+  padding: 5px 10px;
+  transition: all 0.2s;
+  border-radius: 4px;
 }
 
-.PN-pagelist {
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	gap: 15px;
+.pageBtn:hover:not(:disabled) {
+  background-color: #f0f0f0;
+  color: #333;
 }
 
-.PN-pagelist p {
-	color: var(--word-gray);
-	cursor: pointer;
-	font-size: 1.2rem;
+/* Style cho nút mũi tên (First, Prev, Next, Last) */
+.navBtn {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--green); /* Màu xanh lá cây */
 }
 
-.PN-pagelist h5 {
-	font-size: 1.4rem;
+.navBtn:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+/* Style cho số trang đang được chọn (Active) */
+.active {
+  font-weight: bold;
+  font-size: 18px;
+  color: black;
+  border-bottom: 2px solid transparent; /* Giữ vị trí tránh nhảy layout */
+}
+
+/* Dấu ba chấm */
+.dots {
+  color: var(--word-gray);
+  letter-spacing: 2px;
 }

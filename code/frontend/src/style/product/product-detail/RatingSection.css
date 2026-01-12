@@ -1,0 +1,40 @@
+.RS-container {
+	display: flex;
+	flex-direction: column;
+	border: 2px solid var(--border);
+	border-radius: 20px;
+	margin-top: 20px;
+
+	.comments-filter {
+		width: fit-content;
+		position: relative;
+
+		.comment-filter-button {
+			color: var(--green);
+			margin-left: 20px;
+			margin-top: 20px;
+		}
+
+		.filter-dropdown {
+			padding: 20px;
+			position: absolute;
+			width: 150px;
+			left: -20px;
+
+			background-color: white;
+			border: 1px solid var(--green);
+			border-radius: 10px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			align-items: center;
+			color: var(--word-gray);
+		}
+
+		.filter-dropdown p:hover{ 
+			cursor: pointer;
+			color: var(--green);
+		}
+	}
+}
+

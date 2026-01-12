@@ -1,0 +1,166 @@
+.P-page {
+	margin-top: 50px;
+}
+
+.P-container {
+	margin: auto;
+	width: 70%;
+	display: flex;
+	flex-direction: column;
+	gap: 30px;
+}
+
+.P-container .P-product {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+.P-filters {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+}
+
+.P-filters .sorting {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 30px;
+	flex-shrink: 0;
+	position: relative;
+	color: var(--word-gray);
+}
+
+.P-filters .sorting .arrange:hover,
+.P-filters .sorting .sort:hover {
+	color: var(--green);
+	cursor: pointer;
+}
+
+/* Nút phân loại */
+.P-filters .sorting .arrange-dropdown {
+	position: absolute;
+	top: 30px;
+	left: -20px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 15px;
+
+	padding: 15px 30px;
+
+	border: 2px solid var(--green);
+	background-color: white;
+	z-index: 2;
+}
+
+.P-filters .sorting .item {
+	cursor: pointer;
+	transition: all 0.1s ease;
+}
+
+.P-filters .sorting .item:hover {
+	color: var(--green);
+	transform: scale(1.1);
+}
+
+.P-filters .sorting .item-active {
+	color: var(--green);
+	font-weight: 600;
+}
+
+/* Nút sắp xếp */
+.P-filters .sorting .sort-dropdown {
+	position: absolute;
+	top: 30px;
+	right: -60px;
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+
+	padding: 15px 30px;
+
+	border: 2px solid var(--green);
+	background-color: white;
+	z-index: 2;
+}
+
+.P-filters .searching {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+
+	width: 500px;
+	height: 40px;
+}
+
+.P-filters .searching .search-bar {
+	flex-shrink: 1;
+	padding: 0 20px;
+	width: 100%;
+	outline: none;
+	height: 100%;
+	border: 1px solid var(--border);
+
+	border-top-left-radius: 10px;
+	border-bottom-left-radius: 10px;
+}
+
+.P-filters .searching .search-icon {
+	color: white;
+	width: 100px;
+	height: 100%;
+	background-color: var(--green);
+
+	border-top-right-radius: 10px;
+	border-bottom-right-radius: 10px;
+	cursor: pointer;
+}
+
+/* Product list  */
+.P-products-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	justify-content: flex-start;
+	gap: 15px;
+}
+
+.P-products-list.P-products-list--compact {
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	justify-content: flex-start;
+	gap: 15px;
+}
+
+/* Combos và News*/
+.P-combo,
+.P-news {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+
+}
+
+.P-combo-info,
+.P-news-info {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+	justify-content: flex-start;
+	gap: 15px;
+}
+
+.P-combo-info.P-combo-info--compact {
+	grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+	justify-content: flex-start;
+	gap: 15px;
+}
+
+.P-news .button {
+	display: block;
+	margin: auto;
+	margin-top: 20px;
+	margin-bottom: 50px;
+}

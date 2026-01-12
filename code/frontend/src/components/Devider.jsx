@@ -1,16 +1,17 @@
 import Image from 'next/image';
-import '../style/Devider.css';
+import styles from '../style/Devider.css';
+import Link from 'next/link';
 import deviderImage from '../../public/images/Devider.png';
 
 const Divider = () => {
   return (
-    <div className="dividerContainer">
+    <Link href={'/product'} className="dividerContainer">
       <Image
         src={deviderImage}
         alt="Quảng cáo giữa trang"
         className="bannerImg"
       />
-    </div>
+    </Link>
   );
 };
 

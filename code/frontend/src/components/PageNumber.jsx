@@ -1,55 +1,104 @@
-import React from 'react'
-import '../style/PageNumber.css'
+'use client'
+import '../style/PageNumber.css';
 
-function createNumber(currentNum, maxNum) {
-	const pageNumbers = () => {
-		const numbers = [];
-		let tmp = currentNum;
-		let count = 1;
-		let maxFlag = false;
-		// down numbers
-		while(count <= 2 && tmp - count >= 1) {
-			numbers.push(<p>{tmp - (3 - count)}</p>)
-			count += 1;
-		}
-		numbers.push(<h5>{tmp}</h5>);
-		// up numbers
-		count = 1;
-		while(count <= 2 && tmp + count < maxNum) {
-			if(tmp + count + 1 === maxNum) {
-				maxFlag = true;
-			}
-			numbers.push(<p>{tmp + count}</p>)
-			count += 1;
-		}
-		if(maxFlag) {
-			numbers.push(<p>{maxNum}</p>)
-		}
-		else {
-			numbers.push(<p>. . .</p>);
-			numbers.push(<p>{maxNum}</p>);
-		}
+const Pagination = ({ currentPage = 1, totalPages = 10, onPageChange }) => {
+  
+  // Hàm xử lý logic hiển thị số trang (1 2 3 ... 10)
+  const generatePagination = () => {
+    const pages = [];
+    
+    // Nếu tổng trang ít (<= 7), hiện tất cả
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+      return pages;
+    }
 
-		return numbers;
-	}
-	return (
-		<div className='PN-pagelist'>
-			{pageNumbers()}
-		</div>
-	)
-}
+    // Nếu tổng trang nhiều, cần xử lý dấu "..."
+    // Luôn hiện trang 1 và trang cuối
+    if (currentPage <= 4) {
+      // Trường hợp đang ở mấy trang đầu: 1 2 3 4 5 ... 10
+      for (let i = 1; i <= 5; i++) pages.push(i);
+      pages.push('...');
+      pages.push(totalPages);
+    } else if (currentPage >= totalPages - 3) {
+      // Trường hợp đang ở mấy trang cuối: 1 ... 6 7 8 9 10
+      pages.push(1);
+      pages.push('...');
+      for (let i = totalPages - 4; i <= totalPages; i++) pages.push(i);
+    } else {
+      // Trường hợp ở giữa: 1 ... 4 5 6 ... 10
+      pages.push(1);
+      pages.push('...');
+      pages.push(currentPage - 1);
+      pages.push(currentPage);
+      pages.push(currentPage + 1);
+      pages.push('...');
+      pages.push(totalPages);
+    }
+    
+    return pages;
+  };
 
-const minNum = 3;
-const maxNum = 10;
+  const pageNumbers = generatePagination();
 
-export default function PageNumber() {
-	return (
-		<div className='PN-container'>
-			<i class="bi bi-skip-backward-fill"></i>
-			<i class="bi bi-caret-left-fill"></i>
-			{createNumber(minNum, maxNum)}
-			<i class="bi bi-caret-right-fill"></i>
-			<i class="bi bi-skip-forward-fill"></i>
-		</div>
-	)
-}
+  return (
+    <div className='container'>
+      {/* Nút Về đầu (First) */}
+      <button 
+        className='pageBtn navBtn'
+        onClick={() => onPageChange && onPageChange(1)}
+        disabled={currentPage === 1}
+      >
+        &#171; {/* Ký tự << */}
+      </button>
+
+      {/* Nút Lùi (Prev) */}
+      <button 
+        className='pageBtn navBtn'
+        onClick={() => onPageChange && onPageChange(currentPage - 1)}
+        disabled={currentPage === 1}
+      >
+        &#9664; {/* Ký tự mũi tên trái đậm */}
+      </button>
+
+      {/* Danh sách số trang */}
+      {pageNumbers.map((page, index) => {
+        if (page === '...') {
+          return <span key={index} className='dots'>...</span>;
+        }
+
+        return (
+          <button
+            key={index}
+            className={`pageBtn ${currentPage === page ? 'active' : ''}`}
+            onClick={() => onPageChange && onPageChange(page)}
+          >
+            {page}
+          </button>
+        );
+      })}
+
+      {/* Nút Tiến (Next) */}
+      <button 
+        className='pageBtn navBtn'
+        onClick={() => onPageChange && onPageChange(currentPage + 1)}
+        disabled={currentPage === totalPages}
+      >
+        &#9654; {/* Ký tự mũi tên phải đậm */}
+      </button>
+
+      {/* Nút Về cuối (Last) */}
+      <button 
+        className='pageBtn navBtn'
+        onClick={() => onPageChange && onPageChange(totalPages)}
+        disabled={currentPage === totalPages}
+      >
+        &#187; {/* Ký tự >> */}
+      </button>
+    </div>
+  );
+};
+
+export default Pagination;

@@ -22,7 +22,8 @@
 	justify-content: center;
 	align-items: center;
 
-	border: 2px solid var(--border);
+	border-top: 2px solid #bbb;
+	border-bottom: 2px solid #bbb;
 }
 
 .QS-number p {
