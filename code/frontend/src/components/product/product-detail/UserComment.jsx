@@ -8,7 +8,7 @@ const createDate = '12/05/2023'
 const userScore = 4
 const userComment = 'Sản phẩm rất tươi ngon và chất lượng. Mình rất hài lòng với dịch vụ giao hàng nhanh chóng và đóng gói cẩn thận. Sẽ tiếp tục ủng hộ cửa hàng trong tương lai!'
 
-export default function UserComment({userImage, userName, createDate, userScore, userComment}) {
+export default function UserComment({ userImage, userName, createDate, userScore, userComment, ...props }) {
 	return (
 		<div className='UC-container'>
 			<img src={userImage} alt="user" />
@@ -30,6 +30,17 @@ export default function UserComment({userImage, userName, createDate, userScore,
 				<p className="user-comment">
 					{userComment}
 				</p>
+				{props.image && (
+					<div className="mt-2">
+						<img
+							src={props.image}
+							alt="Review"
+							className="max-w-[200px] max-h-[200px] rounded-md object-cover border"
+							onClick={() => window.open(props.image, '_blank')}
+							style={{ cursor: 'pointer' }}
+						/>
+					</div>
+				)}
 			</div>
 		</div>
 	)

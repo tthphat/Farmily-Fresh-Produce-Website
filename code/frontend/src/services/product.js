@@ -285,6 +285,35 @@ export async function uploadProductImage(file) {
   return body.url;
 }
 
+// Upload ảnh đánh giá (bypass RLS via Backend)
+export async function uploadReviewImage(file, token) {
+  const url = `/api/products/rating/upload-image`;
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    },
+    body: formData,
+  });
+
+  let body = {};
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.error || body?.message || "Upload ảnh thất bại";
+    throw new Error(msg);
+  }
+
+  return body.url;
+}
+
 // Xóa sản phẩm (Admin)
 export async function deleteProduct(id) {
   const url = `/api/products/${id}`;

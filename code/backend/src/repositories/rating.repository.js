@@ -33,6 +33,7 @@ export const RatingRepository = {
                 .update({
                     rating: ratingData.rating,
                     comment: ratingData.comment,
+                    image: ratingData.image,
                 })
                 .eq("ratingid", target.ratingid)
                 .select()

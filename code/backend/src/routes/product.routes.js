@@ -23,6 +23,7 @@ router.get("/home/newest", ProductController.getLimitedNewsProducts);
 // Admin only
 router.post("/combos", verifyToken, allowRoles("Admin"), ProductController.createCombo);
 router.post("/upload-image", verifyToken, allowRoles("Admin"), upload.single("file"), ProductController.uploadImage);
+router.post("/rating/upload-image", verifyToken, upload.single("file"), ProductController.uploadReviewImage);
 router.post("/", verifyToken, allowRoles("Admin"), ProductController.create);
 router.put("/:id", verifyToken, allowRoles("Admin"), ProductController.update);
 router.delete("/:id", verifyToken, allowRoles("Admin"), ProductController.delete);

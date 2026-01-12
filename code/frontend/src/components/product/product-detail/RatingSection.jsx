@@ -108,11 +108,11 @@ export default function RatingSection({ ratings = [] }) {
 	if (!processedRatings || processedRatings.length === 0) {
 		return (
 			<div className="RS-container">
-				<CommentSort 
-					commentFilterType = {commentFilterType}
-					commentFilter = {commentFilter}
-					handleSelectFilter = {handleSelectFilter}
-					handleCommentFilter = {handleCommentFilter}
+				<CommentSort
+					commentFilterType={commentFilterType}
+					commentFilter={commentFilter}
+					handleSelectFilter={handleSelectFilter}
+					handleCommentFilter={handleCommentFilter}
 				/>
 				<p className="text-center text-gray-500 p-[20px]">
 					Không có đánh giá phù hợp.
@@ -129,11 +129,11 @@ export default function RatingSection({ ratings = [] }) {
 		<div>
 			<div className="RS-container">
 				<div className="user-comments">
-					<CommentSort 
-						commentFilterType = {commentFilterType}
-						commentFilter = {commentFilter}
-						handleSelectFilter = {handleSelectFilter}
-						handleCommentFilter = {handleCommentFilter}
+					<CommentSort
+						commentFilterType={commentFilterType}
+						commentFilter={commentFilter}
+						handleSelectFilter={handleSelectFilter}
+						handleCommentFilter={handleCommentFilter}
 					/>
 					{pagedRatings.map((item) => {
 						const createdRaw = item.createdate || item.created_at;
@@ -149,6 +149,7 @@ export default function RatingSection({ ratings = [] }) {
 								createDate={createdDate}
 								userScore={item.rating}
 								userComment={item.comment}
+								image={item.image}
 							/>
 						);
 					})}
