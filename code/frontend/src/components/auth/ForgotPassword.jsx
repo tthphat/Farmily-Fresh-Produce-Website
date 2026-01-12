@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordSchema } from "@/lib/forgotPassword.schem.js";
 import { forgotPasswordApi, verifyOtpApi } from "@/services/auth";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     InputOTP,
     InputOTPGroup,
@@ -22,10 +22,47 @@ function ForgotPassword() {
         formState: { errors, isSubmitting },
         setError,
         control,
+        getValues,
     } = useForm({
         resolver: zodResolver(forgotPasswordSchema),
         shouldUnregister: true,
     });
+
+    const [countdown, setCountdown] = useState(300); // 5 minutes
+    const [canResend, setCanResend] = useState(false);
+
+    // Timer countdown
+    useEffect(() => {
+        let timer;
+        if (success && countdown > 0 && !canResend) {
+            timer = setInterval(() => {
+                setCountdown((prev) => prev - 1);
+            }, 1000);
+        } else if (countdown === 0) {
+            setCanResend(true);
+        }
+        return () => clearInterval(timer);
+    }, [countdown, canResend, success]);
+
+    const handleResend = async () => {
+        try {
+            const email = getValues("email");
+            await forgotPasswordApi(email);
+            setCountdown(300); // Reset timer
+            setCanResend(false); // Disable button
+        } catch (error) {
+            setError("otp", {
+                type: "manual",
+                message: error.message || "Gửi lại mã thất bại",
+            });
+        }
+    };
+
+    const formatTime = (seconds) => {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    };
 
     const onSubmit = async (data) => {
         try {
@@ -37,6 +74,8 @@ function ForgotPassword() {
                 console.log("Frontend-auth.js: Forgot password input", data.email);
                 await forgotPasswordApi(data.email);
                 setSuccess(true);
+                setCountdown(300); // Start countdown on success
+                setCanResend(false);
             }
         } catch (error) {
             if (success) {
@@ -44,6 +83,17 @@ function ForgotPassword() {
                     type: "manual",
                     message: error.message,
                 });
+
+                if (error.message && error.message.includes("Quá số lần thử")) {
+                    setTimeout(() => {
+                        router.push("/login");
+                    }, 2000);
+                }
+
+                if (error.message && error.message.includes("OTP đã hết hạn")) {
+                    setCanResend(true);
+                    setCountdown(0);
+                }
             } else {
                 setError("email", {
                     type: "manual",
@@ -86,6 +136,23 @@ function ForgotPassword() {
                                 )}
                             />
                             <p className="text-red-500 text-sm mt-1">{errors?.otp?.message}</p>
+
+                            {/* Resend Logic */}
+                            <div className="mt-4 text-center">
+                                {!canResend ? (
+                                    <p className="text-sm text-gray-500">
+                                        Gửi lại mã sau <span className="font-bold">{formatTime(countdown)}</span>
+                                    </p>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={handleResend}
+                                        className="text-[#43A047] font-semibold hover:text-[#4caf50] hover:underline text-sm"
+                                    >
+                                        Gửi lại mã
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     )}
 
