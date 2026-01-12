@@ -237,3 +237,32 @@ export async function verifyEmailApi(payload) {
   console.log("Frontend-auth.js: Verify email successfully", body);
   return body;
 }
+
+// resend OTP
+export async function resendOtpApi(payload) {
+  console.log("Frontend-auth.js: Resend OTP input", payload);
+  const res = await fetch("/api/auth/resend-otp", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi gửi lại OTP";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+  console.log("Frontend-auth.js: Resend OTP successfully", body);
+  return body;
+}

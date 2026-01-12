@@ -101,7 +101,7 @@ export const AuthController = {
       if (
         err.message === "Email không tồn tại" ||
         err.message.includes("OTP không đúng") ||
-        err.message === "OTP đã hết hạn" ||
+        err.message.includes("OTP đã hết hạn") ||
         err.message.includes("Quá số lần thử")
       ) {
         return res.status(400).json({
@@ -220,6 +220,27 @@ export const AuthController = {
 
       res.json({
         message: "Đổi mật khẩu thành công",
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // Resend OTP
+  async resendOtp(req, res, next) {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({
+          error: "Email là bắt buộc",
+        });
+      }
+
+      await AuthService.resendOtp({ email });
+
+      res.json({
+        message: "Gửi mã thành công",
       });
     } catch (err) {
       next(err);

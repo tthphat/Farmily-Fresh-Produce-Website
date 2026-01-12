@@ -111,7 +111,7 @@ export const AuthService = {
 
     // Kiểm tra thời gian
     if (user.otp_expires < Date.now()) {
-      throw new Error("OTP đã hết hạn");
+      throw new Error("OTP đã hết hạn. Vui lòng bấm 'Gửi lại mã'.");
     }
 
     // Cập nhật OTP
@@ -402,6 +402,48 @@ export const AuthService = {
 
     return {
       message: "Đổi mật khẩu thành công",
+    };
+  },
+
+  // =========================
+  // Resend OTP
+  // =========================
+  async resendOtp({ email }) {
+    // Tìm user
+    const { data: user, error } = await AuthRepository.findUserByEmail(email);
+
+    if (error || !user) {
+      throw new Error("Email không tồn tại");
+    }
+
+    // tạo otp mới
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Hash OTP
+    const otp_hash = crypto
+      .createHash("sha256")
+      .update(otp)
+      .digest("hex");
+
+    const otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút mới
+    const otp_attempts = 0; // Reset số lần thử
+
+    // Cập nhật User
+    const { error: updateError } = await UserRepository.updateUser(user.userid, {
+      otp_hash,
+      otp_expires,
+      otp_attempts,
+    });
+
+    if (updateError) {
+      throw new Error("Lỗi khi cập nhật OTP mới");
+    }
+
+    // Gửi email
+    await this.sendOtpEmail(email, otp);
+
+    return {
+      message: "Gửi lại OTP thành công",
     };
   },
 

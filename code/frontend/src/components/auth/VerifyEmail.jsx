@@ -4,17 +4,34 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { resendOtpApi } from "@/services/auth";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { CheckCircle2Icon } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 
 function VerifyEmail() {
     const router = useRouter();
     const { user, verifyEmail } = useAuth();
     const [showAlert, setShowAlert] = useState(false);
+
+    const [countdown, setCountdown] = useState(300); // 5 minutes
+    const [canResend, setCanResend] = useState(false);
+
+    // Timer countdown
+    useEffect(() => {
+        let timer;
+        if (countdown > 0 && !canResend) {
+            timer = setInterval(() => {
+                setCountdown((prev) => prev - 1);
+            }, 1000);
+        } else if (countdown === 0) {
+            setCanResend(true);
+        }
+        return () => clearInterval(timer);
+    }, [countdown, canResend]);
 
     const {
         handleSubmit,
@@ -44,12 +61,40 @@ function VerifyEmail() {
                 message: error.message,
             });
 
-            if (error.message && error.message.includes("Quá số lần thử")) {
+            if (error.message && (error.message.includes("Quá số lần thử"))) {
                 setTimeout(() => {
                     router.push("/register");
                 }, 2000);
             }
+
+            if (error.message && error.message.includes("OTP đã hết hạn")) {
+                setCanResend(true);
+                setCountdown(0);
+            }
         }
+    };
+
+    const handleResend = async () => {
+        try {
+            await resendOtpApi({ email: user.email });
+
+            // Success
+            setCountdown(300);
+            setCanResend(false);
+
+        } catch (error) {
+            console.error(error);
+            setError("otp", {
+                type: "manual",
+                message: error.message,
+            });
+        }
+    };
+
+    const formatTime = (seconds) => {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
     };
 
     return (
@@ -85,12 +130,30 @@ function VerifyEmail() {
                         <p className="text-red-500 text-sm mt-1">{errors?.otp?.message}</p>
                     </div>
 
-                    {/* Button */}
+                    {/* Submit Button */}
                     <button type="submit" className="w-full bg-[#43A047] text-white p-2 rounded hover:bg-[#4caf50] hover:-translate-y-1 transition-all"
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? "Đang xác nhận..." : "Xác nhận"}
                     </button>
+
+                    {/* Resend Logic */}
+                    <div className="mt-4 text-center">
+                        {!canResend ? (
+                            <p className="text-sm text-gray-500">
+                                Gửi lại mã sau <span className="font-bold">{formatTime(countdown)}</span>
+                            </p>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleResend}
+                                className="text-[#43A047] font-semibold hover:text-[#4caf50] hover:underline text-sm"
+                            >
+                                Gửi lại mã
+                            </button>
+                        )}
+                    </div>
+
                 </form>
                 <div className="text-center mt-4">
                     <p className="text-sm">Quay lại <a href="/login" className="text-[#43A047] font-semibold hover:text-[#4caf50] hover:underline">Đăng nhập</a></p>
