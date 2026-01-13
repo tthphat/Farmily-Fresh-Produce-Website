@@ -18,7 +18,12 @@ export const AuthService = {
     const { data: existed } = await AuthRepository.checkExistedUser(email);
 
     if (existed) {
-      throw new Error("email đã tồn tại");
+      if (existed.state === 'Pending') {
+        // User created but not verified -> Overwrite (delete old & create new)
+        await UserRepository.deleteUser(existed.userid);
+      } else {
+        throw new Error("email đã tồn tại");
+      }
     }
 
     console.log("Backend-auth.service Register attempt:", {
@@ -57,7 +62,7 @@ export const AuthService = {
       date_of_birth,
       lockedpassword: hashed,
       role: "User",
-      state: "Active",
+      state: "Pending", // Default state is Pending
       otp_hash,
       otp_expires,
       otp_attempts,
@@ -123,6 +128,7 @@ export const AuthService = {
       otp_hash: user.otp_hash,
       otp_expires: user.otp_expires,
       otp_attempts: user.otp_attempts,
+      state: "Active", // Activate user
     });
 
     if (updateError) {
@@ -259,7 +265,7 @@ export const AuthService = {
       .digest("hex");
 
     user.otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
-    user.otp_attempts++;
+    user.otp_attempts = 0;
 
     const { error: updateError } = await UserRepository.updateUser(user.userid, {
       otp_hash: user.otp_hash,
@@ -284,11 +290,19 @@ export const AuthService = {
   // Verify OTP
   // =========================
   async verifyOtp({ email, otp }) {
+    console.log("email, OTP " + email + otp);
+
     // Tìm user
     const { data: user, error } = await AuthRepository.findUserByEmail(email);
+    console.log("attempts: " + user.otp_attempts);
 
     if (error || !user) {
       throw new Error("Email không tồn tại");
+    }
+
+    // Kiểm tra số lần thử trước
+    if (user.otp_attempts >= 3) {
+      throw new Error("Quá số lần thử. Vui lòng thử lại sau.");
     }
 
     // Kiểm tra OTP
@@ -298,17 +312,21 @@ export const AuthService = {
       .digest("hex");
 
     if (hashedOtp !== user.otp_hash) {
+      // Tăng số lần thử
+      const newAttempts = (user.otp_attempts || 0) + 1;
+      await UserRepository.updateUser(user.userid, { otp_attempts: newAttempts });
+
+      if (newAttempts >= 3) {
+        await UserRepository.updateUser(user.userid, { otp_hash: null, otp_expires: null, otp_attempts: 0 });
+        throw new Error("Quá số lần thử");
+      }
       throw new Error("OTP không đúng");
     }
 
     // Kiểm tra thời gian
     if (user.otp_expires < Date.now()) {
+      await UserRepository.updateUser(user.userid, { otp_hash: null, otp_expires: null, otp_attempts: 0 });
       throw new Error("OTP đã hết hạn");
-    }
-
-    // Kiểm tra số lần thử
-    if (user.otp_attempts >= 3) {
-      throw new Error("Quá số lần thử");
     }
 
     // Cập nhật OTP

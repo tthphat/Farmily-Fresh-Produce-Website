@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 // Simple in-memory cache để không gọi API yêu thích cho từng sản phẩm
 let favoriteIdSet = null; // Set các productId đã yêu thích
@@ -111,18 +112,18 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		try {
 			const result = await addFavorite(productId);
 			if (result?.alreadyExists) {
-				alert('! Sản phẩm đã ở trong danh sách yêu thích !');
+				toast.info('Sản phẩm đã ở trong danh sách yêu thích');
 			} else {
 				setIsFavorite(true);
 				// Cập nhật cache để các component khác đồng bộ
 				if (!favoriteIdSet) favoriteIdSet = new Set();
 				favoriteIdSet.add(productId);
-				alert('Đã thêm sản phẩm vào yêu thích');
+				toast.success('Đã thêm sản phẩm vào yêu thích');
 			}
 		} catch (err) {
 			// Lỗi khác (mất mạng, server lỗi, chưa đăng nhập, ...)
 			console.warn('Thêm yêu thích thất bại', err);
-			alert(err.message || 'Không thể thêm sản phẩm vào yêu thích');
+			toast.error(err.message || 'Không thể thêm sản phẩm vào yêu thích');
 		}
 	};
 
@@ -133,18 +134,18 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		try {
 			const result = await removeFavorite(productId);
 			if (result) {
-				alert('Đã xóa sản phẩm khỏi yêu thích');
+				toast.success('Đã xóa sản phẩm khỏi yêu thích');
 				setIsFavorite(false);
 				if (favoriteIdSet) {
 					favoriteIdSet.delete(productId);
 				}
 			}
 			// Reload trang sau khi xóa
-			window.location.reload();
+			setTimeout(() => window.location.reload(), 1000);
 		} catch (err) {
 			// Lỗi khác (mất mạng, server lỗi, chưa đăng nhập, ...)
 			console.warn('Xóa yêu thích thất bại', err);
-			alert(err.message || 'Không thể xóa sản phẩm khỏi yêu thích');
+			toast.error(err.message || 'Không thể xóa sản phẩm khỏi yêu thích');
 		}
 	};
 
@@ -166,12 +167,12 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		});
 
 		if (exists) {
-			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
+			toast.success('Sản phẩm đã được thêm vào giỏ hàng trước đó');
 			return;
 		}
 
 		addToCart(product, 1);
-		alert('Đã thêm sản phẩm vào giỏ hàng!');
+		toast.success('Đã thêm sản phẩm vào giỏ hàng!');
 	};
 
 	if (type === 'food-frame') {

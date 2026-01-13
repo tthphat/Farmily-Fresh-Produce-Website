@@ -18,6 +18,7 @@ import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
 import { useAuth } from '@/context/AuthContext'
+import { toast } from 'sonner'
 
 // Tạm thời: buying chưa có API riêng
 const DEFAULT_BUYING_COUNT = 0;
@@ -39,7 +40,6 @@ export default function ProductDetail() {
 	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
-	const [showToast, setShowToast] = useState(false);
 	const [subscriptionFrequency, setSubscriptionFrequency] = useState('Mỗi tháng');
 
 	const handleSubscribe = () => {
@@ -53,8 +53,7 @@ export default function ProductDetail() {
 		addToCart(product, buyingQuantity, subscriptionFrequency);
 
 		// Show Toast
-		setShowToast(true);
-		setTimeout(() => setShowToast(false), 3000);
+		toast.success('Đăng ký thành công!');
 	};
 
 	useEffect(() => {
@@ -101,8 +100,7 @@ export default function ProductDetail() {
 		addToCart(product, buyingQuantity);
 
 		// Show Toast
-		setShowToast(true);
-		setTimeout(() => setShowToast(false), 3000);
+		toast.success('Sản phẩm đã được thêm vào giỏ hàng');
 	};
 
 	const handleBuyNow = () => {
@@ -328,14 +326,22 @@ export default function ProductDetail() {
 				)}
 
 				<div className="PDetail-description">
-					<button
-						className='AI-button'
-						onClick={() => getRecipes(product.productid)}
-						disabled={loading}
-					>
-						<i className="bi bi-stars mr-[10px]"></i>
-						{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
-					</button>
+					{(!product.items || product.items.length === 0) && (
+						<button
+							className='AI-button'
+							onClick={() => {
+								if (!user) {
+									toast.error('Bạn cần đăng nhập để sử dụng tính năng này!');
+									return;
+								}
+								getRecipes(product.productid);
+							}}
+							disabled={loading}
+						>
+							<i className="bi bi-stars mr-[10px]"></i>
+							{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
+						</button>
+					)}
 
 					{/* Phần hiển thị kết quả AI trong ProductDetail.jsx */}
 					{recipes?.length > 0 && (
@@ -452,8 +458,17 @@ export default function ProductDetail() {
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
-					{/* Rating Form removed and moved to History page */}
-					<RatingSection ratings={ratings} />
+					<RatingSection
+						ratings={ratings}
+						isAdmin={user?.role === 'Admin'}
+						onToggleRefresh={async () => {
+							const id = searchParams.get('id');
+							if (id) {
+								const ratingResult = await fetchProductRatings(id);
+								if (ratingResult) setRatings(ratingResult.ratings || []);
+							}
+						}}
+					/>
 				</section>
 
 				<NewsSection />

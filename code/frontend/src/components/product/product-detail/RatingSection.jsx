@@ -58,7 +58,9 @@ function CommentSort({ commentFilterType, commentFilter, handleSelectFilter, han
 	)
 }
 
-export default function RatingSection({ ratings = [] }) {
+import { toggleReviewState } from '@/services/product'
+
+export default function RatingSection({ ratings = [], isAdmin, onToggleRefresh }) {
 	const [currentCommentPage, setCurrentCommentPage] = useState(1);
 	const [commentFilter, setCommentFilter] = useState(false);
 	const [commentFilterType, setCommentFilterType] = useState('latest');
@@ -105,14 +107,30 @@ export default function RatingSection({ ratings = [] }) {
 		setCurrentCommentPage(page);
 	};
 
+	const handleToggleState = async (ratingId) => {
+		const token = localStorage.getItem('token'); // Simplest way to get token in this context or use useAuth if passed
+		// ProductDetail has useAuth, maybe pass token?
+		// Let's grab from localStorage as fallback or assume standard auth storage.
+		if (!token) {
+			alert("Vui lòng đăng nhập lại");
+			return;
+		}
+		try {
+			await toggleReviewState(ratingId, token);
+			if (onToggleRefresh) onToggleRefresh();
+		} catch (error) {
+			alert(error.message);
+		}
+	};
+
 	if (!processedRatings || processedRatings.length === 0) {
 		return (
 			<div className="RS-container">
-				<CommentSort 
-					commentFilterType = {commentFilterType}
-					commentFilter = {commentFilter}
-					handleSelectFilter = {handleSelectFilter}
-					handleCommentFilter = {handleCommentFilter}
+				<CommentSort
+					commentFilterType={commentFilterType}
+					commentFilter={commentFilter}
+					handleSelectFilter={handleSelectFilter}
+					handleCommentFilter={handleCommentFilter}
 				/>
 				<p className="text-center text-gray-500 p-[20px]">
 					Không có đánh giá phù hợp.
@@ -129,11 +147,11 @@ export default function RatingSection({ ratings = [] }) {
 		<div>
 			<div className="RS-container">
 				<div className="user-comments">
-					<CommentSort 
-						commentFilterType = {commentFilterType}
-						commentFilter = {commentFilter}
-						handleSelectFilter = {handleSelectFilter}
-						handleCommentFilter = {handleCommentFilter}
+					<CommentSort
+						commentFilterType={commentFilterType}
+						commentFilter={commentFilter}
+						handleSelectFilter={handleSelectFilter}
+						handleCommentFilter={handleCommentFilter}
 					/>
 					{pagedRatings.map((item) => {
 						const createdRaw = item.createdate || item.created_at;
@@ -149,6 +167,11 @@ export default function RatingSection({ ratings = [] }) {
 								createDate={createdDate}
 								userScore={item.rating}
 								userComment={item.comment}
+								image={item.image}
+								ratingId={item.ratingid} // Pass Id
+								isHidden={!item.state}   // state=true (visible), state=false/null (hidden) -> isHidden = !state
+								isAdmin={isAdmin}
+								onToggleState={handleToggleState}
 							/>
 						);
 					})}

@@ -17,7 +17,8 @@ function VerifyEmail() {
     const { user, verifyEmail } = useAuth();
     const [showAlert, setShowAlert] = useState(false);
 
-    const [countdown, setCountdown] = useState(300); // 5 minutes
+    //const [countdown, setCountdown] = useState(300); // 5 minutes
+    const [countdown, setCountdown] = useState(10);
     const [canResend, setCanResend] = useState(false);
 
     // Timer countdown
@@ -53,7 +54,7 @@ function VerifyEmail() {
             setShowAlert(true);
             setTimeout(() => {
                 setShowAlert(false);
-                router.push("/");
+                router.replace("/");
             }, 3000);
         } catch (error) {
             setError("otp", {
@@ -79,7 +80,7 @@ function VerifyEmail() {
             await resendOtpApi({ email: user.email });
 
             // Success
-            setCountdown(300);
+            setCountdown(10);
             setCanResend(false);
 
         } catch (error) {

@@ -348,13 +348,16 @@ export async function addShippingInfoApi(data) {
 
 // delete shipping info
 export async function deleteShippingInfoApi(shippingID) {
+    console.log("shippingID", shippingID);
     const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
         method: "DELETE",
         credentials: "include",
     });
 
+
     if (!res.ok) {
         const body = await res.json();
+        console.log("Lỗi delete shippping info", body);
         const msg = body?.message || body?.error || "Có lỗi xảy ra khi xóa thông tin giao hàng";
         const error = new Error(msg);
         error.code = res.status;
