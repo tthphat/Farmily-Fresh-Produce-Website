@@ -328,7 +328,13 @@ export default function ProductDetail() {
 				<div className="PDetail-description">
 					<button
 						className='AI-button'
-						onClick={() => getRecipes(product.productid)}
+						onClick={() => {
+							if (!user) {
+								toast.error('Bạn cần đăng nhập để sử dụng tính năng này!');
+								return;
+							}
+							getRecipes(product.productid);
+						}}
 						disabled={loading}
 					>
 						<i className="bi bi-stars mr-[10px]"></i>
