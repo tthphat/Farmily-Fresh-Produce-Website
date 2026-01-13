@@ -14,6 +14,8 @@ import { useCart } from '@/context/CartContext'
 import formatMoney from '@/lib/formatPrice'
 import QRCode from "react-qr-code";
 
+import { toast } from 'sonner';
+
 export default function CheckoutPage() {
 	const searchParams = useSearchParams();
 	const router = useRouter();
@@ -63,7 +65,7 @@ export default function CheckoutPage() {
 						setIsPaid(true); // Update state to show success UI
 					} else if (statusData.status === "CANCELLED") {
 						clearInterval(intervalId);
-						alert("Thanh toán đã bị hủy.");
+						toast.error("Thanh toán đã bị hủy.");
 						setShowQRCode(false);
 					}
 				} catch (error) {
@@ -197,7 +199,7 @@ export default function CheckoutPage() {
 		e.preventDefault();
 
 		if (!selectedContactId) {
-			alert("Vui lòng chọn địa chỉ giao hàng từ danh sách.");
+			toast.error("Vui lòng chọn địa chỉ giao hàng từ danh sách.");
 			return;
 		}
 
@@ -273,18 +275,18 @@ export default function CheckoutPage() {
 					setPayOSData({ ...paymentRes, orderCode: receiptId }); // Save orderCode for polling
 					setShowQRCode(true);
 				} else {
-					alert("Tạo đơn hàng thành công nhưng không lấy được mã đơn hàng để thanh toán.");
+					toast.error("Tạo đơn hàng thành công nhưng không lấy được mã đơn hàng để thanh toán.");
 					router.push('/');
 				}
 			} else {
 				// COD
-				alert('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
+				toast.success('Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại Farmily.');
 				router.push('/');
 			}
 
 		} catch (err) {
 			console.error(err);
-			alert(err.message || "Đặt hàng thất bại. Vui lòng thử lại.");
+			toast.error(err.message || "Đặt hàng thất bại. Vui lòng thử lại.");
 		} finally {
 			setLoading(false);
 		}
