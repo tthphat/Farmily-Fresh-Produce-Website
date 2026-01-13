@@ -484,7 +484,7 @@ export default function CheckoutPage() {
 										<div
 											key={v.voucherid}
 											className={`min-w-[160px] p-3 border-2 rounded-xl cursor-pointer flex flex-col justify-center gap-1 transition-all shadow-sm shrink-0 ${selectedShipVoucher?.voucherid === v.voucherid
-												? 'border-green-500 bg-green-50 scale-[1.02]'
+												? 'border-green-500 bg-green-50'
 												: 'border-dashed border-gray-300 hover:border-green-300 bg-white'
 												}`}
 											onClick={() => setSelectedShipVoucher(selectedShipVoucher?.voucherid === v.voucherid ? null : v)}

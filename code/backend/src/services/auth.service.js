@@ -265,7 +265,7 @@ export const AuthService = {
       .digest("hex");
 
     user.otp_expires = Date.now() + 5 * 60 * 1000; // 5 phút
-    user.otp_attempts++;
+    user.otp_attempts = 0;
 
     const { error: updateError } = await UserRepository.updateUser(user.userid, {
       otp_hash: user.otp_hash,
@@ -290,8 +290,11 @@ export const AuthService = {
   // Verify OTP
   // =========================
   async verifyOtp({ email, otp }) {
+    console.log("email, OTP " + email + otp);
+
     // Tìm user
     const { data: user, error } = await AuthRepository.findUserByEmail(email);
+    console.log("attempts: " + user.otp_attempts);
 
     if (error || !user) {
       throw new Error("Email không tồn tại");
@@ -314,14 +317,15 @@ export const AuthService = {
       await UserRepository.updateUser(user.userid, { otp_attempts: newAttempts });
 
       if (newAttempts >= 3) {
+        await UserRepository.updateUser(user.userid, { otp_hash: null, otp_expires: null, otp_attempts: 0 });
         throw new Error("Quá số lần thử");
       }
-
       throw new Error("OTP không đúng");
     }
 
     // Kiểm tra thời gian
     if (user.otp_expires < Date.now()) {
+      await UserRepository.updateUser(user.userid, { otp_hash: null, otp_expires: null, otp_attempts: 0 });
       throw new Error("OTP đã hết hạn");
     }
 

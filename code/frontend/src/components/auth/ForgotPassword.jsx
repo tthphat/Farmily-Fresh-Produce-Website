@@ -28,7 +28,8 @@ function ForgotPassword() {
         shouldUnregister: true,
     });
 
-    const [countdown, setCountdown] = useState(300); // 5 minutes
+    //const [countdown, setCountdown] = useState(300); // 5 minutes
+    const [countdown, setCountdown] = useState(10);
     const [canResend, setCanResend] = useState(false);
 
     // Timer countdown
