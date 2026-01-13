@@ -18,6 +18,7 @@ import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
 import { repeatProductDisplays } from '../Product'
 import { useAuth } from '@/context/AuthContext'
+import { toast } from 'sonner'
 
 // Tạm thời: buying chưa có API riêng
 const DEFAULT_BUYING_COUNT = 0;
@@ -39,7 +40,6 @@ export default function ProductDetail() {
 	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
-	const [showToast, setShowToast] = useState(false);
 	const [subscriptionFrequency, setSubscriptionFrequency] = useState('Mỗi tháng');
 
 	const handleSubscribe = () => {
@@ -53,8 +53,7 @@ export default function ProductDetail() {
 		addToCart(product, buyingQuantity, subscriptionFrequency);
 
 		// Show Toast
-		setShowToast(true);
-		setTimeout(() => setShowToast(false), 3000);
+		toast.success('Đăng ký thành công!');
 	};
 
 	useEffect(() => {
@@ -101,8 +100,7 @@ export default function ProductDetail() {
 		addToCart(product, buyingQuantity);
 
 		// Show Toast
-		setShowToast(true);
-		setTimeout(() => setShowToast(false), 3000);
+		toast.success('Sản phẩm đã được thêm vào giỏ hàng');
 	};
 
 	const handleBuyNow = () => {
