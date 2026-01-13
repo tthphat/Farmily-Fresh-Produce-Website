@@ -326,20 +326,22 @@ export default function ProductDetail() {
 				)}
 
 				<div className="PDetail-description">
-					<button
-						className='AI-button'
-						onClick={() => {
-							if (!user) {
-								toast.error('Bạn cần đăng nhập để sử dụng tính năng này!');
-								return;
-							}
-							getRecipes(product.productid);
-						}}
-						disabled={loading}
-					>
-						<i className="bi bi-stars mr-[10px]"></i>
-						{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
-					</button>
+					{(!product.items || product.items.length === 0) && (
+						<button
+							className='AI-button'
+							onClick={() => {
+								if (!user) {
+									toast.error('Bạn cần đăng nhập để sử dụng tính năng này!');
+									return;
+								}
+								getRecipes(product.productid);
+							}}
+							disabled={loading}
+						>
+							<i className="bi bi-stars mr-[10px]"></i>
+							{loading ? 'Đang tính toán...' : 'Gợi ý món ăn từ AI'}
+						</button>
+					)}
 
 					{/* Phần hiển thị kết quả AI trong ProductDetail.jsx */}
 					{recipes?.length > 0 && (
