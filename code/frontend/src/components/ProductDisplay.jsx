@@ -167,7 +167,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		});
 
 		if (exists) {
-			toast.info('Sản phẩm đã được thêm vào giỏ hàng trước đó');
+			toast.success('Sản phẩm đã được thêm vào giỏ hàng trước đó');
 			return;
 		}
 
