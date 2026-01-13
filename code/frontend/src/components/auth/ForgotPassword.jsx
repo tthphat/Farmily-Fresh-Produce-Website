@@ -49,7 +49,8 @@ function ForgotPassword() {
         try {
             const email = getValues("email");
             await forgotPasswordApi(email);
-            setCountdown(300); // Reset timer
+            //setCountdown(300); // Reset timer
+            setCountdown(10); // Reset timer
             setCanResend(false); // Disable button
         } catch (error) {
             setError("otp", {
@@ -75,7 +76,7 @@ function ForgotPassword() {
                 console.log("Frontend-auth.js: Forgot password input", data.email);
                 await forgotPasswordApi(data.email);
                 setSuccess(true);
-                setCountdown(300); // Start countdown on success
+                setCountdown(10); // Start countdown on success
                 setCanResend(false);
             }
         } catch (error) {

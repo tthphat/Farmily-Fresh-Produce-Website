@@ -55,6 +55,16 @@ const Favorite = () => {
 		);
 	}
 
+	if (data.length <= 0) {
+		return (
+			<div className="flex items-center justify-center h-full w-full mt-5">
+				<div className="text-[var(--green)]">
+					Chưa có sản phẩm yêu thích nào.
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<section className="w-full">
 			<div className="flex-1 p-10 bg-white">

@@ -80,7 +80,7 @@ function VerifyEmail() {
             await resendOtpApi({ email: user.email });
 
             // Success
-            setCountdown(300);
+            setCountdown(10);
             setCanResend(false);
 
         } catch (error) {

@@ -13,7 +13,7 @@ function DeleteShippingInfo({ setIsAction, shippingID }) {
 
     const DeleteShippingInfo = async () => {
         try {
-            await deleteShippingInfoApi(token, shippingID);
+            await deleteShippingInfoApi(shippingID);
             setIsAction(true);
             setOpen(false);
         } catch (error) {

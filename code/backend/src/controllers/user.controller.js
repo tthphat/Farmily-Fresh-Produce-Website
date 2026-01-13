@@ -275,6 +275,8 @@ export const UserController = {
       const userid = req.user.userid;
       const contactid = req.params.shippingID;
 
+      console.log(`[UserController] Deleting shipping info for userid: ${userid}, contactid: ${contactid}`);
+
       const deleted = await UserService.deleteShippingInfo(userid, contactid);
       res.json({
         message: "Xóa thông tin nhận hàng thành công",

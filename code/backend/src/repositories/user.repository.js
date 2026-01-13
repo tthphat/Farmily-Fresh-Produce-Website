@@ -346,6 +346,7 @@ export const UserRepository = {
       .maybeSingle();
 
     if (checkIsDefaultError) throw checkIsDefaultError;
+    console.log(checkIsDefault);
 
     if (!!checkIsDefault === true) {
       throw new Error("Địa chỉ mặc định không thể xóa");
