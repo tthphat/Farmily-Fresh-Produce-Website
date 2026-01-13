@@ -2,6 +2,7 @@ export async function loginApi(email, password) {
   // Đăng nhập
   const res = await fetch("/api/auth/login", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
@@ -34,8 +35,10 @@ export async function loginApi(email, password) {
 
 // Đăng ký
 export async function registerApi(input) {
+  console.log("Frontend-auth.js: Register input", input);
   const res = await fetch("/api/auth/register", {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
@@ -68,12 +71,40 @@ export async function registerApi(input) {
 }
 
 // Lấy dữ liệu người dùng từ local strorage thông qua token
-export async function fetchProfileFromToken(token) {
-  console.log("Frontend-auth.js: Load local storage token", token);
+export async function fetchProfileFromToken() {
   const res = await fetch("/api/users/me", {
-    headers: {
-      "Authorization": "Bearer " + token,
-    },
+    credentials: "include",
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (res.status === 401) {
+    return;
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+  console.log("Frontend-auth.js: Load local storage successfully", body);
+  return body;
+}
+
+
+// logout
+export async function LogoutApi() {
+  const res = await fetch("/api/auth/logout", {
+    method: "POST",
+    credentials: "include",
   });
 
   let body = {};
@@ -85,15 +116,153 @@ export async function fetchProfileFromToken(token) {
   }
 
   if (!res.ok) {
-    const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin người dùng";
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi đăng xuất";
     const error = new Error(msg);
     error.code = res.status;
     error.details = body;
-    console.log("Frontend-auth.js: Load local storage error", error);
-    console.log("Frontend-auth.js: Load local storage body", body);
     throw error;
   }
-  console.log("Frontend-auth.js: Load local storage successfully", body);
+}
+
+// forgot password
+export async function forgotPasswordApi(email) {
+  console.log("Frontend-auth.js: Forgot password input", email);
+  const res = await fetch("/api/auth/forgot-password", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi quên mật khẩu";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
   return body;
 }
 
+// verify OTP
+export async function verifyOtpApi(data) {
+  console.log("Frontend-auth.js: Verify OTP input", data);
+  const res = await fetch("/api/auth/verify-otp", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi xác nhận OTP";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+
+  return body.resetToken;
+}
+
+// reset password
+export async function resetPasswordApi(payload) {
+  console.log("Frontend-auth.js: Reset password input", payload);
+  const res = await fetch("/api/auth/reset-password", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi reset mật khẩu";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+}
+
+// verify email register
+export async function verifyEmailApi(payload) {
+  console.log("Frontend-auth.js: Verify email input", payload);
+  const res = await fetch("/api/auth/verify-email", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi xác nhận email";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+  console.log("Frontend-auth.js: Verify email successfully", body);
+  return body;
+}
+
+// resend OTP
+export async function resendOtpApi(payload) {
+  console.log("Frontend-auth.js: Resend OTP input", payload);
+  const res = await fetch("/api/auth/resend-otp", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  let body = {};
+
+  try {
+    body = await res.json();
+  } catch {
+    body = {};
+  }
+
+  if (!res.ok) {
+    const msg = body?.message || body?.error || "Có lỗi xảy ra khi gửi lại OTP";
+    const error = new Error(msg);
+    error.code = res.status;
+    error.details = body;
+    throw error;
+  }
+  console.log("Frontend-auth.js: Resend OTP successfully", body);
+  return body;
+}

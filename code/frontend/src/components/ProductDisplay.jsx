@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 // Simple in-memory cache để không gọi API yêu thích cho từng sản phẩm
 let favoriteIdSet = null; // Set các productId đã yêu thích
@@ -53,7 +54,7 @@ export function getRightPrice({ newPrice = 0, price, unitAmount, unit }) {
 	)
 }
 
-export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount, storage = 1 }) {
+export default function ProductDisplay({ type, productId, productName, productImage, newPrice = 0, price, unit, unitAmount, ratingScore, ratingCount, buyingCount, customerCount, storage = 1, className = "" }) {
 
 	const [isFavorite, setIsFavorite] = useState(false);
 	const { user } = useAuth();
@@ -111,18 +112,18 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		try {
 			const result = await addFavorite(productId);
 			if (result?.alreadyExists) {
-				alert('! Sản phẩm đã ở trong danh sách yêu thích !');
+				toast.info('Sản phẩm đã ở trong danh sách yêu thích');
 			} else {
 				setIsFavorite(true);
 				// Cập nhật cache để các component khác đồng bộ
 				if (!favoriteIdSet) favoriteIdSet = new Set();
 				favoriteIdSet.add(productId);
-				alert('Đã thêm sản phẩm vào yêu thích');
+				toast.success('Đã thêm sản phẩm vào yêu thích');
 			}
 		} catch (err) {
 			// Lỗi khác (mất mạng, server lỗi, chưa đăng nhập, ...)
 			console.warn('Thêm yêu thích thất bại', err);
-			alert(err.message || 'Không thể thêm sản phẩm vào yêu thích');
+			toast.error(err.message || 'Không thể thêm sản phẩm vào yêu thích');
 		}
 	};
 
@@ -133,18 +134,18 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		try {
 			const result = await removeFavorite(productId);
 			if (result) {
-				alert('Đã xóa sản phẩm khỏi yêu thích');
+				toast.success('Đã xóa sản phẩm khỏi yêu thích');
 				setIsFavorite(false);
 				if (favoriteIdSet) {
 					favoriteIdSet.delete(productId);
 				}
 			}
 			// Reload trang sau khi xóa
-			window.location.reload();
+			setTimeout(() => window.location.reload(), 1000);
 		} catch (err) {
 			// Lỗi khác (mất mạng, server lỗi, chưa đăng nhập, ...)
 			console.warn('Xóa yêu thích thất bại', err);
-			alert(err.message || 'Không thể xóa sản phẩm khỏi yêu thích');
+			toast.error(err.message || 'Không thể xóa sản phẩm khỏi yêu thích');
 		}
 	};
 
@@ -166,18 +167,18 @@ export default function ProductDisplay({ type, productId, productName, productIm
 		});
 
 		if (exists) {
-			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
+			toast.info('Sản phẩm đã được thêm vào giỏ hàng trước đó');
 			return;
 		}
 
 		addToCart(product, 1);
-		alert('Đã thêm sản phẩm vào giỏ hàng!');
+		toast.success('Đã thêm sản phẩm vào giỏ hàng!');
 	};
 
 	if (type === 'food-frame') {
 		return (
-			<Link 
-				className="PD-container"
+			<Link
+				className={`PD-container ${className}`}
 				href={`/product/product-detail?id=${productId}`}
 			>
 				<img src={productImage} alt='Product picture'></img>
@@ -199,9 +200,9 @@ export default function ProductDisplay({ type, productId, productName, productIm
 						</div>
 
 						<div className="PD-icons">
-							<i 
+							<i
 								className="bi bi-cart2"
-								onClick={handleAddToCart}	
+								onClick={handleAddToCart}
 							></i>
 							<i
 								className={isFavorite ? "bi bi-heart-fill text-red-400" : "bi bi-heart"}
@@ -215,8 +216,8 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'favorite-food') {
 		return (
-			<Link 
-				className="PD-container2 overflow-hidden"
+			<Link
+				className={`PD-container2 overflow-hidden ${className}`}
 				href={`/product/product-detail?id=${productId}`}
 			>
 				<img src={productImage} alt='Red Apple'></img>
@@ -235,9 +236,9 @@ export default function ProductDisplay({ type, productId, productName, productIm
 					<p>Lượt mua: {buyingCount}</p>
 
 					<div className="PD-icons2 ">
-						<i 
+						<i
 							className="bi bi-cart2"
-							onClick={handleAddToCart}	
+							onClick={handleAddToCart}
 						></i>
 						<i
 							className={"bi bi-heartbreak"}
@@ -250,7 +251,7 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'food-cart') {
 		return (
-			<Link 
+			<Link
 				className="PD-container2 overflow-hidden"
 				href={`/product/product-detail?id=${productId}`}
 			>
@@ -273,13 +274,13 @@ export default function ProductDisplay({ type, productId, productName, productIm
 	}
 	if (type === 'combo') {
 		return (
-			<Link 
+			<Link
 				href={`/product/product-detail?id=${productId}`}
 				className="PD-container4"
 			>
-				<div className="time-banner">
+				{/* <div className="time-banner">
 					10-11-2025 → 20-11-2025
-				</div>
+				</div> */}
 				<img src={productImage} alt='Red Apple'></img>
 
 				<div className="PD-information">

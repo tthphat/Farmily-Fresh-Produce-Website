@@ -1,11 +1,10 @@
 // Đổi mật khẩu
-export async function changePasswordApi(data, token) {
+export async function changePasswordApi(data) {
     const res = await fetch("/api/users/change-password", {
         method: "POST",
-
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(data),
     });
@@ -32,11 +31,9 @@ export async function changePasswordApi(data, token) {
 
 
 // Lấy thông tin người dùng (đầy đủ)
-export async function getUserInfo(token) {
+export async function getUserInfo() {
     const res = await fetch("/api/users/user", {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     let body = {};
@@ -62,12 +59,11 @@ export async function getUserInfo(token) {
 
 // Cập nhật thông tin người dùng
 export async function updateProfile(data) {
-    const token = localStorage.getItem("token");
     const res = await fetch("/api/users/user", {
         method: "PATCH",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(data),
     });
@@ -94,11 +90,8 @@ export async function updateProfile(data) {
 
 // Lấy danh sách sản phẩm yêu thích
 export async function fetchFavorite(page, limit) {
-    const token = localStorage.getItem("token");
     const res = await fetch(`/api/users/favorite?page=${page}&limit=${limit}`, {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     let body = {};
@@ -124,11 +117,8 @@ export async function fetchFavorite(page, limit) {
 
 // Lấy danh sách đơn hàng
 export async function fetchReceipts(page, limit) {
-    const token = localStorage.getItem("token");
     const res = await fetch(`/api/receipts?page=${page}&limit=${limit}`, {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     let body = {};
@@ -153,11 +143,8 @@ export async function fetchReceipts(page, limit) {
 
 // fetch SubscriptionReceipts
 export async function fetchSubscriptionReceipts(page, limit) {
-    const token = localStorage.getItem("token");
     const res = await fetch(`/api/subscriptions?page=${page}&limit=${limit}`, {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     let body = {};
@@ -176,15 +163,13 @@ export async function fetchSubscriptionReceipts(page, limit) {
         console.log("Frontend-auth.js: Fetch receipts error", error);
         throw error;
     }
-    console.log("Frontend-auth.js: Fetch receipts successfully", body);
+    console.log("Frontend-auth.js: Fetch subscription receipts successfully", body);
     return body;
 }
 
-export async function getAllUsers(token) {
+export async function getAllUsers() {
     const res = await fetch("/api/users", {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     let body = {};
@@ -204,12 +189,11 @@ export async function getAllUsers(token) {
     return body;
 }
 
-export async function updateUserStatus(userId, status, token) {
+export async function updateUserStatus(userId, status) {
     const res = await fetch(`/api/users/update-status/${userId}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
         },
         body: JSON.stringify({ status }),
     });
@@ -233,18 +217,11 @@ export async function updateUserStatus(userId, status, token) {
 
 // Thêm sản phẩm vào danh sách yêu thích
 export async function addFavorite(productId) {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        const error = new Error("Bạn cần đăng nhập để thêm sản phẩm yêu thích");
-        error.code = 401;
-        throw error;
-    }
-
     const res = await fetch("/api/users/favorite", {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
         },
         body: JSON.stringify({ productId }),
     });
@@ -279,18 +256,9 @@ export async function addFavorite(productId) {
 
 // Xóa sản phẩm khỏi danh sách yêu thích
 export async function removeFavorite(productId) {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        const error = new Error("Bạn cần đăng nhập để xóa sản phẩm yêu thích");
-        error.code = 401;
-        throw error;
-    }
-
     const res = await fetch(`/api/users/favorite/${productId}`, {
         method: "DELETE",
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     let body = {};
@@ -312,13 +280,8 @@ export async function removeFavorite(productId) {
 
 // Lấy danh sách địa chỉ nhận hàng của user
 export async function getUserContacts() {
-    const token = localStorage.getItem("token");
-    if (!token) return [];
-
     const res = await fetch("/api/users/contacts", {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
 
     if (!res.ok) {
@@ -334,11 +297,9 @@ export async function getUserContacts() {
     }
 }
 
-export async function getUserShippingInfo(token) {
+export async function getUserShippingInfo() {
     const res = await fetch("/api/users/shipping-info", {
-        headers: {
-            "Authorization": "Bearer " + token,
-        },
+        credentials: "include",
     });
     let body = {};
     try {
@@ -346,7 +307,7 @@ export async function getUserShippingInfo(token) {
     } catch {
         body = {};
     }
-    
+
     if (!res.ok) {
         const msg = body?.message || body?.error || "Có lỗi xảy ra khi lấy thông tin giao hàng";
         const error = new Error(msg);
@@ -358,12 +319,12 @@ export async function getUserShippingInfo(token) {
 }
 
 // add shipping info
-export async function addShippingInfoApi(data, token) {
+export async function addShippingInfoApi(data) {
     const res = await fetch("/api/users/shipping-info", {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(data),
     });
@@ -386,12 +347,10 @@ export async function addShippingInfoApi(data, token) {
 }
 
 // delete shipping info
-export async function deleteShippingInfoApi(token, shippingID) {
+export async function deleteShippingInfoApi(shippingID) {
     const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
         method: "DELETE",
-        headers: {
-            "Authorization": "Bearer " + token,
-        }
+        credentials: "include",
     });
 
     if (!res.ok) {
@@ -405,11 +364,11 @@ export async function deleteShippingInfoApi(token, shippingID) {
 }
 
 // update shipping info
-export async function updateShippingInfo(token, shippingID, data) {
+export async function updateShippingInfo(shippingID, data) {
     const res = await fetch(`/api/users/shipping-info/${shippingID}`, {
         method: "PATCH",
+        credentials: "include",
         headers: {
-            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json"
         },
         body: JSON.stringify(data),

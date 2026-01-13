@@ -66,5 +66,36 @@ export const ReceiptService = {
         await ReceiptRepository.createReceiptDetails(receiptDetails);
 
         return newReceipt;
+    },
+
+    // Admin: Get all receipts with optional state filter
+    async getAllReceipts(limit, offset, state) {
+        return await ReceiptRepository.getAllReceipts(limit, offset, state);
+    },
+
+    // Admin: Update receipt state
+    async updateReceiptState(receiptId, newState) {
+        return await ReceiptRepository.updateReceiptState(receiptId, newState);
+    },
+
+    // User: Confirm order received
+    async confirmOrderReceived(userId, receiptId) {
+        // 1. Get Receipt to verify ownership and state
+        const receipt = await ReceiptRepository.getReceiptById(receiptId);
+
+        if (!receipt) {
+            throw new Error("Receipt not found");
+        }
+
+        if (receipt.userid !== userId) {
+            throw new Error("You do not have permission to update this order");
+        }
+
+        if (receipt.receipt_state !== 'đang giao') {
+            throw new Error("Only orders in 'Shipping' state can be confirmed as received");
+        }
+
+        // 2. Update state to 'đã giao'
+        return await ReceiptRepository.updateReceiptState(receiptId, 'đã giao');
     }
 }

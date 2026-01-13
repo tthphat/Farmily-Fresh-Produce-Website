@@ -73,12 +73,21 @@ export default function Product() {
 	// Đọc loại sản phẩm từ query ?ptype để đồng bộ với dropdown ở Header
 	useEffect(() => {
 		const ptypeParam = searchParams.get('ptype');
+		const keywordParam = searchParams.get('keyword');
+
 		if (ptypeParam === null) {
 			setSelectedType(null);
 		} else {
 			const parsed = Number(ptypeParam);
 			setSelectedType(Number.isNaN(parsed) ? null : parsed);
 		}
+
+		if (keywordParam) {
+			setSearchTerm(keywordParam);
+		} else {
+			setSearchTerm('');
+		}
+
 		setCurrentProductPage(1);
 	}, [searchParams]);
 
@@ -109,7 +118,8 @@ export default function Product() {
 					keyword: searchTerm || undefined,
 					sort: sortOption !== "none" ? sortOption : undefined,
 					page: currentProductPage,
-					limit: PRODUCTS_PER_PAGE
+					limit: PRODUCTS_PER_PAGE,
+					excludeCombo: true
 				});
 				if (isMounted) {
 					// Backend returns { products, total, page, limit }
@@ -218,7 +228,7 @@ export default function Product() {
 					<SectionTextDecor text='Các mặt hàng' />
 
 					<div className="P-filters">
-						<div className="searching">
+						{/* <div className="searching">
 							<input
 								type="text"
 								className="search-bar"
@@ -234,7 +244,7 @@ export default function Product() {
 							<button className="search-icon">
 								<i className="bi bi-search"></i>
 							</button>
-						</div>
+						</div> */}
 
 						<div className="sorting">
 							<button
@@ -347,21 +357,21 @@ export default function Product() {
 							<p className="text-center w-full">Hiện chưa có combo nào.</p>
 						)}
 						{!loadingCombos && !comboError && pagedCombos.map((combo) => (
-								<ProductDisplay
-									type='combo'
-									key={combo.productid}
-									productId={combo.productid}
-									productName={combo.product?.productname}
-									productImage={combo.product?.productimage || '/images/RedApple.jpg'}
-									price={combo.product?.priceperunit || 0}
-									newPrice={0}
-									unit={combo.product?.unit || 'kg'}
-									unitAmount={combo.product?.unitamount || 1}
-									ratingScore={DEFAULT_RATING_SCORE}
-									ratingCount={DEFAULT_RATING_COUNT}
-									buyingCount={DEFAULT_BUYING_COUNT}
-									customerCount={1}
-								/>
+							<ProductDisplay
+								type='combo'
+								key={combo.productid}
+								productId={combo.productid}
+								productName={combo.productname}
+								productImage={combo.productimage || '/images/RedApple.jpg'}
+								price={combo.priceperunit || 0}
+								newPrice={0}
+								unit={combo.unit || 'kg'}
+								unitAmount={combo.unitamount || 1}
+								ratingScore={DEFAULT_RATING_SCORE}
+								ratingCount={DEFAULT_RATING_COUNT}
+								buyingCount={DEFAULT_BUYING_COUNT}
+								customerCount={1}
+							/>
 						))}
 					</div>
 					<PageNumber

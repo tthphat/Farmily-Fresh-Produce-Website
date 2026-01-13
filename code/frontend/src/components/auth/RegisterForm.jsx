@@ -5,9 +5,12 @@ import { RegisterSchema } from '@/lib/register.schema.js';
 import { zodResolver } from "@hookform/resolvers/zod";
 import styles from "@/style/register/register.module.css";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import Terms from "@/components/auth/Terms";
 
 export default function RegisterForm() {
     const { signup } = useAuth();
+    const router = useRouter();
 
     const {
         register,
@@ -24,10 +27,10 @@ export default function RegisterForm() {
     const onSubmit = async (data) => {
         console.log("Register: ", data);
         try {
-            await signup(data);
-            //TODO: alert khi thành công
+            const result = await signup(data);
+            router.push("/verify-email");
         } catch (error) {
-            const msg = error.message ?? "Không thể kết nối đến server"; // TODO: xác định lỗi
+            const msg = error.message ?? "Không thể kết nối đến server";
             setError("email", {
                 type: "manual",
                 message: msg,
@@ -217,6 +220,17 @@ export default function RegisterForm() {
 
                             {errors.gender && (
                                 <p className={styles.error}>{errors.gender.message}</p>
+                            )}
+                        </div>
+
+                        <div className="my-3 flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                                <input type="checkbox"
+                                    {...register("agreeTerms")} />
+                                <Terms />
+                            </div>
+                            {errors.agreeTerms && (
+                                <p className={styles.error}>{errors.agreeTerms.message}</p>
                             )}
                         </div>
 

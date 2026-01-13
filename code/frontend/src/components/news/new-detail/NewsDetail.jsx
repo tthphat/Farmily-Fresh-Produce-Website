@@ -6,20 +6,15 @@ import Link from 'next/link';
 import PageIntro from '@/components/PageIntro';
 import Loading from '@/components/Loading';
 import formatDateTime from '@/lib/formatDateTime';
+import { fetchNewsById } from '@/services/news';
 
-const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000/api";
-
-export default function NewsDetail({id}) {
+export default function NewsDetail({ id }) {
   const [newsData, setNewsData] = useState();
   useEffect(() => {
     async function fetchNewsDetail() {
       try {
-        const res = await fetch(`${BASE_URL}/news/${id}`);
-        if(!res.ok) {
-          throw new Error(`HTTP error ${res.status}`);
-        }
-        const json = await res.json();
-        if(json.success) setNewsData(json.data);
+        const json = await fetchNewsById(id);
+        if (json.success) setNewsData(json.data);
         else throw new Error(json.message || "Fetch news detail failed");
       }
       catch (error) {
@@ -29,7 +24,7 @@ export default function NewsDetail({id}) {
     fetchNewsDetail();
   }, [])
 
-  if(!newsData) {
+  if (!newsData) {
     return (<Loading />);
   }
 
@@ -47,14 +42,14 @@ export default function NewsDetail({id}) {
             <div className="news-meta">
               <p>By: {newsData.newsauthor}</p>
               <p>Posted on: {formatDateTime(newsData.createdat)}</p>
-              </div>
             </div>
+          </div>
           <div className="news-content">
             {Array.isArray(newsData.newscontent)
-            ? newsData.newscontent.map((paragraph, index) => (
+              ? newsData.newscontent.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))
-            : <p>{newsData.newscontent}</p>}
+              : <p>{newsData.newscontent}</p>}
           </div>
         </div>
         <div className="news-actions">

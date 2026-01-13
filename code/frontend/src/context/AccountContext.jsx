@@ -1,7 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { getUserInfo } from "@/services/user";
-import { useAuth } from "./AuthContext";
 
 const AccountContext = createContext(null);
 
@@ -14,14 +13,13 @@ export const useAccount = () => {
 };
 
 export function AccountProvider({ children }) {
-    const { token } = useAuth();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const fetchUser = async () => {
         setLoading(true);
         try {
-            const user = await getUserInfo(token);
+            const user = await getUserInfo();
             setUser(user);
         } finally {
             setLoading(false);
@@ -29,13 +27,8 @@ export function AccountProvider({ children }) {
     };
 
     useEffect(() => {
-        console.log("token", token);
-        if (token) {
-            fetchUser();
-        } else {
-            setLoading(false);
-        }
-    }, [token]);
+        fetchUser();
+    }, []);
 
 
     return (

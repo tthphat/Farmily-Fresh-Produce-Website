@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAuth } from "@/context/AuthContext";
 import { shippingInfoPatchSchema } from '@/lib/shippingInfo.schema.js'
 import { updateShippingInfo } from "@/services/user";
 import {
@@ -23,7 +22,6 @@ import { Button } from "@/components/ui/button";
 
 function EditShippingInfo({ setIsAction, info }) {
     const [open, setOpen] = useState(false);
-    const { token } = useAuth();
 
     const {
         register,
@@ -40,7 +38,7 @@ function EditShippingInfo({ setIsAction, info }) {
                 setError("receiver", { message: "Không có thông tin để cập nhật" });
                 return;
             }
-            await updateShippingInfo(token, info.contactid, data);
+            await updateShippingInfo(info.contactid, data);
             setIsAction(true);
             setOpen(false);
         } catch (error) {

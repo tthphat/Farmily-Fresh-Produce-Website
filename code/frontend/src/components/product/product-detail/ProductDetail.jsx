@@ -12,6 +12,7 @@ import Loading from '@/components/Loading'
 import { fetchProductById, fetchProducts, fetchProductRatings } from '@/services/product'
 import { useCart } from '@/context/CartContext'
 import RatingSection from './RatingSection'
+// import RatingForm from './RatingForm'
 import { useAiRecipe } from '@/services/useAiRecipe';
 import { renderStars } from './RenderStars'
 import { getRightPrice } from '@/components/ProductDisplay'
@@ -38,6 +39,23 @@ export default function ProductDetail() {
 	const { user } = useAuth();
 	const [isZoomOpen, setIsZoomOpen] = useState(false);
 	const [zoomScale, setZoomScale] = useState(1);
+	const [showToast, setShowToast] = useState(false);
+	const [subscriptionFrequency, setSubscriptionFrequency] = useState('Mỗi tháng');
+
+	const handleSubscribe = () => {
+		if (!user) {
+			router.push('/login');
+			return;
+		}
+		if (!product) return;
+
+		// Add to cart with frequency
+		addToCart(product, buyingQuantity, subscriptionFrequency);
+
+		// Show Toast
+		setShowToast(true);
+		setTimeout(() => setShowToast(false), 3000);
+	};
 
 	useEffect(() => {
 		if (isZoomOpen) {
@@ -78,19 +96,13 @@ export default function ProductDetail() {
 		}
 		if (!product) return;
 
-		// Kiểm tra sản phẩm đã tồn tại trong giỏ chưa
-		const exists = cartItems.some((item) => {
-			const id = item.product.productid || item.product._id || item.product.id;
-			return id === product.productid;
-		});
+		// Remove existence check to allow accumulation
+		// addToCart in context already handles accumulation
+		addToCart(product, buyingQuantity);
 
-		if (exists) {
-			alert('! Sản phẩm đã được thêm vào giỏ hàng trước đó !');
-			return;
-		}
-
-		addToCart(product, 1);
-		alert('Đã thêm sản phẩm vào giỏ hàng!');
+		// Show Toast
+		setShowToast(true);
+		setTimeout(() => setShowToast(false), 3000);
 	};
 
 	const handleBuyNow = () => {
@@ -200,14 +212,14 @@ export default function ProductDetail() {
 							<QuantityStepper
 								number={buyingQuantity}
 								onIncrease={() => {
-									if(buyingQuantity + 1 > product.storage) {
+									if (buyingQuantity + 1 > product.storage) {
 										alert('Số lượng muốn chọn vượt quá tồn kho!')
 										return;
 									}
 									setBuyingQuantity(q => q + 1)
 								}}
 								onDecrease={() => {
-									if(buyingQuantity - 1 < 1) {
+									if (buyingQuantity - 1 < 1) {
 										alert('Số lượng muốn chọn không hợp lệ!')
 									}
 									setBuyingQuantity(q => Math.max(1, q - 1))
@@ -233,6 +245,36 @@ export default function ProductDetail() {
 						<div className="buttons">
 							<button id="greenButtonDecor" onClick={handleBuyNow}>Mua ngay</button>
 							<button id="greenOutlineButtonDecor" onClick={handleAddToCart}><i className="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
+						</div>
+
+						{/* Subscription Section */}
+						<div className="mt-4 pt-4 border-t border-dashed border-green-200">
+							<h4 className="font-bold text-green-800 text-sm mb-2 flex items-center">
+								<i className="bi bi-clock-history mr-2"></i>
+								Đăng ký giao hàng định kỳ
+							</h4>
+							<div className="flex flex-wrap gap-2 items-center">
+								<select
+									className="border border-green-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-green-600 focus:ring-1 focus:ring-green-600 bg-white"
+									value={subscriptionFrequency}
+									onChange={(e) => setSubscriptionFrequency(e.target.value)}
+								>
+									<option value="Mỗi 2 tuần">Mỗi 2 tuần</option>
+									<option value="Mỗi tháng">Mỗi tháng</option>
+									<option value="Mỗi 2 tháng">Mỗi 2 tháng</option>
+								</select>
+
+								<button
+									onClick={handleSubscribe}
+									className="flex-1 bg-green-50 hover:bg-green-100 text-green-800 border border-green-300 font-bold py-2 px-4 rounded transition-colors text-sm flex items-center justify-center gap-2"
+								>
+									<i className="bi bi-calendar-plus"></i>
+									Đăng ký ngay
+								</button>
+							</div>
+							<p className="text-xs text-gray-500 mt-2 italic">
+								* Sản phẩm sẽ được tự động thêm vào giỏ hàng và giao theo chu kỳ bạn chọn.
+							</p>
 						</div>
 					</div>
 
@@ -362,6 +404,41 @@ export default function ProductDetail() {
 					<SectionTextDecor text='Mô tả sản phẩm' />
 					<div className='description'>
 						<p>{product.productdescription || 'Hiện chưa có mô tả cho sản phẩm này.'}</p>
+
+						{/* 🔵 Combo Items Display */}
+						{product.items && product.items.length > 0 && (
+							<div className="mt-8 border-t pt-4">
+								<h6 className="font-bold text-green-700 text-lg mb-4">
+									<i className="bi bi-basket mr-2"></i>Sản phẩm trong combo này:
+								</h6>
+								<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+									{product.items.map((item, index) => (
+										<Link
+											key={index}
+											href={`/product/product-detail?id=${item.product?.productid}`}
+											className="flex flex-col items-center p-3 border rounded-xl hover:shadow-md transition-shadow bg-gray-50 group"
+										>
+											<div className="relative w-20 h-20 mb-2">
+												<img
+													src={item.product?.productimage || '/images/RedApple.jpg'}
+													alt={item.product?.productname}
+													className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform"
+												/>
+												<span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full shadow-sm border-2 border-white">
+													x{item.amount}
+												</span>
+											</div>
+											<span className="text-sm font-semibold text-center text-gray-800 line-clamp-2">
+												{item.product?.productname}
+											</span>
+											<span className="text-xs text-gray-500 mt-1">
+												({item.product?.unitamount} {item.product?.unit})
+											</span>
+										</Link>
+									))}
+								</div>
+							</div>
+						)}
 					</div>
 				</div>
 
@@ -375,7 +452,17 @@ export default function ProductDetail() {
 
 				<section id='user-rating' className="user-rating">
 					<SectionTextDecor text='Đánh giá' />
-					<RatingSection ratings={ratings} />
+					<RatingSection
+						ratings={ratings}
+						isAdmin={user?.role === 'Admin'}
+						onToggleRefresh={async () => {
+							const id = searchParams.get('id');
+							if (id) {
+								const ratingResult = await fetchProductRatings(id);
+								if (ratingResult) setRatings(ratingResult.ratings || []);
+							}
+						}}
+					/>
 				</section>
 
 				<NewsSection />

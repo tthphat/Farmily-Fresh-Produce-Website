@@ -90,7 +90,7 @@
 
 /* favorite food */
 .PD-container2 {
-	width: 400px;
+	width: 100%;
 	height: 150px;
 	border: 1px solid var(--border);
 	display: flex;

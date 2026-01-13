@@ -21,12 +21,12 @@ export const getAllNews = async () => {
     return body; // Expected: { success: true, data: [...] }
 };
 
-export const createNews = async (data, token) => {
+export const createNews = async (data) => {
     const res = await fetch(API_URL, {
         method: 'POST',
+        credentials: "include",
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(data)
     });
@@ -49,12 +49,12 @@ export const createNews = async (data, token) => {
     return body;
 };
 
-export const updateNews = async (id, data, token) => {
+export const updateNews = async (id, data) => {
     const res = await fetch(`${API_URL}/${id}`, {
         method: 'PUT',
+        credentials: "include",
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(data)
     });
@@ -77,12 +77,10 @@ export const updateNews = async (id, data, token) => {
     return body;
 };
 
-export const deleteNews = async (id, token) => {
+export const deleteNews = async (id) => {
     const res = await fetch(`${API_URL}/${id}`, {
         method: 'DELETE',
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
+        credentials: "include",
     });
 
     let body = {};
@@ -103,15 +101,13 @@ export const deleteNews = async (id, token) => {
     return body;
 };
 
-export const uploadNewsImage = async (file, token) => {
+export const uploadNewsImage = async (file) => {
     const formData = new FormData();
     formData.append("file", file);
 
     const res = await fetch(`${API_URL}/upload-image`, {
         method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${token}`
-        },
+        credentials: "include",
         body: formData
     });
 
@@ -128,4 +124,46 @@ export const uploadNewsImage = async (file, token) => {
     }
 
     return body.url;
+};
+
+export const fetchLatestNews = async () => {
+    const res = await fetch(`${API_URL}/latest3`);
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Failed to fetch latest news";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+
+    return body; // Expected: { success: true, data: [...] }
+};
+
+export const fetchNewsById = async (id) => {
+    const res = await fetch(`${API_URL}/${id}`);
+
+    let body = {};
+    try {
+        body = await res.json();
+    } catch {
+        body = {};
+    }
+
+    if (!res.ok) {
+        const msg = body?.message || body?.error || "Failed to fetch news detail";
+        const error = new Error(msg);
+        error.code = res.status;
+        error.details = body;
+        throw error;
+    }
+
+    return body; // Expected: { success: true, data: { ... } }
 };

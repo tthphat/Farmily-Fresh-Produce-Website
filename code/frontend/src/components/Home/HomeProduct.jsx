@@ -4,8 +4,7 @@ import ProductDisplay from '../ProductDisplay'
 import Loading from '../Loading'
 import Link from 'next/link'
 import '@/style/Home/HomeProduct.css'
-
-const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000/api";
+import { fetchHighestRatedProducts, fetchNewestProducts } from '@/services/product'
 
 const fruitBagImage = '/images/home/fruit-bag.png'
 
@@ -36,12 +35,7 @@ export default function HomeProduct({ type }) { //Highest / Newest
 	useEffect(() => {
 		async function getHighestRatedProducts() {
 			try {
-				const result = await fetch(`${BASE_URL}/products/home/highest-rating?limit=8`);
-				if (!result.ok) {
-					throw new Error(`Không lấy được sản phẩm`);
-				}
-				
-				const json = await result.json();
+				const json = await fetchHighestRatedProducts(8);
 				if (json.success) {
 					setProduct(json.data);
 				}
@@ -50,14 +44,10 @@ export default function HomeProduct({ type }) { //Highest / Newest
 				console.error("Lỗi khi lấy sản phẩm:", error);
 			}
 		}
-		
+
 		async function getLimitedNewsProducts() {
 			try {
-				const result = await fetch(`${BASE_URL}/products/home/newest?limit=8`);
-				if (!result.ok) {
-					throw new Error(`Không lấy được sản phẩm`);
-				}
-				const json = await result.json();
+				const json = await fetchNewestProducts(8);
 				if (json.success) {
 					setProduct(json.data);
 				}
@@ -79,12 +69,12 @@ export default function HomeProduct({ type }) { //Highest / Newest
 	}
 
 	return (
-		<div className={type==='highest'? "HomeP-container" : "HomeP-container-flipped"}>
-			<div className={type==='highest'? "HomeP-background" : "HomeP-background-flipped"}>
+		<div className={type === 'highest' ? "HomeP-container" : "HomeP-container-flipped"}>
+			<div className={type === 'highest' ? "HomeP-background" : "HomeP-background-flipped"}>
 				<div>
-					{type==='highest'
-						? <p className="text">Các mặt hàng đang <br/>bán chạy trên website</p>
-						: <p className="text">Trái cây mới nhập <br/> 100% tự nhiên</p>}
+					{type === 'highest'
+						? <p className="text">Các mặt hàng đang <br />bán chạy trên website</p>
+						: <p className="text">Trái cây mới nhập <br /> 100% tự nhiên</p>}
 					<Link href="/product"><button>Mua ngay</button></Link>
 				</div>
 				<img src={fruitBagImage} alt="fruit bag" />
