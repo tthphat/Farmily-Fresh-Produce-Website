@@ -53,7 +53,7 @@ function VerifyEmail() {
             setShowAlert(true);
             setTimeout(() => {
                 setShowAlert(false);
-                router.push("/");
+                router.replace("/");
             }, 3000);
         } catch (error) {
             setError("otp", {

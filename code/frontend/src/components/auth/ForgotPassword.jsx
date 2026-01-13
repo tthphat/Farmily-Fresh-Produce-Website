@@ -69,7 +69,7 @@ function ForgotPassword() {
             if (success) {
                 const resetToken = await verifyOtpApi(data);
                 sessionStorage.setItem("resetToken", resetToken);
-                router.push("/reset-password");
+                router.replace("/reset-password");
             } else {
                 console.log("Frontend-auth.js: Forgot password input", data.email);
                 await forgotPasswordApi(data.email);
