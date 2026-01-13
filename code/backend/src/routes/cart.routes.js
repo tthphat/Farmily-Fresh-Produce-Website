@@ -1,15 +1,15 @@
-// import express from "express";
-// import { CartController } from "../controllers/cart.controller.js";
-// import { verifyToken } from "../middlewares/auth.middleware.js";
+import express from "express";
+import { CartController } from "../controllers/cart.controller.js";
+import { verifyToken } from "../middlewares/auth.middleware.js";
 
-// const router = express.Router();
+const router = express.Router();
 
-// router.use(verifyToken);
+router.use(verifyToken);
 
-// router.get("/", CartController.getCart);
-// router.post("/add", CartController.addToCart);
-// router.put("/update", CartController.updateItem);
-// router.delete("/remove", CartController.removeItem);
-// router.delete("/clear", CartController.clearCart);
+router.get("/", CartController.getCart);
+router.post("/add", CartController.addToCart);
+router.put("/update", CartController.updateItem);
+router.delete("/remove", CartController.removeItem);
+router.delete("/clear", CartController.clearCart);
 
-// export default router;
+export default router;
