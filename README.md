@@ -44,6 +44,35 @@
 
 ### Cấu Trúc Thư Mục Frontend
 
+```mermaid
+graph TD
+    subgraph App_Layer ["App Layer"]
+        Layout[layout.tsx / page.tsx]
+        Config[next.config.ts / tailwind.config.js]
+    end
+
+    subgraph Presentation_Layer ["Presentation Layer"]
+        App[📂 app/]
+        Components[📂 components/]
+        Public[📂 public/]
+    end
+
+    subgraph Logic_Layer ["Logic Layer"]
+        Context[📂 context/]
+        Lib[📂 lib/]
+    end
+
+    subgraph Service_Layer ["Service Layer"]
+        Services[📂 services/]
+    end
+
+    Layout --> App
+    App --> Components
+    Components --> Context
+    Context --> Services
+    Config -.Config.-> App
+```
+
 ```
 frontend/
 ├── src/
@@ -144,9 +173,51 @@ frontend/
 - **Payment**: PayOS SDK
 - **AI**: Google Generative AI
 
-### Cấu Trúc Thư Mục Backend
+### Cấu Trúc Backend
 
+```mermaid
+graph TD
+    subgraph App_Layer ["App Layer"]
+        Entry[server.js / app.js]
+        Env[.env]
+    end
+
+    subgraph Presentation_Layer ["Presentation Layer (Routes)"]
+        Routes[📂 routes/]
+        Middleware[📂 middlewares/]
+    end
+
+    subgraph Business_Logic_Layer ["Business Logic Layer (MVC)"]
+        Controllers[📂 controllers/]
+        Services[📂 services/]
+    end
+
+    subgraph Data_Access_Layer ["Data Access Layer (Model)"]
+        Repositories[📂 repositories/]
+    end
+
+    subgraph Config_Layer ["Configuration"]
+        Config[📂 config/]
+    end
+
+    subgraph External_Services ["External Services"]
+        Supabase[(Supabase<br/>PostgreSQL)]
+        PayOS[PayOS<br/>Payment API]
+        GeminiAI[Gemini AI<br/>AI API]
+    end
+
+    Entry --> Routes
+    Routes --> Controllers
+    Controllers --> Services
+    Services --> Repositories
+    Repositories -.Database Queries.-> Supabase
+    Services -.Payment API.-> PayOS
+    Services -.AI API.-> GeminiAI
+    Middleware -.Auth/Validation.-> Controllers
+    Config -.Configuration.-> Entry
 ```
+
+```mermaid
 backend/
 ├── src/
 │   ├── app.js                   # Express app setup
@@ -205,34 +276,218 @@ backend/
 └── .env                         # Environment variables
 ```
 
-### Kiến Trúc Phân Lớp (Layered Architecture)
+### 1. **3-Tier Layered Architecture** (Kiến Trúc Ba Tầng)
 
-Backend áp dụng mô hình **3-tier architecture**:
+Backend được tổ chức theo mô hình **3-tier architecture** với sự tách biệt rõ ràng giữa các tầng:
 
 ```
-┌─────────────────────────────────────────┐
-│         ROUTES LAYER                    │
-│  (API Endpoint Definitions)             │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│       CONTROLLER LAYER                  │
-│  (Request/Response Handling)            │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│         SERVICE LAYER                   │
-│  (Business Logic)                       │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│       REPOSITORY LAYER                  │
-│  (Data Access)                          │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│       DATABASE (Supabase)               │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│         PRESENTATION TIER (Routes + Middlewares)        │
+│  • Xử lý HTTP requests/responses                        │
+│  • Routing & API endpoint definitions                   │
+│  • Authentication & Validation                          │
+└────────────────────┬────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────┐
+│         BUSINESS LOGIC TIER (Controllers + Services)    │
+│  • Controllers: Điều phối request flow                  │
+│  • Services: Business logic & nghiệp vụ                 │
+│  • Xử lý logic phức tạp                                 │
+└────────────────────┬────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────┐
+│         DATA ACCESS TIER (Repositories)                 │
+│  • Truy cập database                                    │
+│  • CRUD operations                                      │
+│  • Query building                                       │
+└────────────────────┬────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────┐
+│              DATABASE (Supabase PostgreSQL)             │
+└─────────────────────────────────────────────────────────┘
+```
+
+### 2. **MVC Pattern** (Model-View-Controller)
+
+Backend áp dụng **MVC pattern** được điều chỉnh cho RESTful API:
+
+#### **Model (Repositories)**
+- Đại diện cho data layer
+- Chứa logic truy cập database
+- Thực hiện các CRUD operations
+- Ví dụ: `auth.repository.js`, `user.repository.js`, `product.repository.js`
+
+**Ví dụ Repository:**
+```javascript
+// user.repository.js
+async function findUserByEmail(email) {
+  const { data, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('email', email)
+    .single();
+  
+  return { data, error };
+}
+```
+
+#### **View (Routes + Response)**
+- Trong RESTful API, "View" là JSON response
+- Routes định nghĩa các endpoints (API contract)
+- Không có HTML templates như MVC truyền thống
+
+**Ví dụ Route:**
+```javascript
+// auth.routes.js
+router.post('/login', authController.login);
+router.post('/register', authController.register);
+```
+
+#### **Controller (Controllers)**
+- Nhận request từ routes
+- Gọi services để xử lý business logic
+- Trả về response cho client
+
+**Ví dụ Controller:**
+```javascript
+// auth.controller.js
+async function login(req, res) {
+  const { email, password } = req.body;
+  const result = await authService.login(email, password);
+  
+  if (result.error) {
+    return res.status(401).json({ error: result.error });
+  }
+  
+  res.json({ token: result.token, user: result.user });
+}
+```
+
+### 3. **Repository Pattern**
+
+**Repository Pattern** được sử dụng để tách biệt logic truy cập dữ liệu khỏi business logic:
+
+**Lợi ích:**
+- Dễ dàng thay đổi database (từ Supabase sang MySQL chẳng hạn)
+- Dễ test (có thể mock repositories)
+- Tái sử dụng code (các query phức tạp được viết một lần)
+- Tuân thủ Single Responsibility Principle
+
+**Cấu trúc:**
+```
+Repositories/
+├── auth.repository.js       # Truy vấn liên quan đến authentication
+├── user.repository.js       # Truy vấn user data
+├── product.repository.js    # Truy vấn product data
+└── ...
+```
+
+### 4. **Service Layer Pattern**
+
+**Service Layer** chứa toàn bộ business logic của ứng dụng:
+
+**Vai trò:**
+- Xử lý business rules
+- Validate dữ liệu
+- Orchestrate (điều phối) các repositories
+- Gọi external APIs (PayOS, Gemini AI)
+- Transaction management
+
+**Ví dụ Service:**
+```javascript
+// payment.service.js
+async function createPayment(userId, orderData) {
+  // 1. Validate order data
+  // 2. Create order in database (via repository)
+  const order = await receiptRepository.create(orderData);
+  
+  // 3. Create payment link with PayOS (external API)
+  const paymentLink = await payOsClient.createPaymentLink({
+    amount: order.total,
+    orderCode: order.id,
+    ...
+  });
+  
+  // 4. Return payment link to user
+  return paymentLink;
+}
+```
+
+### 5. **Middleware Pattern**
+
+**Middlewares** được sử dụng cho cross-cutting concerns:
+
+```javascript
+// Request flow với middlewares
+Request → Auth Middleware → Validation Middleware → Controller → Response
+            ↓ (verify JWT)      ↓ (check data)         ↓
+          Reject nếu          Reject nếu           Process &
+          không có token      data invalid         return response
+```
+
+**Các middleware chính:**
+- `auth.middleware.js` - Xác thực JWT token
+- `upload.middleware.js` - Xử lý file upload với Multer
+- `validation.middleware.js` - Validate request data
+- `errorHandler.middleware.js` - Xử lý lỗi global
+
+### 6. **Request Flow Hoàn Chỉnh**
+
+```mermaid
+sequenceDiagram
+    participant User as 👤 User / Frontend
+    participant Route as 🛣️ Route & Middleware
+    participant Controller as 🎮 Controller
+    participant Service as 🔧 Service
+    participant Repo as 💾 Repository
+    participant DB as 🗄️ Supabase DB
+    participant Ext as 🌐 External Service<br/>(PayOS/Gemini)
+
+    User->>Route: 1. Gửi request (HTTP Method + URL)
+    Route->>Route: 2. Kiểm tra Auth (JWT) & Validation (Zod)
+    
+    Route->>Controller: 3. Chuyển tiếp Request đã validate
+    
+    Controller->>Service: 4. Gọi nghiệp vụ tương ứng
+    
+    alt Logic nghiệp vụ cần dữ liệu
+        Service->>Repo: 5a. Yêu cầu truy vấn dữ liệu
+        Repo->>DB: 6. Thực thi query SQL/Supabase
+        DB-->>Repo: 7. Trả về dữ liệu thô
+        Repo-->>Service: 8. Trả về Data Object / Array
+    else Logic nghiệp vụ cần dịch vụ bên ngoài
+        Service->>Ext: 5b. Gọi API (Thanh toán/AI)
+        Ext-->>Service: 6. Trả về kết quả API
+    end
+    
+    Service-->>Controller: 9. Trả về kết quả đã xử lý logic
+    
+    Controller-->>User: 10. Trả về JSON Response (Status + Data)
+```
+
+1. Client gửi request
+   ↓
+2. Routes nhận request
+   ↓
+3. Middleware xử lý (auth, validation)
+   ↓
+4. Controller nhận request
+   ↓
+5. Controller gọi Service
+   ↓
+6. Service xử lý business logic
+   ↓
+7. Service gọi Repository
+   ↓
+8. Repository truy vấn Database
+   ↓
+9. Data trả về Service
+   ↓
+10. Service xử lý data (nếu cần)
+    ↓
+11. Controller format response
+    ↓
+12. Response trả về Client
 ```
 
 ### API Endpoints
