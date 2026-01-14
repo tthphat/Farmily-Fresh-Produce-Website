@@ -1,5 +1,6 @@
 import { UserRepository } from "../repositories/user.repository.js";
 import { ReceiptRepository } from "../repositories/receipt.repository.js";
+import { SubscriptionService } from "./subscription.service.js";
 
 export const ReceiptService = {
     async getMyReceipts(userid, limit, offset) {
@@ -37,7 +38,33 @@ export const ReceiptService = {
             throw new Error("Missing delivery information (contactId or address details)");
         }
 
-        // 1. Create the Receipt
+        // 1. Check if this is a subscription order
+        const isSubscription = details.some(item => item.is_subscription || item.frequency);
+
+        if (isSubscription) {
+            // Map frequency to packageid
+            // "Mỗi 2 tuần" -> 1 (Weekly), "Mỗi tháng" -> 2 (Monthly)
+            const firstSub = details.find(item => item.is_subscription || item.frequency);
+            let packageid = 1;
+            if (firstSub.frequency?.includes("tháng") || firstSub.frequency === "month") {
+                packageid = 2;
+            }
+
+            return await SubscriptionService.create(userId, {
+                packageid,
+                contactid: contactId,
+                usernote: userNote,
+                totalmoney: totalMoney,
+                subscriptiondetail: details.map(item => ({
+                    productid: item.productId,
+                    buyamount: item.quantity,
+                    productcost: item.price
+                })),
+                paymentMethod: payingMethod
+            });
+        }
+
+        // 2. Standard Receipt Flow
         const newReceipt = await ReceiptRepository.createReceipt({
             userid: userId,
             contactid: contactId,
@@ -47,7 +74,6 @@ export const ReceiptService = {
             shipvoucher: sVoucherId,
             productvoucher: pVoucherId,
             paymentmethod: payingMethod
-            // createdate will be handled by default value in DB (NOW()) typically, but user schema has DEFAULT NOW()
         });
 
         if (!newReceipt) {

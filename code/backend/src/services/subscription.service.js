@@ -1,26 +1,34 @@
+import { SubscriptionRepository } from "../repositories/subscription.repository.js";
 import { UserRepository } from "../repositories/user.repository.js";
 
 export const SubscriptionService = {
-  async create({ packageid, usernote, totalmoney, subscriptiondetail, paymentMethod }) {
-    // Giả lập lưu trữ subscription vào cơ sở dữ liệu
-    const newSubscription = {
-      id: Date.now(), // Tạo ID giả lập
-      packageid,
-      usernote,
+  async create(userid, { packageid, contactid, usernote, totalmoney, subscriptiondetail, paymentMethod }) {
+    // If no contactid, try to use user's default contact? 
+    // Usually provided by frontend checkout flow though.
+
+    const subscription = await SubscriptionRepository.createSubscription({
+      userid,
+      contactid,
+      packageid: packageid || 1, // Default to 1 (Weekly) if not specified (Integrated Flow maps frequency to this)
       totalmoney,
-      subscriptiondetail,
-      paymentMethod,
-      createdAt: new Date().toISOString(),
-    };
+      usernote,
+      paymentmethod: paymentMethod
+    });
 
-    console.log("Subscription created:", newSubscription);
+    if (subscriptiondetail && subscriptiondetail.length > 0) {
+      const details = subscriptiondetail.map(item => ({
+        subscriptionid: subscription.subscriptionid,
+        productid: item.productid || item.id,
+        buyamount: item.buyamount || item.qty,
+        productcost: item.productcost || item.price
+      }));
+      await SubscriptionRepository.createSubscriptionDetails(details);
+    }
 
-    // Trả về subscription vừa tạo
-    return newSubscription;
+    return subscription;
   },
 
   async getMySubscriptions(userid, limit, offset) {
     return await UserRepository.getMySubscriptions(userid, limit, offset);
   }
-
 };

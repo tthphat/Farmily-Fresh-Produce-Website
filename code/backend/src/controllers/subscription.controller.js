@@ -9,8 +9,9 @@ export const SubscriptionController = {
         return res.status(400).json({ message: "Invalid input" });
       }
 
-      const subscription = await SubscriptionService.create({
+      const subscription = await SubscriptionService.create(req.user.userid, {
         packageid,
+        contactid: req.body.contactid, // Dedicated page might need to send this too
         usernote,
         totalmoney,
         subscriptiondetail,

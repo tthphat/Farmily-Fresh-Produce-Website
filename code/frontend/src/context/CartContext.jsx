@@ -170,11 +170,11 @@ export function CartProvider({ children }) {
 
     const updateQuantity = async (productId, newQuantity, maxQuantity, subscriptionFrequency = null) => {
         if (newQuantity < 1) {
-            alert('Số lượng muốn chọn không hợp lệ!')
+            toast.error('Số lượng muốn chọn không hợp lệ!')
             return;
         }
         if (newQuantity > maxQuantity) {
-            alert('Số lượng vượt quá tồn kho!')
+            toast.error('Số lượng vượt quá tồn kho!')
             return;
         }
 

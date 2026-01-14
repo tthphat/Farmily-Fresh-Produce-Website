@@ -6,6 +6,8 @@ import '@/style/cart/Cart.css';
 import PageIntro from '@/components/PageIntro';
 import Link from 'next/link';
 
+import { toast } from 'sonner';
+
 export default function CartPage() {
 	const {
 		cartItems,
@@ -29,7 +31,7 @@ export default function CartPage() {
 
 	const handleCheckout = () => {
 		if (selectedItems.length === 0) {
-			alert('Vui lòng chọn ít nhất một sản phẩm để thanh toán');
+			toast.error('Vui lòng chọn ít nhất một sản phẩm để thanh toán');
 			return;
 		}
 		router.push('/checkout');

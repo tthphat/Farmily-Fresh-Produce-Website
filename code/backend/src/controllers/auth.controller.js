@@ -52,11 +52,11 @@ export const AuthController = {
         date_of_birth,
       });
 
-      res.cookie("access_token", result.token, {
-        httpOnly: true,
-        secure: false,      // localhost
-        sameSite: "lax",
-      });
+      // res.cookie("access_token", result.token, {
+      //   httpOnly: true,
+      //   secure: false,      // localhost
+      //   sameSite: "lax",
+      // });
 
       res.status(201).json({
         message: "Đăng ký thành công",
