@@ -52,7 +52,7 @@ export const CartController = {
         try {
             const { userid } = req.user;
             await CartService.clearCart(userid);
-            res.json({ success: true });
+            res.json({ success: true });    
         } catch (err) {
             next(err);
         }

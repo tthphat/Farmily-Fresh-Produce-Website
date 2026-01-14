@@ -109,7 +109,7 @@ export default function ProductDetail() {
 		}
 	};
 
-	const { recipes, loading, getRecipes, setRecipes } = useAiRecipe();
+	const { recipes, loading, error: aiError, getRecipes, setRecipes } = useAiRecipe();
 	useEffect(() => {
 		const id = searchParams.get('id');
 		if (typeof setRecipes === 'function') {
@@ -329,12 +329,18 @@ export default function ProductDetail() {
 					{(!product.items || product.items.length === 0) && (
 						<button
 							className='AI-button'
-							onClick={() => {
+							onClick={async () => {
 								if (!user) {
 									toast.error('Bạn cần đăng nhập để sử dụng tính năng này!');
 									return;
 								}
-								getRecipes(product.productid);
+								try {
+									await getRecipes(product.productid);
+								} catch (err) {
+									toast.error(err.message || "AI đang bận", {
+										description: "Vui lòng thử lại sau giây lát."
+									});
+								}
 							}}
 							disabled={loading}
 						>

@@ -1,6 +1,9 @@
 import 'dotenv/config';
 
 export const callAI = async (prompt) => {
+
+    // throw new Error("Simulated 503 Overloaded"); 
+
     const API_KEY = process.env.GEMINI_API_KEY;
     
     const MODEL_ID = "gemini-2.5-flash"; 
