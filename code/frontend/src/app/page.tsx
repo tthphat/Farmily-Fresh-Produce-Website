@@ -7,7 +7,7 @@ export default function page() {
   return (
     <div>
       <Header />
-			<Home />
+      <Home />
       <Footer />
     </div>
   );

@@ -6,7 +6,7 @@ import '@/style/PageIntro.css'
 const carrot = '/images/carrot.png'
 const carbage = '/images/carbage.png'
 
-export default function PageIntro({text}) {
+export default function PageIntro({ text }) {
 	return (
 		<div className='PI-container'>
 			<div className="images">

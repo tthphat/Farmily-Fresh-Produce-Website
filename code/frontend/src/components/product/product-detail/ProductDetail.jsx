@@ -211,14 +211,15 @@ export default function ProductDetail() {
 								number={buyingQuantity}
 								onIncrease={() => {
 									if (buyingQuantity + 1 > product.storage) {
-										alert('Số lượng muốn chọn vượt quá tồn kho!')
+										toast.error('Số lượng muốn chọn vượt quá tồn kho!')
 										return;
 									}
 									setBuyingQuantity(q => q + 1)
 								}}
 								onDecrease={() => {
 									if (buyingQuantity - 1 < 1) {
-										alert('Số lượng muốn chọn không hợp lệ!')
+										toast.error('Số lượng muốn chọn không hợp lệ!')
+										return;
 									}
 									setBuyingQuantity(q => Math.max(1, q - 1))
 								}}
