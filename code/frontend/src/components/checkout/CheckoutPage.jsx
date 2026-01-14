@@ -236,7 +236,9 @@ export default function CheckoutPage() {
 			items: checkoutItems.map(item => ({
 				productId: item.product.productid,
 				quantity: item.quantity,
-				price: item.product.priceperunit
+				price: item.product.priceperunit,
+				frequency: item.subscription_frequency,
+				is_subscription: item.is_subscription
 			})),
 			payingMethod: paymentMethod === 'cod' ? 'Cash' : 'E-banking'
 		};
@@ -255,10 +257,10 @@ export default function CheckoutPage() {
 
 			if (paymentMethod === 'banking') {
 				// If Banking, Create Payment Link
-				const receiptId = res.receiptId; // From Backend Response
-				if (receiptId) {
+				const identifier = res.receiptId || res.subscriptionId || res.subscriptionid; // From Backend Response
+				if (identifier) {
 					const paymentPayload = {
-						orderCode: receiptId,
+						orderCode: identifier,
 						amount: finalTotal,
 						description: `Thanh toan don hang ${receiptId}`,
 						buyerName: formData.fullName,

@@ -1,29 +1,44 @@
-// import axios from 'axios'
+export const getProducts = async () => {
+    const res = await fetch('/api/products');
+    if (!res.ok) throw new Error("Failed to fetch products");
+    const data = await res.json();
+    return { data }; // Wrap in data to match current SubscriptionPage.tsx usage
+}
 
-// export const getProducts = () => {
-//   return axios.get('http://localhost:3000/api/products')
-// }
+export const createSubscription = async (data: any) => {
+    const res = await fetch('/api/subscription', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            packageid: data.packageId,
+            usernote: data.note,
+            totalmoney: data.total,
+            subscriptiondetail: data.products.map((p: any) => ({
+                productid: p.id,
+                qty: p.buyamount,
+                price: p.productcost,
+            })),
+            paymentMethod: data.paymentMethod
+        }),
+    });
 
-// export const createSubscription = (data: any, token: string) => {
-//   return axios.post('http://localhost:3000/api/subscription', {
-//     packageid: data.packageId,
-//     usernote: data.note,
-//     totalmoney: data.total,
-//     subscriptiondetail: data.products.map((p: any) => ({
-//       productid: p.id,
-//       buyamount: p.qty,
-//       productcost: p.price,
-//     })),
-//   }, {
-//     headers: {
-//       Authorization: `Bearer ${token}`,
-//     },
-//   });
-// };
+    if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || "Đăng ký thất bại");
+    }
 
-// export const cancelSubscription = (subscriptionId?: number | string) => {
-//   const url = subscriptionId
-//     ? `http://localhost:3000/api/subscription/${subscriptionId}`
-//     : `http://localhost:3000/api/subscription`
-//   return axios.delete(url)
-// }
+    return await res.json();
+};
+
+export const cancelSubscription = async (subscriptionId?: number | string) => {
+    const url = subscriptionId
+        ? `/api/subscription/${subscriptionId}`
+        : `/api/subscription`;
+    const res = await fetch(url, {
+        method: 'DELETE'
+    });
+    if (!res.ok) throw new Error("Hủy đăng ký thất bại");
+    return await res.json();
+}
